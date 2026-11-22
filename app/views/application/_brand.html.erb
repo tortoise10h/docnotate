@@ -1,6 +1,11 @@
+<% brand_link_options = { class: "brand__link" } %>
+<% unless current_page?(root_path) %>
+  <% brand_link_options[:aria] = { keyshortcuts: "Meta+Shift+U Control+Shift+U" } %>
+  <% brand_link_options[:data] = { controller: "hotkey", hotkey: "Mod+Shift+U,Mod+Shift+u" } %>
+<% end %>
 <header class="brand">
   <h1 class="brand__title">
-    <%= link_to root_path, class: "brand__link" do %>
+    <%= link_to root_path, **brand_link_options do %>
       <%= image_tag "docnotate-logo.png", alt: "DocNotate", class: "brand__logo" %>
       DocNotate
     <% end %>

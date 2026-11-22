@@ -434,6 +434,46 @@ class DocumentsTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "binds home navigation hotkey on non-home pages" do
+    md_file = Tempfile.new([ "home_hotkey", ".md" ])
+    md_file.write("# Hello")
+    md_file.close
+
+    html_file = Tempfile.new([ "home_hotkey", ".html" ])
+    html_file.write("<h1>Hello</h1>")
+    html_file.close
+
+    unsupported = Tempfile.new([ "home_hotkey", ".txt" ])
+    unsupported.write("plain text")
+    unsupported.close
+
+    get open_documents_path, params: { file_path: md_file.path }
+    assert_response :success
+    assert_select "a.document__home-button[href='#{root_path}'][data-controller='hotkey'][data-hotkey='Mod+Shift+U,Mod+Shift+u'][data-tooltip='Home (⇧⌘U)'][aria-keyshortcuts='Meta+Shift+U Control+Shift+U']"
+
+    get open_documents_path, params: { file_path: html_file.path }
+    assert_response :success
+    assert_select "a.document__home-button[href='#{root_path}'][data-controller='hotkey'][data-hotkey='Mod+Shift+U,Mod+Shift+u'][data-tooltip='Home (⇧⌘U)']"
+
+    get open_documents_path, params: { file_path: unsupported.path }
+    assert_response :unsupported_media_type
+    assert_select "a.button[href='#{root_path}'][data-controller='hotkey'][data-hotkey='Mod+Shift+U,Mod+Shift+u'][aria-keyshortcuts='Meta+Shift+U Control+Shift+U']" do
+      assert_select "kbd.button__hotkey-hint[data-hotkey-target='hint']"
+    end
+
+    get documents_path
+    assert_response :success
+    assert_select "a.brand__link[href='#{root_path}'][data-controller='hotkey'][data-hotkey='Mod+Shift+U,Mod+Shift+u']"
+
+    get root_path
+    assert_response :success
+    assert_select "a.brand__link[data-controller='hotkey']", count: 0
+  ensure
+    md_file&.unlink
+    html_file&.unlink
+    unsupported&.unlink
+  end
+
   private
 
   def create_document(file_path, last_opened_at: Time.current)

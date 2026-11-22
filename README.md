@@ -66,6 +66,7 @@ Keyboard shortcuts available across DocNotate:
 | ⇧⌘X | In markdown view: toggle wide view |
 | ⇧⌘L | In document view: copy file path |
 | ⌘E | In document view: open in editor |
+| ⇧⌘U | Return to Home page |
 | ⇧⌘D | In comment popover: delete comment |
 | Esc | Close active sidebar, panel, or modal |
 | Esc | In comment popover: cancel edit or close |

@@ -6,11 +6,6 @@
   padding: 32px 24px calc(72px + env(safe-area-inset-bottom, 0px));
 }
 
-/* Keep the home settings trigger clear of the fixed bottom navigation bar */
-.home .home-settings {
-  bottom: calc(56px + env(safe-area-inset-bottom, 0px));
-}
-
 /* Home-only bottom-left stacked card widget for pinned files */
 #home_pinned_stack.pinned-stack {
   position: fixed;

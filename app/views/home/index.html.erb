@@ -58,8 +58,6 @@
     <% end %>
   </section>
 
-  <%= render "settings" %>
-
   <%= render "filesystem/sidebar",
              id: "home_sidebar",
              frame_id: "home_sidebar_tree",
@@ -68,4 +66,4 @@
 
 <%= render "home/pinned_stack", pins: @pins %>
 
-<%= render "application/bottom_nav" %>
+<%= render "application/bottom_nav", right: render("settings") %>

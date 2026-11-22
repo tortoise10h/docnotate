@@ -7,6 +7,13 @@
   z-index: 40;
 }
 
+.bottom-nav .home-settings {
+  position: relative;
+  right: auto;
+  bottom: auto;
+  z-index: auto;
+}
+
 .home-settings__button {
   position: relative;
   display: flex;
@@ -23,10 +30,22 @@
   transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
 }
 
+.bottom-nav .home-settings__button {
+  width: 28px;
+  height: 28px;
+  color: var(--muted);
+}
+
 .home-settings__button:hover {
   color: var(--full-contrast);
   background: var(--bg);
   border-color: var(--border);
+}
+
+.bottom-nav .home-settings__button:hover {
+  color: var(--full-contrast);
+  background: var(--surface-hover);
+  border-color: transparent;
 }
 
 .home-settings__button:focus-visible {

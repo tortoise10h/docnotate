@@ -5,7 +5,7 @@ class HomeTest < ActionDispatch::IntegrationTest
     get root_path
 
     assert_response :success
-    assert_select ".home-settings__button"
+    assert_select "nav.bottom-nav .bottom-nav__zone--right .home-settings__button"
   end
 
   test "renders the file browser button beside the file input without loading file tree initially" do

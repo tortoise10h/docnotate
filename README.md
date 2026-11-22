@@ -23,16 +23,17 @@ Normally, you'd have to stop reading, copy the problematic section, paste it int
 
 That's where DocNotate comes in. It lets you open any markdown file — or an HTML document, rendered as a web page — in a clean, read-only view, with more formats coming soon. As you read, if you spot something you want to change or clarify, just highlight the text, add an inline comment, and keep reading. Once you're done, hit the copy button to grab all your comments and their corresponding code snippets at once. Then, just paste the whole thing into your AI console to get everything fixed in one single prompt.
 
-## Demo
-<img width="1256" height="653" alt="image" src="https://github.com/user-attachments/assets/7fd6e2ec-a4ef-4d12-8a33-78e2bac07176" />
+## Quick look
+<img width="1792" height="961" alt="file-aae08513cc3a2f4c4619dfc7b96d3841" src="https://github.com/user-attachments/assets/21917910-3adb-4491-b0e3-0ec40bf823b3" />
 
+<img width="1792" height="961" alt="image" src="https://github.com/user-attachments/assets/d6335117-4320-4a4a-9a4f-00bd8d764c65" />
 
-<img width="1342" height="905" alt="image" src="https://github.com/user-attachments/assets/9111e5e1-c702-4237-8106-d8b8818eaecf" />
+<img width="1777" height="961" alt="image" src="https://github.com/user-attachments/assets/510dbd50-0db2-44a8-98cb-48f21a7948b1" />
 
-<img width="1347" height="904" alt="image" src="https://github.com/user-attachments/assets/761ee354-79dc-4b43-b9e1-318cff573175" />
+<img width="1792" height="961" alt="image" src="https://github.com/user-attachments/assets/8cb1bb60-2ad0-490f-ba50-a6f6f4d423f8" />
 
+<img width="1792" height="961" alt="image" src="https://github.com/user-attachments/assets/6e2de3c5-3edd-44b7-8a9f-8b48c9296232" />
 
-<!-- TODO: add demo video -->
 
 ## Features
 

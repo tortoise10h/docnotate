@@ -1,0 +1,9 @@
+<% if @pinnable.respond_to?(:document) %>
+  <%= turbo_stream.replace dom_id(@pinnable.document, :pin_button) do %>
+    <%= render "pins/button", document: @pinnable.document, variant: (params[:variant].presence || :header).to_sym %>
+  <% end %>
+<% end %>
+
+<%= turbo_stream.replace "home_pinned_stack" do %>
+  <%= render "home/pinned_stack", pins: @pins %>
+<% end %>

@@ -30,4 +30,38 @@ class HomeTest < ActionDispatch::IntegrationTest
     assert_select "turbo-frame#home_sidebar_tree"
     assert_select "turbo-frame#home_sidebar_tree[src]", count: 0
   end
+
+  test "renders empty hidden pinned stack when no files are pinned" do
+    get root_path
+
+    assert_response :success
+    assert_select "#home_pinned_stack.pinned-stack--empty[hidden]"
+    assert_select ".pinned-stack__card", count: 0
+  end
+
+  test "renders pinned cards on home page only and handles missing-on-disk files" do
+    file = Tempfile.new([ "home-pin", ".md" ])
+    file.write("# Home Pin")
+    file.close
+    document = Document.open(file.path)
+    pin = Pin.pin_document!(document)
+
+    get root_path
+    assert_response :success
+    assert_select "#home_pinned_stack .pinned-stack__card", count: 1
+    assert_select "#pin_#{pin.id} .pinned-stack__folder", text: "#{pin.pinnable.parent_folder_name}/"
+    assert_select "#pin_#{pin.id} .pinned-stack__title", text: document.display_name
+    assert_select "#pin_#{pin.id} .pinned-stack__missing-badge", count: 0
+
+    File.delete(file.path)
+    get root_path
+    assert_response :success
+    assert_select "#pin_#{pin.id} .pinned-stack__card--missing, #pin_#{pin.id}.pinned-stack__card--missing"
+    assert_select "#pin_#{pin.id} .pinned-stack__missing-badge", text: "Missing"
+    assert_select "#pin_#{pin.id} .pinned-stack__unpin"
+
+    get documents_path
+    assert_response :success
+    assert_select "#home_pinned_stack", count: 0
+  end
 end

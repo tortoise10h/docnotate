@@ -12,6 +12,8 @@
       <span class="document__version"><%= document.current_version.version %></span>
     <% end %>
 
+    <%= render "pins/button", document: document, variant: :header %>
+
     <button class="icon-button icon-button--sm document__hub-toggle"
             data-document-switcher-target="toggle"
             data-action="click->document-switcher#toggle"

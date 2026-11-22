@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_10_085649) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_22_093901) do
   create_table "app_settings", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "key"
@@ -85,10 +85,27 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_10_085649) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "pinned_files", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.integer "document_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["document_id"], name: "index_pinned_files_on_document_id", unique: true
+  end
+
+  create_table "pins", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.integer "pinnable_id", null: false
+    t.string "pinnable_type", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_at"], name: "index_pins_on_created_at"
+    t.index ["pinnable_type", "pinnable_id"], name: "index_pins_on_pinnable_type_and_pinnable_id", unique: true
+  end
+
   add_foreign_key "comments", "document_versions"
   add_foreign_key "comments", "documents"
   add_foreign_key "document_nodes", "document_nodes", column: "parent_id"
   add_foreign_key "document_nodes", "document_versions"
   add_foreign_key "document_versions", "documents"
   add_foreign_key "documents", "document_versions", column: "current_version_id"
+  add_foreign_key "pinned_files", "documents"
 end

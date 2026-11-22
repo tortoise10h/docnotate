@@ -1,0 +1,19 @@
+/* Pin toggle button component */
+
+.pin-button {
+  display: inline-flex;
+  align-items: center;
+}
+
+.pin-button__form {
+  display: inline-flex;
+  margin: 0;
+}
+
+.pin-button__control--pinned {
+  color: var(--accent);
+}
+
+.pin-button__control--pinned:hover {
+  color: var(--accent);
+}

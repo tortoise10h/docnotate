@@ -21,6 +21,11 @@ module Documents
       end
 
       Comment.where(document_id: id).delete_all
+      pinned_file_ids = PinnedFile.where(document_id: id).pluck(:id)
+      if pinned_file_ids.any?
+        Pin.where(pinnable_type: "PinnedFile", pinnable_id: pinned_file_ids).delete_all
+        PinnedFile.where(id: pinned_file_ids).delete_all
+      end
       if version_ids.any?
         DocumentNode.where(document_version_id: version_ids).delete_all
         DocumentVersion.where(id: version_ids).delete_all

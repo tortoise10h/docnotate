@@ -1,0 +1,16 @@
+<%# locals: (pins:) %>
+<% if pins.any? %>
+  <section id="home_pinned_stack"
+           class="pinned-stack"
+           aria-label="Pinned files"
+           data-controller="pinned-stack"
+           data-pinned-stack-active-index-value="0">
+    <div class="pinned-stack__deck">
+      <% pins.each_with_index do |pin, index| %>
+        <%= render "home/pinned_card", pin: pin, index: index, total: pins.size %>
+      <% end %>
+    </div>
+  </section>
+<% else %>
+  <div id="home_pinned_stack" class="pinned-stack pinned-stack--empty" hidden></div>
+<% end %>

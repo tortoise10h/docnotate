@@ -4,7 +4,12 @@ class DocumentsController < ApplicationController
   def index
     @query = params[:query].presence
     @file_type = params[:file_type].presence_in(%w[markdown html org])
-    @pagy, @documents = pagy(Document.matching_title(@query).with_file_type(@file_type).order(last_opened_at: :desc))
+    @pagy, @documents = pagy(
+      Document.matching_title(@query)
+              .with_file_type(@file_type)
+              .includes(pinned_file: :pin)
+              .order(last_opened_at: :desc)
+    )
   end
 
   def search

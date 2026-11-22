@@ -24,6 +24,8 @@ Rails.application.routes.draw do
   post "settings/editor", to: "settings#update_editor", as: :settings_editor
   post "settings/theme", to: "settings#update_theme", as: :settings_theme
 
+  resources :pins, only: [ :destroy ]
+
   # MCP endpoint for coding agents (see DocnotateServerTransport above)
   mount DocnotateServerTransport => "/mcp", as: :mcp
 
@@ -41,6 +43,7 @@ Rails.application.routes.draw do
     end
     get "content", to: "document_contents#show", as: :content, format: false
     get "content/*path", to: "document_contents#asset", as: :content_asset, format: false
+    resource :pin, only: [ :create ], module: :documents
     resource :source_files, only: [ :update ], module: :documents
     resources :comments, only: [ :create, :destroy, :update ] do
       resource :resolver, only: [ :update ], controller: "resolver", module: :comments

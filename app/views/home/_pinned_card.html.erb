@@ -1,0 +1,64 @@
+<%# locals: (pin:, index:, total:) %>
+<% pinnable = pin.pinnable %>
+<% missing = !pinnable.exists_on_disk? %>
+<% stack_position = index < 3 ? index : "hidden" %>
+
+<article id="<%= dom_id(pin) %>"
+         class="pinned-stack__card<%= " pinned-stack__card--missing" if missing %>"
+         data-pinned-stack-target="card"
+         data-card-index="<%= index %>"
+         data-stack-position="<%= stack_position %>"
+         data-action="click->pinned-stack#promote"
+         <%= "hidden" if index >= 3 %>>
+  <div class="pinned-stack__header">
+    <div class="pinned-stack__badges">
+      <span class="pinned-stack__pill">
+        <%= render "application/file_badge", document: pinnable.document %>
+        <span class="pinned-stack__folder" title="<%= pinnable.parent_folder_name %>/"><%= pinnable.parent_folder_name %>/</span>
+      </span>
+      <svg class="pinned-stack__pin-icon" xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+    </div>
+
+    <div class="pinned-stack__controls">
+      <% if total > 1 %>
+        <button type="button"
+                class="pinned-stack__next"
+                title="Next pinned file (<%= index + 1 %>/<%= total %>)"
+                aria-label="Next pinned file"
+                data-action="click->pinned-stack#next">
+          <span class="pinned-stack__counter"><%= index + 1 %>/<%= total %></span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      <% end %>
+
+      <%= button_to pin_path(pin),
+                    method: :delete,
+                    class: "pinned-stack__unpin",
+                    title: "Unpin file",
+                    aria: { label: "Unpin #{pinnable.display_name}" },
+                    form: { class: "pinned-stack__unpin-form", data: { turbo_stream: true } },
+                    data: { action: "click->pinned-stack#stop" } do %>
+        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="pinned-stack__body">
+    <% if missing %>
+      <span class="pinned-stack__title pinned-stack__title--missing" title="File not found on disk: <%= pinnable.file_path %>">
+        <%= pinnable.display_name %>
+      </span>
+      <span class="pinned-stack__missing-badge">Missing</span>
+    <% else %>
+      <%= link_to pinnable.display_name,
+                  open_documents_path(file_path: pinnable.file_path),
+                  class: "pinned-stack__title",
+                  title: pinnable.file_path,
+                  data: { turbo_prefetch: false, action: "click->pinned-stack#stop" } %>
+    <% end %>
+  </div>
+
+  <div class="pinned-stack__meta">
+    <span class="pinned-stack__time"><%= time_ago_in_words(pinnable.last_opened_at || pin.created_at) %> ago</span>
+  </div>
+</article>

@@ -1,0 +1,31 @@
+<%# locals: (document:, variant: :header) %>
+<% pin = document.pin %>
+<% pinned = pin.present? %>
+<% base_class = variant == :row ? "documents__icon-button" : "icon-button icon-button--sm" %>
+<% tooltip_text = pinned ? "Unpin from home" : "Pin to home" %>
+
+<span id="<%= dom_id(document, :pin_button) %>" class="pin-button<%= " pin-button--pinned" if pinned %>">
+  <% if pinned %>
+    <%= button_to pin_path(pin),
+                  method: :delete,
+                  params: { variant: variant },
+                  class: "#{base_class} pin-button__control pin-button__control--pinned",
+                  title: tooltip_text,
+                  aria: { label: "#{tooltip_text}: #{document.display_name}", pressed: "true" },
+                  form: { class: "pin-button__form", data: { turbo_stream: true } },
+                  data: (variant == :header ? { tooltip: tooltip_text } : {}) do %>
+      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+    <% end %>
+  <% else %>
+    <%= button_to document_pin_path(document),
+                  method: :post,
+                  params: { variant: variant },
+                  class: "#{base_class} pin-button__control",
+                  title: tooltip_text,
+                  aria: { label: "#{tooltip_text}: #{document.display_name}", pressed: "false" },
+                  form: { class: "pin-button__form", data: { turbo_stream: true } },
+                  data: (variant == :header ? { tooltip: tooltip_text } : {}) do %>
+      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+    <% end %>
+  <% end %>
+</span>

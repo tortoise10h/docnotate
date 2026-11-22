@@ -11,6 +11,24 @@
   bottom: calc(56px + env(safe-area-inset-bottom, 0px));
 }
 
+/* Home-only bottom-left stacked card widget for pinned files */
+#home_pinned_stack.pinned-stack {
+  position: fixed;
+  left: 24px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  max-width: calc(50vw - 76px);
+  z-index: 35;
+}
+
+@media (max-width: 600px) {
+  #home_pinned_stack.pinned-stack {
+    left: 16px;
+    bottom: calc(52px + env(safe-area-inset-bottom, 0px));
+    width: calc(100vw - 88px);
+    max-width: none;
+  }
+}
+
 .home__recent {
   margin-bottom: 28px;
 }

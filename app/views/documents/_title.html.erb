@@ -12,8 +12,6 @@
       <span class="document__version"><%= document.current_version.version %></span>
     <% end %>
 
-    <%= render "pins/button", document: document, variant: :header %>
-
     <button class="icon-button icon-button--sm document__hub-toggle"
             data-document-switcher-target="toggle"
             data-action="click->document-switcher#toggle"
@@ -25,6 +23,8 @@
             aria-haspopup="menu">
       <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
     </button>
+
+    <%= render "pins/button", document: document, variant: :header %>
   </div>
 
   <%= form_with model: document,

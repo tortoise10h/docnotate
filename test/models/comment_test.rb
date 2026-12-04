@@ -66,4 +66,23 @@ class CommentTest < ActiveSupport::TestCase
     assert_not_includes html, "<script>"
     assert_not_includes html, "<img"
   end
+
+  test "normalizes blank anchors and separates general and inline scopes" do
+    document = Document.create!(file_path: "/tmp/doc.md", content: "# Hello", file_type: "markdown")
+    document.parse_ast_and_save!(metadata: Documents::AstParseable::ParseMetadata.new(size: 100, last_modified_at: Time.current))
+
+    general = document.comments.create!(content: "Overall note", start_block_id: "", selected_text: "   ")
+    inline = document.comments.create!(content: "Inline note", start_block_id: "block-1", selected_text: "Hello")
+
+    assert general.general?
+    assert_not general.inline?
+    assert_nil general.start_block_id
+    assert_nil general.selected_text
+
+    assert inline.inline?
+    assert_not inline.general?
+
+    assert_equal [ general ], document.comments.general.to_a
+    assert_equal [ inline ], document.comments.inline.to_a
+  end
 end

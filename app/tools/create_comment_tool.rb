@@ -3,8 +3,9 @@
 class CreateCommentTool < MCP::Tool
   tool_name "create_comment"
   title "Create Comment"
-  description "Anchors a new inline comment on the document's current version. " +
-    "Two ways to anchor: pass selected_text (text you took from read_document's outline — the span is located for you), " +
+  description "Adds a new comment on the document's current version — either a general (document-level) comment or an inline anchored comment. " +
+    "Omit both selected_text and start_block_id to create a general comment about the whole document. " +
+    "To anchor inline, pass selected_text (text from read_document's outline — the span is located for you), " +
     "or pass the block span yourself (start_block_id/end_block_id, optionally the offsets). Passing both is fine; " +
     "an explicit span wins. prefix_text/postfix_text give the anchor's surrounding text, like a quote's context. " +
     "Returns the created comment with its id — use that id later with resolve_comment/update_comment/delete_comment " +
@@ -65,9 +66,18 @@ class CreateCommentTool < MCP::Tool
         postfix_text: postfix_text,
       )
 
-      anchor_summary = comment.start_block_id ? " anchored on block #{comment.start_block_id}" : ""
+      kind = comment.general? ? "general" : "inline"
+      summary = if comment.general?
+        "General comment created (id #{comment.id}, version #{comment.document_version.version})."
+      else
+        anchor_summary = comment.start_block_id ? " anchored on block #{comment.start_block_id}" : ""
+        "Comment created (id #{comment.id}, version #{comment.document_version.version})#{anchor_summary}."
+      end
+      data = comment.slice(:id, :content, :selected_text, :start_block_id, :end_block_id,
+                           :start_offset, :end_offset, :prefix_text, :postfix_text).merge(kind: kind)
+
       MCP::Tool::Response.new(
-        [ { type: "text", text: "Comment created (id #{comment.id}, version #{comment.document_version.version})#{anchor_summary}.\n#{JSON.pretty_generate(comment.slice(:id, :content, :selected_text, :start_block_id, :end_block_id, :start_offset, :end_offset, :prefix_text, :postfix_text))}" } ],
+        [ { type: "text", text: "#{summary}\n#{JSON.pretty_generate(data)}" } ],
       )
     rescue ActiveRecord::RecordNotFound
       MCP::Tool::Response.new(

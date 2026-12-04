@@ -4,7 +4,7 @@ class UpdateCommentTool < MCP::Tool
   tool_name "update_comment"
   title "Update Comment"
   description "Replaces a comment's body text. Get current comment bodies from get_document_comments first. " +
-    "The comment id can be read from the \"current\" list (or \"archived\" with its version)."
+    "The comment id can be read from the \"general\", \"current\", or \"archived\" list."
 
   input_schema(
     properties: {

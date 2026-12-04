@@ -7,7 +7,7 @@ class ResolveCommentTool < MCP::Tool
     "was addressed — it stays in DocNotate as history rather than disappearing. " +
     "Only comments pinned to a previous document version can be resolved: current-version comments " +
     "(still under active discussion) cannot. get_document_comments shows which comments are resolvable — " +
-    "entries under \"current\" are not, entries under \"archived\" are."
+    "entries under \"general\" and \"current\" are not, entries under \"archived\" are."
 
   input_schema(
     properties: {

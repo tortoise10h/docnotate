@@ -366,9 +366,77 @@ class CommentsTest < ActionDispatch::IntegrationTest
     assert payload.present?
     parsed = JSON.parse(payload)
     assert parsed.key?("current")
+    assert parsed.key?("general")
     assert parsed.key?("archived")
     assert_equal 1, parsed["archived"].length
     assert_equal "Archived comment", parsed["archived"].first["content"]
+  ensure
+    file.unlink
+  end
+
+  test "creates, updates, validates, and destroys a general comment via turbo stream" do
+    file = Tempfile.new([ "general", ".md" ])
+    file.write("# Hello world")
+    file.close
+
+    get open_documents_path, params: { file_path: file.path }
+    document = Document.find_by(file_path: File.realpath(file.path))
+
+    assert_difference("Comment.count", +1) do
+      post document_comments_path(document), params: { content: "Overall feedback" }, as: :turbo_stream
+    end
+    assert_response :ok
+    assert_match "general_comments_list", response.body
+    assert_match "reset_general_create_form", response.body
+
+    comment = document.comments.last
+    assert comment.general?
+    assert_nil comment.start_block_id
+
+    patch document_comment_path(document, comment), params: { content: "" }, as: :turbo_stream
+    assert_response :unprocessable_entity
+    assert_match "general_comment_edit_error_#{comment.id}", response.body
+    assert_no_match "general_comments_list", response.body
+
+    patch document_comment_path(document, comment), params: { content: "Updated overall feedback" }, as: :turbo_stream
+    assert_response :ok
+    assert_equal "Updated overall feedback", comment.reload.content
+    assert_match "general_comments_list", response.body
+
+    assert_difference("Comment.count", -1) do
+      delete document_comment_path(document, comment), as: :turbo_stream
+    end
+    assert_response :ok
+    assert_match "general_comments_list", response.body
+    assert_no_match "hide_popover", response.body
+  ensure
+    file.unlink
+  end
+
+  test "archived general comment renders General label without an empty quote" do
+    file = Tempfile.new([ "archived-general", ".md" ])
+    file.write("# Hello world")
+    file.close
+
+    get open_documents_path, params: { file_path: file.path }
+    document = Document.find_by(file_path: File.realpath(file.path))
+    archived_general = document.create_comment!(content: "General v1 feedback")
+
+    document.update!(content: "# Updated world")
+    document.parse_ast_and_save!(
+      metadata: Documents::AstParseable::ParseMetadata.new(size: 200, last_modified_at: Time.current)
+    )
+
+    get open_documents_path, params: { file_path: file.path }
+    assert_response :ok
+    doc = Nokogiri::HTML4(response.body)
+    assert_equal 1, doc.css("#previous-comments .document__archived-comment-type").size
+    assert_equal "General", doc.at("#previous-comments .document__archived-comment-type").text.strip
+    assert_empty doc.css("#previous-comments .document__archived-comment-quote")
+
+    patch document_comment_resolver_path(document, archived_general), as: :turbo_stream
+    assert_response :ok
+    assert archived_general.reload.is_resolved
   ensure
     file.unlink
   end

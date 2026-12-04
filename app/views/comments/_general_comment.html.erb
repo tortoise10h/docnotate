@@ -1,0 +1,58 @@
+<%# locals: (document:, comment:) %>
+<article class="document__general-comment"
+         id="<%= dom_id(comment, :general) %>"
+         data-general-comments-target="item"
+         data-comment-id="<%= comment.id %>">
+  <div class="document__general-comment-header">
+    <time class="document__general-comment-date" datetime="<%= comment.created_at.iso8601 %>">
+      <%= comment.created_at.to_fs(:short) %>
+    </time>
+    <div class="document__general-comment-actions">
+      <%= form_with url: document_comment_path(document, comment), method: :delete, class: "document__comment-delete-form" do |f| %>
+        <%= f.button type: :submit, class: "document__comment-delete", title: "Delete comment", aria: { label: "Delete comment" } do %>
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+        <% end %>
+      <% end %>
+      <button type="button"
+              class="document__comment-popover-edit"
+              data-action="click->general-comments#editComment"
+              data-comment-id="<%= comment.id %>"
+              aria-label="Edit comment">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="document__general-comment-body document__comment-markdown" data-role="body">
+    <%= comment.rendered_content %>
+  </div>
+
+  <div class="document__general-comment-edit-body" data-role="edit-body" hidden>
+    <%= form_with url: document_comment_path(document, comment), method: :patch, class: "document__comment-edit-form" do |f| %>
+      <%= f.text_area :content,
+                      value: comment.content,
+                      class: "document__comment-textarea",
+                      id: "general_comment_edit_text_#{comment.id}",
+                      data: {
+                        role: "edit-input",
+                        original_content: comment.content,
+                        controller: "auto-resize-textarea",
+                        action: "input->auto-resize-textarea#resize"
+                      } %>
+      <p class="document__comment-edit-error" id="general_comment_edit_error_<%= comment.id %>" data-role="edit-error"></p>
+      <div class="document__comment-actions">
+        <button type="button"
+                class="document__comment-cancel"
+                data-action="click->general-comments#cancelEdit"
+                data-comment-id="<%= comment.id %>"
+                title="Cancel (Esc)">Cancel</button>
+        <%= f.button type: :submit,
+                     class: "button",
+                     data: { controller: "hotkey", hotkey: "Mod+Enter", hotkey_scope: "general_comment_edit_text_#{comment.id}" } do %>
+          <span>Save</span>
+          <kbd class="button__hotkey-hint" data-hotkey-target="hint"></kbd>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</article>

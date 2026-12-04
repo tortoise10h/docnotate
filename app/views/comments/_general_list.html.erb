@@ -1,0 +1,11 @@
+<%# locals: (document:, general_comments:) %>
+<div class="document__general-comments-list" id="general_comments_list" data-general-comments-target="list">
+  <% if general_comments.empty? %>
+    <p class="document__general-comments-empty">No general comments on this version yet.</p>
+  <% else %>
+    <%= render partial: "comments/general_comment",
+               collection: general_comments,
+               as: :comment,
+               locals: { document: document } %>
+  <% end %>
+</div>

@@ -3,8 +3,9 @@
 class GetDocumentCommentsTool < MCP::Tool
   tool_name "get_document_comments"
   title "Get Document Comments"
-  description "Returns a document's inline comments, including the selected text and block span each comment anchors to (block ids come from read_document's outline). " +
-    "Only comments on the current version arrive inline; comments pinned to older versions come back under \"archived\" with the version they belong to. " +
+  description "Returns a document's comments: \"general\" holds current-version document-level comments (not anchored to a selection), " +
+    "\"current\" holds current-version inline comments with their selected text and block spans (block ids come from read_document's outline), " +
+    "and \"archived\" holds both general and inline comments pinned to older versions with their version label and kind. " +
     "Default status is \"unresolved\" — pass \"all\" to include already-resolved comments too."
 
   input_schema(
@@ -39,6 +40,7 @@ class GetDocumentCommentsTool < MCP::Tool
         document_id: document.id,
         file_path: document.file_path,
         status: status,
+        general: comments[:general],
         current: comments[:current],
         archived: comments[:archived],
       }

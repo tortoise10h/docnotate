@@ -4,8 +4,10 @@ module CommentPayloadable
   private
 
   def set_comment_payload
-    @comment_payload = @document.comment_payload
-    @archived_comments_by_version = @document.archived_comments_by_version
-    @unresolved_archived_count = @document.archived_comments.where(is_resolved: false).count
+    snapshot = @document.comment_snapshot
+    @comment_payload = snapshot.payload
+    @general_comments = snapshot.general_comments
+    @archived_comments_by_version = snapshot.archived_comments_by_version
+    @unresolved_archived_count = snapshot.unresolved_archived_count
   end
 end

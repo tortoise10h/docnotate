@@ -41,6 +41,50 @@ class DocumentTest < ActiveSupport::TestCase
     assert_not_includes document.archived_comments, current_comment
   end
 
+  test "comment_payload separates general and inline comments and archives general comments on version bump" do
+    document = Document.create!(file_path: "/tmp/general-doc.md", content: "# Hello\n\nWorld", file_type: "markdown")
+    document.parse_ast_and_save!(metadata: Documents::AstParseable::ParseMetadata.new(size: 100, last_modified_at: Time.current))
+
+    general = document.create_comment!(content: "Document-level note")
+    inline = document.create_comment!(content: "Selection note", selected_text: "World")
+
+    payload = document.comment_payload
+    assert_equal [ inline.id ], payload[:current].map { |c| c[:id] }
+    assert_equal [ general.id ], payload[:general].map { |c| c[:id] }
+    assert_empty payload[:archived]
+
+    document.update!(content: "# Updated\n\nNew world")
+    document.parse_ast_and_save!(metadata: Documents::AstParseable::ParseMetadata.new(size: 200, last_modified_at: Time.current + 1.second))
+
+    next_payload = document.comment_payload
+    assert_empty next_payload[:current]
+    assert_empty next_payload[:general]
+    assert_equal({ general.id => "general", inline.id => "inline" },
+                 next_payload[:archived].index_by { |c| c[:id] }.transform_values { |c| c[:kind] })
+
+    current_general = document.create_comment!(content: "v2 general")
+    current_inline = document.create_comment!(content: "v2 inline", selected_text: "New world")
+    general.update!(is_resolved: true)
+
+    queries = []
+    subscriber = ActiveSupport::Notifications.subscribe("sql.active_record") do |*, payload|
+      queries << payload[:sql] unless payload[:name] == "SCHEMA"
+    end
+
+    snapshot = begin
+      document.comment_snapshot
+    ensure
+      ActiveSupport::Notifications.unsubscribe(subscriber)
+    end
+
+    assert_equal 2, queries.size
+    assert_equal [ current_inline.id ], snapshot.payload[:current].map { |c| c[:id] }
+    assert_equal [ current_general.id ], snapshot.payload[:general].map { |c| c[:id] }
+    assert_equal [ current_general ], snapshot.general_comments
+    assert_equal 1, snapshot.unresolved_archived_count
+    assert_equal [ general, inline ], snapshot.archived_comments_by_version.values.flatten
+  end
+
   test "archived_comments_by_version groups archived comments by version in descending version order" do
     document = Document.create!(
       file_path: "/tmp/doc.md",

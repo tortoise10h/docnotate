@@ -6,11 +6,23 @@
   <%= render "comments/archived", document: @document, archived_comments_by_version: @archived_comments_by_version %>
 <% end %>
 
-<% if @create_error.present? %>
-  <%= turbo_stream.update "comment_create_error", @create_error %>
+<% if @comment.general? %>
+  <% if @create_error.present? %>
+    <%= turbo_stream.update "general_comment_create_error", @create_error %>
+  <% else %>
+    <%= turbo_stream.replace "general_comments_list" do %>
+      <%= render "comments/general_list", document: @document, general_comments: @general_comments %>
+    <% end %>
+    <%= turbo_stream.update "general_comment_create_error", "" %>
+    <%= turbo_stream.action :reset_general_create_form, "document_paper" %>
+  <% end %>
 <% else %>
-  <%= turbo_stream.update "comment_create_error", "" %>
-  <%= turbo_stream.action :reset_create_form, "document_paper" %>
+  <% if @create_error.present? %>
+    <%= turbo_stream.update "comment_create_error", @create_error %>
+  <% else %>
+    <%= turbo_stream.update "comment_create_error", "" %>
+    <%= turbo_stream.action :reset_create_form, "document_paper" %>
+  <% end %>
 <% end %>
 
 <%= turbo_stream.action :reload_comments, "document_paper" %>

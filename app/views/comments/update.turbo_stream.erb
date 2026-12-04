@@ -1,15 +1,35 @@
-<%= turbo_stream.replace "comment_payload_source" do %>
-  <%= render "comments/payload_source", comment_payload: @comment_payload %>
-<% end %>
+<% if @comment.general? %>
+  <% if @edit_error.present? %>
+    <%= turbo_stream.update "general_comment_edit_error_#{@comment.id}", @edit_error %>
+  <% else %>
+    <%= turbo_stream.replace "comment_payload_source" do %>
+      <%= render "comments/payload_source", comment_payload: @comment_payload %>
+    <% end %>
 
-<%= turbo_stream.replace "previous-comments" do %>
-  <%= render "comments/archived", document: @document, archived_comments_by_version: @archived_comments_by_version %>
-<% end %>
+    <%= turbo_stream.replace "previous-comments" do %>
+      <%= render "comments/archived", document: @document, archived_comments_by_version: @archived_comments_by_version %>
+    <% end %>
 
-<% if @edit_error.present? %>
-  <%= turbo_stream.update "comment_edit_error", @edit_error %>
+    <%= turbo_stream.replace "general_comments_list" do %>
+      <%= render "comments/general_list", document: @document, general_comments: @general_comments %>
+    <% end %>
+
+    <%= turbo_stream.action :reload_comments, "document_paper" %>
+  <% end %>
 <% else %>
-  <%= turbo_stream.update "comment_edit_error", "" %>
-<% end %>
+  <%= turbo_stream.replace "comment_payload_source" do %>
+    <%= render "comments/payload_source", comment_payload: @comment_payload %>
+  <% end %>
 
-<%= turbo_stream.action :reload_comments, "document_paper" %>
+  <%= turbo_stream.replace "previous-comments" do %>
+    <%= render "comments/archived", document: @document, archived_comments_by_version: @archived_comments_by_version %>
+  <% end %>
+
+  <% if @edit_error.present? %>
+    <%= turbo_stream.update "comment_edit_error", @edit_error %>
+  <% else %>
+    <%= turbo_stream.update "comment_edit_error", "" %>
+  <% end %>
+
+  <%= turbo_stream.action :reload_comments, "document_paper" %>
+<% end %>

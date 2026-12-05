@@ -1,4 +1,6 @@
 class DocumentsController < ApplicationController
+  include CommentPayloadable
+
   before_action :set_document, only: %i[update destroy]
 
   def index
@@ -131,9 +133,7 @@ class DocumentsController < ApplicationController
     @recent_documents = Document.recently_opened.limit(5)
     @editor_preference = AppSetting.get("editor_application")
     @root_nodes = @document.root_node_tree
-    @comment_payload = @document.comment_payload
-    @archived_comments_by_version = @document.archived_comments_by_version
-    @unresolved_archived_count = @document.archived_comments.where(is_resolved: false).count
+    set_comment_payload
   end
 
   def prefetch_request?

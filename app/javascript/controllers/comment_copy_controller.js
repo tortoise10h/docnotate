@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 import { install, uninstall } from "@github/hotkey"
 
 export default class extends Controller {
-    static targets = ["source", "button", "divider", "defaultIcon", "successIcon"]
+    static targets = ["source", "button", "defaultIcon", "successIcon"]
     static values = { remote: Boolean }
 
     connect() {
@@ -22,21 +22,21 @@ export default class extends Controller {
     }
 
     loadComments() {
-        let payload = { current: [], archived: [] }
+        let payload = { current: [], general: [], archived: [] }
         try {
             const parsed = JSON.parse(this.sourceTarget.textContent)
-            payload = Array.isArray(parsed) ? { current: parsed, archived: [] } : parsed
+            payload = Array.isArray(parsed) ? { current: parsed, general: [], archived: [] } : parsed
         } catch {
-            payload = { current: [], archived: [] }
+            payload = { current: [], general: [], archived: [] }
         }
 
+        this.generalComments = payload.general || []
         this.orderedComments = this.remoteValue
             ? this.orderRemoteComments(payload.current || [])
             : this.orderDomComments(payload.current || [])
 
-        const visible = this.orderedComments.length > 0
+        const visible = this.generalComments.length > 0 || this.orderedComments.length > 0
         this.buttonTarget.style.display = visible ? "inline-flex" : "none"
-        this.dividerTarget.style.display = visible ? "block" : "none"
 
         if (visible) {
             if (!this.hotkeyInstalled) {
@@ -80,11 +80,19 @@ export default class extends Controller {
     }
 
     async copyComments() {
-        if (this.orderedComments.length === 0) return
+        const allComments = [
+            ...this.generalComments.map(comment => ({ general: true, comment })),
+            ...this.orderedComments.map(comment => ({ general: false, comment }))
+        ]
+        if (allComments.length === 0) return
 
-        const text = this.orderedComments.map((comment, index) => {
-            const selectedText = (comment.selected_text || "").trim()
+        const text = allComments.map(({ general, comment }, index) => {
             const content = (comment.content || "").trim()
+            if (general) {
+                return `${index + 1}. [General]\n> ${content}`
+            }
+
+            const selectedText = (comment.selected_text || "").trim()
             return `${index + 1}. "${selectedText}"\n> ${content}`
         }).join("\n\n")
 

@@ -1,15 +1,18 @@
 <div class="document__paper" id="document_paper"
-     data-controller="text-selection comment-highlight comment-copy comment-popover mermaid-modal document-view"
+     data-controller="text-selection comment-highlight comment-copy comment-popover general-comments mermaid-modal document-view"
      data-document-id="<%= @document.id %>"
      data-action="comment-highlight:reload->comment-highlight#reloadFromSource
                  comment-highlight:reload->comment-copy#loadComments
                  comment-highlight:reload->comment-popover#reload
+                 comment-highlight:reload->general-comments#reloadFromSource
                  comment-highlight:show->comment-popover#show
                  comment-highlight:showArchived->document-view#showArchived
+                 comment-highlight:showArchived->general-comments#close
                  document-view:show-document->document-view#showDocument
                  comment-popover:hide->comment-popover#hide
                  comment-popover:closed->comment-highlight#clearActiveMarks
                  comment-create:reset->text-selection#hideButton
+                 general-comment-create:reset->general-comments#resetCreateForm
                  document-width:change@window->text-selection#hideButton
                  document-width:change@window->comment-popover#hide
                  mermaid:expand->mermaid-modal#open
@@ -18,7 +21,13 @@
 
   <%= render "comments/popover", document: @document %>
 
-  <%= render "documents/comment_nav", archived_comments_by_version: @archived_comments_by_version, unresolved_archived_count: @unresolved_archived_count, show_inbox: true %>
+  <%= render "comments/general_panel", document: @document, general_comments: @general_comments %>
+
+  <%= render "documents/comment_nav",
+             archived_comments_by_version: @archived_comments_by_version,
+             unresolved_archived_count: @unresolved_archived_count,
+             general_comments_count: @general_comments.size,
+             show_inbox: true %>
 
   <%= render "comments/payload_source", comment_payload: @comment_payload %>
 

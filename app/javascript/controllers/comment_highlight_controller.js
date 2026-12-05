@@ -3,7 +3,7 @@ import { install, uninstall } from "@github/hotkey"
 import { BLOCK_SELECTOR } from "utils/dom_selectors"
 
 export default class extends Controller {
-    static targets = ["source", "nav", "navCurrent", "navTotal", "inboxBadge", "previousButton", "nextButton"]
+    static targets = ["source", "nav", "navGroup", "navCurrent", "navTotal", "inboxButton", "inboxBadge", "previousButton", "nextButton"]
     static values = { remote: Boolean }
 
     connect() {
@@ -216,7 +216,8 @@ export default class extends Controller {
 	const total = this.navigableComments.length
 	this.navTotalTarget.textContent = total
 	this.navCurrentTarget.textContent = total > 0 ? this.currentCommentIndex + 1 : 0
-	this.navTarget.style.display = (total > 0 || this.archivedComments.length > 0) ? "flex" : "none"
+	this.navTarget.style.display = "flex"
+	if (this.hasNavGroupTarget) this.navGroupTarget.hidden = total === 0
 
 	if (total > 0) {
 		if (!this.hotkeysInstalled) {
@@ -230,6 +231,11 @@ export default class extends Controller {
 			if (this.hasNextButtonTarget) uninstall(this.nextButtonTarget)
 			this.hotkeysInstalled = false
 		}
+	}
+
+	if (this.hasInboxButtonTarget) {
+	    const inArchived = this.inboxButtonTarget.getAttribute("aria-pressed") === "true"
+	    this.inboxButtonTarget.hidden = this.archivedComments.length === 0 && !inArchived
 	}
 
 	if (this.hasInboxBadgeTarget) {

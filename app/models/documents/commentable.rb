@@ -5,18 +5,53 @@ module Documents
     class Error < StandardError; end
     class UnresolvableComment < Error; end
 
+    CommentSnapshot = Data.define(:payload, :general_comments, :archived_comments_by_version, :unresolved_archived_count)
+
     # Same permit-shape as CommentsController#comment_params — the anchor fields
     # both the UI's selection and agent tools work with.
     ANCHOR_FIELDS = %i[start_block_id end_block_id start_offset end_offset
                        selected_text prefix_text postfix_text].freeze
 
+    # Fetch all comments for the document once and categorize in Ruby so
+    # document views and Turbo Streams don't re-query the comments table per section.
+    def comment_snapshot
+      all_comments = comments.includes(:document_version).order(:created_at).to_a
+      current, archived = all_comments.partition do |comment|
+        current_version_id.present? && comment.document_version_id == current_version_id
+      end
+      general, inline = current.partition(&:general?)
+
+      archived.sort! do |a, b|
+        cmp = b.document_version.created_at <=> a.document_version.created_at
+        cmp.zero? ? (a.created_at <=> b.created_at) : cmp
+      end
+
+      CommentSnapshot.new(
+        payload: {
+          current: inline.map { |comment| serialize_highlight_comment(comment) },
+          general: general.map { |comment| serialize_general_comment(comment) },
+          archived: archived.map { |comment| serialize_archived_comment(comment) }
+        },
+        general_comments: general,
+        archived_comments_by_version: archived.group_by(&:document_version),
+        unresolved_archived_count: archived.count { |comment| !comment.is_resolved }
+      )
+    end
+
     # Latest inline comments, show on document highlight
     def highlight_comments
       current_version_comments
+        .inline
         .order(:created_at)
-        .map { |c| c.slice(:id, :content, :selected_text, :start_block_id, :end_block_id,
-                           :start_offset, :end_offset, :is_resolved, :created_at)
-                    .merge(content_html: c.rendered_content) }
+        .map { |comment| serialize_highlight_comment(comment) }
+    end
+
+    def general_comments
+      current_version_comments.general.order(:created_at)
+    end
+
+    def general_comments_payload
+      general_comments.map { |comment| serialize_general_comment(comment) }
     end
 
     # Model-level comment writes so tools and controllers share one rule set.
@@ -76,6 +111,7 @@ module Documents
     def archived_comments
       comments
         .where.not(document_version_id: current_version_id)
+        .includes(:document_version)
         .joins(:document_version)
         .merge(DocumentVersion.order(created_at: :desc))
         .order("comments.created_at ASC")
@@ -89,20 +125,13 @@ module Documents
     # Serialized payload for archived comments used by the "Previous comments"
     # section and the comment source JSON.
     def archived_comments_payload
-      archived_comments.map do |comment|
-        comment.slice(:id, :content, :selected_text, :created_at, :is_resolved)
-               .merge(version: comment.document_version.version,
-                      content_html: comment.rendered_content)
-      end
+      archived_comments.map { |comment| serialize_archived_comment(comment) }
     end
 
-    # Full comment source consumed by Stimulus: current inline highlights
-    # plus archived comments for the inbox / previous-comments section.
+    # Full comment source consumed by Stimulus: current inline highlights,
+    # current general comments, plus archived comments for the inbox section.
     def comment_payload
-      {
-        current: highlight_comments,
-        archived: archived_comments_payload
-      }
+      comment_snapshot.payload
     end
 
     # comment_payload filtered by resolution state, for agent surfaces that
@@ -154,6 +183,24 @@ module Documents
 
       start_offset = block_text.index(selected_text)
       { start_block_id: block_id, end_block_id: block_id, start_offset:, end_offset: start_offset + selected_text.length }
+    end
+
+    def serialize_highlight_comment(comment)
+      comment.slice(:id, :content, :selected_text, :start_block_id, :end_block_id,
+                    :start_offset, :end_offset, :is_resolved, :created_at)
+             .merge(content_html: comment.rendered_content)
+    end
+
+    def serialize_general_comment(comment)
+      comment.slice(:id, :content, :is_resolved, :created_at)
+             .merge(content_html: comment.rendered_content)
+    end
+
+    def serialize_archived_comment(comment)
+      comment.slice(:id, :content, :selected_text, :created_at, :is_resolved)
+             .merge(version: comment.document_version.version,
+                    kind: comment.general? ? "general" : "inline",
+                    content_html: comment.rendered_content)
     end
 
     def current_version_comments

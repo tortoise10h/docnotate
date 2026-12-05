@@ -1,0 +1,26 @@
+<%# locals: (document:, general_comments:) %>
+<aside class="document__general-comments-panel"
+       id="general_comments_panel"
+       data-general-comments-target="panel"
+       aria-label="General comments"
+       hidden>
+  <div class="document__general-comments-header">
+    <div class="document__general-comments-title-group">
+      <span class="document__general-comments-heading">General comments</span>
+      <span class="document__general-comments-count" data-general-comments-target="panelCount"><%= general_comments.size %></span>
+    </div>
+    <button class="document__general-comments-close"
+            type="button"
+            data-action="click->general-comments#close"
+            title="Close (Esc)"
+            aria-label="Close general comments">
+      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+  </div>
+
+  <p class="document__comment-destroy-error" id="general_comment_destroy_error"></p>
+
+  <%= render "comments/general_list", document: document, general_comments: general_comments %>
+
+  <%= render "comments/general_form", document: document %>
+</aside>

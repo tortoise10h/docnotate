@@ -6,9 +6,18 @@
   <%= render "comments/archived", document: @document, archived_comments_by_version: @archived_comments_by_version %>
 <% end %>
 
-<% if @destroy_error.present? %>
-  <%= turbo_stream.update "comment_destroy_error", @destroy_error %>
+<% if @comment.general? %>
+  <%= turbo_stream.replace "general_comments_list" do %>
+    <%= render "comments/general_list", document: @document, general_comments: @general_comments %>
+  <% end %>
+
+  <%= turbo_stream.update "general_comment_destroy_error", @destroy_error.to_s %>
+<% else %>
+  <% if @destroy_error.present? %>
+    <%= turbo_stream.update "comment_destroy_error", @destroy_error %>
+  <% end %>
+
+  <%= turbo_stream.action :hide_popover, "document_paper" %>
 <% end %>
 
-<%= turbo_stream.action :hide_popover, "document_paper" %>
 <%= turbo_stream.action :reload_comments, "document_paper" %>

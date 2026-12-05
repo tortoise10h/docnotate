@@ -18,6 +18,15 @@ class HtmlDocumentsSystemTest < ApplicationSystemTestCase
     find(".document__toc-toggle").click
     assert_selector ".document__toc-panel"
     assert_equal toggle_left, find(".document__toc-panel").rect.x
+
+    find(".document__comment-general-button").click
+    assert_selector "#general_comments_panel", visible: true
+    fill_in "general_comment_create_text", with: "General feedback on HTML page"
+    within "#general_comments_panel .document__general-comments-form" do
+      click_button "Comment"
+    end
+    assert_selector ".document__general-comment", text: "General feedback on HTML page"
+    assert_selector ".document__comment-general-badge", text: "1"
   ensure
     file.unlink
   end

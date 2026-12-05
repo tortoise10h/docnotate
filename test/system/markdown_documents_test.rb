@@ -280,6 +280,76 @@ class MarkdownDocumentsSystemTest < ApplicationSystemTestCase
     assert_operator wide_panel_left, :<, normal_panel_left
   end
 
+  test "creates, edits, copies, and deletes general comments from the floating panel" do
+    page.current_window.resize_to(1440, 1000)
+    visit open_documents_path(file_path: @file.path)
+
+    assert_selector ".document__comment-general-button"
+    assert_no_selector "#general_comments_panel", visible: true
+
+    find(".document__comment-general-button").click
+    assert_selector "#general_comments_panel", visible: true
+    assert_no_horizontal_page_overflow
+
+    # Long text in the create textarea must scroll internally and keep the submit button inside the panel
+    long_text = Array.new(30) { |i| "Line #{i + 1}: long general comment feedback" }.join("\n")
+    fill_in "general_comment_create_text", with: long_text
+    panel_rect = find("#general_comments_panel").rect
+    submit_rect = find("#general_comments_panel .document__general-comments-form button[type='submit']").rect
+    assert_operator submit_rect.y + submit_rect.height, :<=, panel_rect.y + panel_rect.height
+    assert page.evaluate_script("(() => { const el = document.getElementById('general_comment_create_text'); return el.scrollHeight > el.clientHeight && getComputedStyle(el).overflowY === 'auto' })()")
+
+    fill_in "general_comment_create_text", with: "Overall note with **bold**."
+    within "#general_comments_panel .document__general-comments-form" do
+      click_button "Comment"
+    end
+
+    assert_selector ".document__general-comment", text: "Overall note with bold."
+    assert_selector ".document__comment-general-badge", text: "1"
+    assert_selector ".document__comment-copy", visible: true
+
+    # Edit general comment (including verifying long edit text clamps & scrolls internally)
+    within first(".document__general-comment") do
+      find("button[aria-label='Edit comment']").click
+      edit_input = find("textarea[data-role='edit-input']")
+      edit_input.fill_in with: long_text
+      assert page.evaluate_script("(() => { const el = document.querySelector('#general_comments_panel textarea[data-role=\"edit-input\"]'); return el.scrollHeight > el.clientHeight && getComputedStyle(el).overflowY === 'auto' })()")
+      edit_input.fill_in with: "Edited general note."
+      click_button "Save"
+    end
+    assert_selector ".document__general-comment", text: "Edited general note."
+
+    # Verify Copy Comments prefixes general comments as "1. [General]" before inline comments
+    document = Document.find_by!(file_path: File.realpath(@file.path))
+    document.create_comment!(content: "Inline note", selected_text: "Prose remains")
+    refresh
+    assert_selector ".document__comment-highlight", text: "Prose remains"
+    page.execute_script(<<~JS)
+      window.__copiedText = null
+      Object.defineProperty(navigator, "clipboard", {
+        configurable: true,
+        value: { writeText: (text) => { window.__copiedText = text; return Promise.resolve() } }
+      })
+    JS
+    find(".document__comment-copy").click
+    assert_equal "1. [General]\n> Edited general note.\n\n2. \"Prose remains\"\n> Inline note",
+                 page.evaluate_script("window.__copiedText")
+
+    # Re-open panel, verify narrow layout has no overflow, and delete general comment
+    find(".document__comment-general-button").click
+    assert_selector "#general_comments_panel", visible: true
+    page.current_window.resize_to(500, 1000)
+    assert_no_horizontal_page_overflow
+    page.current_window.resize_to(1440, 1000)
+
+    within first(".document__general-comment") do
+      find("button[aria-label='Delete comment']").click
+    end
+    assert_no_selector ".document__general-comment"
+    assert_selector ".document__general-comments-empty"
+    assert_no_selector ".document__comment-general-badge", visible: true
+  end
+
   private
 
   def assert_no_horizontal_page_overflow

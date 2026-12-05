@@ -50,6 +50,10 @@
               <div class="document__archived-comment-meta">
                 <span><%= comment.created_at.to_fs(:short) %></span>
 
+                <% if comment.general? %>
+                  <span class="document__archived-comment-type">General</span>
+                <% end %>
+
                 <% if comment.is_resolved %>
                   <span class="document__archived-comment-badge">Resolved</span>
                 <% end %>
@@ -68,9 +72,11 @@
               <% end %>
             </div>
 
-            <blockquote class="document__archived-comment-quote">
-              &ldquo;<%= comment.selected_text %>&rdquo;
-            </blockquote>
+            <% if comment.selected_text.present? %>
+              <blockquote class="document__archived-comment-quote">
+                &ldquo;<%= comment.selected_text %>&rdquo;
+              </blockquote>
+            <% end %>
 
             <div class="document__comment-markdown document__archived-comment-body"><%= comment.rendered_content %></div>
           </div>

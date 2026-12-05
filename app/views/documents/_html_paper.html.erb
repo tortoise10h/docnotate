@@ -1,17 +1,20 @@
 <div class="document__paper document__paper--html" id="document_paper"
-     data-controller="text-selection iframe-bridge comment-highlight comment-copy comment-popover document-view"
+     data-controller="text-selection iframe-bridge comment-highlight comment-copy comment-popover general-comments document-view"
      data-document-id="<%= @document.id %>"
      data-comment-highlight-remote-value="true"
      data-comment-copy-remote-value="true"
      data-comment-popover-remote-value="true"
      data-action="comment-create:reset->text-selection#hideButton
+                 general-comment-create:reset->general-comments#resetCreateForm
                  comment-highlight:reload->comment-highlight#reloadFromSource
                  comment-highlight:reload->comment-copy#loadComments
                  comment-highlight:reload->comment-popover#reload
+                 comment-highlight:reload->general-comments#reloadFromSource
                  comment-highlight:reload->iframe-bridge#pushComments
                  comment-highlight:show->comment-popover#show
                  comment-highlight:scrollTo->iframe-bridge#scrollToComment
                  comment-highlight:showArchived->document-view#showArchived
+                 comment-highlight:showArchived->general-comments#close
                  document-view:show-document->document-view#showDocument
                  comment-popover:hide->comment-popover#hide
                  comment-popover:closed->iframe-bridge#unfocusComment
@@ -30,7 +33,13 @@
 
   <%= render "comments/popover", document: @document %>
 
-  <%= render "documents/comment_nav", archived_comments_by_version: @archived_comments_by_version, unresolved_archived_count: @unresolved_archived_count, show_inbox: true %>
+  <%= render "comments/general_panel", document: @document, general_comments: @general_comments %>
+
+  <%= render "documents/comment_nav",
+             archived_comments_by_version: @archived_comments_by_version,
+             unresolved_archived_count: @unresolved_archived_count,
+             general_comments_count: @general_comments.size,
+             show_inbox: true %>
 
   <%= render "comments/payload_source", comment_payload: @comment_payload %>
 

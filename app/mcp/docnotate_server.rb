@@ -13,7 +13,7 @@
 DocnotateServer = MCP::Server.new(
   name: "docnotate",
   title: "DocNotate",
-  description: "MCP server for DocNotate: lets agents plan in documents, read inline comments, and address feedback.",
+  description: "MCP server for DocNotate: lets agents plan in documents, read comments, and address feedback.",
   version: "1.0.0",
   tools: [
     AppStatusTool,

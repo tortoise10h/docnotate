@@ -1,0 +1,23 @@
+<%# locals: (document:) %>
+<%= form_with url: document_comments_path(document),
+              class: "document__general-comments-form",
+              data: { general_comments_target: "createForm" } do |f| %>
+  <%= f.text_area :content,
+                  placeholder: "Add a general comment...",
+                  class: "document__comment-textarea",
+                  id: "general_comment_create_text",
+                  data: {
+                    general_comments_target: "createInput",
+                    controller: "auto-resize-textarea",
+                    action: "input->auto-resize-textarea#resize"
+                  } %>
+  <p class="document__comment-create-error" id="general_comment_create_error" data-general-comments-target="createError"></p>
+  <div class="document__comment-actions">
+    <%= f.button type: :submit,
+                 class: "button",
+                 data: { controller: "hotkey", hotkey: "Mod+Enter", hotkey_scope: "general_comment_create_text" } do %>
+      <span>Comment</span>
+      <kbd class="button__hotkey-hint" data-hotkey-target="hint"></kbd>
+    <% end %>
+  </div>
+<% end %>

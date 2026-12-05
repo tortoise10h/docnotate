@@ -1,26 +1,40 @@
 <div class="document__comment-nav" data-comment-highlight-target="nav">
-  <button type="button" class="document__comment-nav-button"
-          data-comment-highlight-target="previousButton"
-          data-action="click->comment-highlight#previousComment"
-          data-hotkey="Mod+Alt+k,Mod+Alt+K"
-          aria-label="Previous comment"
-          data-tooltip="Previous comment (⌥⌘K)">
-    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
+  <div class="document__comment-nav-group" data-comment-highlight-target="navGroup" hidden>
+    <button type="button" class="document__comment-nav-button"
+            data-comment-highlight-target="previousButton"
+            data-action="click->comment-highlight#previousComment"
+            data-hotkey="Mod+Alt+k,Mod+Alt+K"
+            aria-label="Previous comment"
+            data-tooltip="Previous comment (⌥⌘K)">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
+    </button>
+    <span class="document__comment-nav-count" aria-live="polite">
+      <span data-comment-highlight-target="navCurrent">0</span>
+      <span>/</span>
+      <span data-comment-highlight-target="navTotal">0</span>
+    </span>
+    <button type="button" class="document__comment-nav-button"
+            data-comment-highlight-target="nextButton"
+            data-action="click->comment-highlight#nextComment"
+            data-hotkey="Mod+j,Mod+J"
+            aria-label="Next comment"
+            data-tooltip="Next comment (⌘J)">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+    <div class="document__comment-nav-divider" role="separator" aria-hidden="true"></div>
+  </div>
+  <button type="button" class="document__comment-general-button"
+          data-general-comments-target="toggle"
+          data-action="click->general-comments#toggle"
+          data-controller="hotkey"
+          data-hotkey="Mod+Shift+g,Mod+Shift+G"
+          data-tooltip="General comments (⇧⌘G)"
+          aria-label="General comments"
+          aria-controls="general_comments_panel"
+          aria-expanded="false">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    <span class="document__comment-general-badge" data-general-comments-target="badge" <%= "hidden" if general_comments_count.zero? %>><%= general_comments_count %></span>
   </button>
-  <span class="document__comment-nav-count" aria-live="polite">
-    <span data-comment-highlight-target="navCurrent">0</span>
-    <span>/</span>
-    <span data-comment-highlight-target="navTotal">0</span>
-  </span>
-  <button type="button" class="document__comment-nav-button"
-          data-comment-highlight-target="nextButton"
-          data-action="click->comment-highlight#nextComment"
-          data-hotkey="Mod+j,Mod+J"
-          aria-label="Next comment"
-          data-tooltip="Next comment (⌘J)">
-    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-  </button>
-  <div class="document__comment-nav-divider" data-comment-copy-target="divider" role="separator" aria-hidden="true"></div>
   <button type="button" class="document__comment-copy"
           data-comment-copy-target="button"
           data-action="click->comment-copy#copyComments"
@@ -32,11 +46,13 @@
   </button>
   <% if show_inbox %>
     <button type="button" class="document__comment-inbox-button"
+            data-comment-highlight-target="inboxButton"
             data-action="click->comment-highlight#scrollToArchived"
             data-controller="hotkey"
             data-hotkey='Mod+Shift+",Mod+Shift+&apos;,Mod+"'
             data-tooltip="Previous comments (⇧⌘&quot;)"
-            aria-label="Previous comments">
+            aria-label="Previous comments"
+            <%= "hidden" if archived_comments_by_version.empty? %>>
       <svg class="document__comment-inbox-icon document__comment-inbox-icon--inbox" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
       <svg class="document__comment-inbox-icon document__comment-inbox-icon--file" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>
       <span class="document__comment-inbox-badge" data-comment-highlight-target="inboxBadge" <%= "hidden" if unresolved_archived_count.zero? %>><%= unresolved_archived_count %></span>

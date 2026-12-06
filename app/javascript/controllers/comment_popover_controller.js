@@ -132,19 +132,30 @@ export default class extends Controller {
 	}
 	if (!this.currentComment || !this.hasColorCycleFormTarget || !this.hasColorCycleInputTarget) return
 
-	const current = this.currentComment.highlight_color || "green"
+	const current = (this.isEditing() && this.hasEditColorTarget && this.editColorTarget.value) ||
+	    this.currentComment.highlight_color ||
+	    "green"
 	const index = Math.max(0, HIGHLIGHT_COLORS.indexOf(current))
 	const next = HIGHLIGHT_COLORS[(index + step + HIGHLIGHT_COLORS.length) % HIGHLIGHT_COLORS.length]
 	const initialColor = this.pendingColorCycle?.commentId === this.currentComment.id
 	    ? this.pendingColorCycle.initialColor
-	    : current
+	    : (this.currentComment.highlight_color || "green")
 
 	this.currentComment = { ...this.currentComment, highlight_color: next }
 	this.updatePopoverColor(next)
 	this.previewHighlightColor(this.currentComment.id, next)
 	this.pendingColorCycle = { commentId: this.currentComment.id, color: next, initialColor }
 
-	if (this.colorCycleTimer) clearTimeout(this.colorCycleTimer)
+	if (this.colorCycleTimer) {
+	    clearTimeout(this.colorCycleTimer)
+	    this.colorCycleTimer = null
+	}
+
+	if (this.isEditing()) {
+	    this.setEditColor(next)
+	    return
+	}
+
 	this.colorCycleTimer = setTimeout(() => this.flushPendingColorCycle(), COLOR_CYCLE_DEBOUNCE_MS)
     }
 

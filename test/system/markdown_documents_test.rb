@@ -504,6 +504,25 @@ class MarkdownDocumentsSystemTest < ApplicationSystemTestCase
     assert_equal 3, page.evaluate_script("window.__colorSubmits.length")
     assert_equal "red", page.evaluate_script("window.__colorSubmits[2].color")
     assert_equal "red", first_comment.reload.highlight_color
+
+    # 4. Cycling < / > while in edit mode keeps edit mode open, preserves unsaved text, syncs edit swatch, and does not auto-submit
+    within ".document__comment-popover" do
+      find("button[aria-label='Edit comment']").click
+      fill_in "comment_edit_text", with: "Unsaved draft edit"
+      find("button[aria-label='Next highlight color']").click
+      assert_selector ".document__comment-popover-color--blue"
+      assert_selector "button[data-color='blue'][aria-pressed='true']"
+    end
+    sleep 0.4
+    assert_equal 3, page.evaluate_script("window.__colorSubmits.length")
+    within ".document__comment-popover" do
+      assert_selector "#comment_edit_text", visible: true
+      assert_equal "Unsaved draft edit", find("#comment_edit_text").value
+      click_button "Save"
+    end
+    assert_selector ".document__comment-highlight--blue", text: "comfortable"
+    assert_equal "Unsaved draft edit", second_comment.reload.content
+    assert_equal "blue", second_comment.highlight_color
   end
 
   private

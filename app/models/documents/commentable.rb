@@ -7,6 +7,8 @@ module Documents
 
     CommentSnapshot = Data.define(:payload, :general_comments, :archived_comments_by_version, :unresolved_archived_count)
 
+    UNSET = Object.new.freeze
+
     # Same permit-shape as CommentsController#comment_params — the anchor fields
     # both the UI's selection and agent tools work with.
     ANCHOR_FIELDS = %i[start_block_id end_block_id start_offset end_offset
@@ -60,7 +62,7 @@ module Documents
     def create_comment!(attributes = {})
       comment = comments.build(
         content: attributes[:content],
-        highlight_color: attributes[:highlight_color].presence || "green",
+        highlight_color: attributes[:highlight_color].nil? ? "green" : attributes[:highlight_color],
         document_version: current_version
       )
       comment.assign_attributes(anchor_attributes(attributes, comment))
@@ -72,9 +74,12 @@ module Documents
       comment
     end
 
-    def update_comment!(id, content)
+    def update_comment!(id, content = UNSET, highlight_color: UNSET)
       comment = comments.find(id)
-      comment.update!(content: content)
+      attrs = {}
+      attrs[:content] = content unless content.equal?(UNSET)
+      attrs[:highlight_color] = highlight_color unless highlight_color.equal?(UNSET)
+      comment.update!(attrs)
       comment
     end
 

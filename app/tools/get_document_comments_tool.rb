@@ -4,21 +4,22 @@ class GetDocumentCommentsTool < MCP::Tool
   tool_name "get_document_comments"
   title "Get Document Comments"
   description "Returns a document's comments: \"general\" holds current-version document-level comments (not anchored to a selection), " +
-    "\"current\" holds current-version inline comments with their selected text and block spans (block ids come from read_document's outline), " +
-    "and \"archived\" holds both general and inline comments pinned to older versions with their version label and kind. " +
+    "\"current\" holds current-version inline comments and comment-free highlights (which have empty content) with their highlight_color " +
+    "(green [default], yellow, blue, red, or violet), selected text, and block spans (block ids come from read_document's outline), " +
+    "and \"archived\" holds both general and inline comments pinned to older versions with their version label, kind, and highlight_color. " +
     "Default status is \"unresolved\" — pass \"all\" to include already-resolved comments too."
 
   input_schema(
     properties: {
       document_id: {
         type: "integer",
-        description: "Document id as returned by list_documents or read_document.",
+        description: "Document id as returned by list_documents or read_document."
       },
       status: {
         type: "string",
         enum: %w[unresolved resolved all],
-        description: "Filter by resolution state. Omit for unresolved only.",
-      },
+        description: "Filter by resolution state. Omit for unresolved only."
+      }
     },
     required: %w[document_id],
   )
@@ -42,7 +43,7 @@ class GetDocumentCommentsTool < MCP::Tool
         status: status,
         general: comments[:general],
         current: comments[:current],
-        archived: comments[:archived],
+        archived: comments[:archived]
       }
 
       payload[:current_version] = document.current_version&.version

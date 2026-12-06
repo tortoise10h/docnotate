@@ -85,4 +85,34 @@ class CommentTest < ActiveSupport::TestCase
     assert_equal [ general ], document.comments.general.to_a
     assert_equal [ inline ], document.comments.inline.to_a
   end
+
+  test "validates highlight_color inclusion and defaults to green" do
+    document = Document.create!(file_path: "/tmp/doc.md", content: "# Hello", file_type: "markdown")
+    document.parse_ast_and_save!(metadata: Documents::AstParseable::ParseMetadata.new(size: 100, last_modified_at: Time.current))
+
+    default_comment = document.comments.create!(content: "Note", start_block_id: "block-1", selected_text: "Hello")
+    assert_equal "green", default_comment.highlight_color
+
+    Comment::HIGHLIGHT_COLORS.each do |color|
+      comment = document.comments.build(content: "Note", start_block_id: "block-1", highlight_color: color)
+      assert comment.valid?, "expected #{color} to be valid"
+    end
+
+    invalid = document.comments.build(content: "Note", start_block_id: "block-1", highlight_color: "orange")
+    assert_not invalid.valid?
+    assert_includes invalid.errors[:highlight_color], "is not included in the list"
+  end
+
+  test "allows blank content for inline highlights but requires content for general comments" do
+    document = Document.create!(file_path: "/tmp/doc.md", content: "# Hello", file_type: "markdown")
+    document.parse_ast_and_save!(metadata: Documents::AstParseable::ParseMetadata.new(size: 100, last_modified_at: Time.current))
+
+    blank_general = document.comments.build(content: "")
+    assert_not blank_general.valid?
+    assert_includes blank_general.errors[:content], "can't be blank"
+
+    highlight_only = document.comments.create!(content: "", start_block_id: "block-1", selected_text: "Hello", highlight_color: "yellow")
+    assert highlight_only.comment_free?
+    assert_equal "", highlight_only.rendered_content
+  end
 end

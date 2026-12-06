@@ -350,7 +350,95 @@ class MarkdownDocumentsSystemTest < ApplicationSystemTestCase
     assert_no_selector ".document__comment-general-badge", visible: true
   end
 
+  test "supports multi-color highlights, editing highlight color, and comment-free highlights excluded from copy" do
+    page.current_window.resize_to(1440, 1000)
+    visit open_documents_path(file_path: @file.path)
+    assert_selector ".document__mermaid-canvas > svg", count: 2
+
+    # 1. Create a comment-free yellow highlight directly from the selection toolbar
+    select_text_in_paragraph("Prose remains")
+    assert_selector ".document__selection-toolbar", visible: true
+    within ".document__selection-toolbar" do
+      find("button[data-color='yellow']").click
+    end
+    assert_selector ".document__comment-highlight.document__comment-highlight--yellow", text: "Prose remains"
+
+    # Copy comments button must stay hidden when only comment-free highlights exist
+    assert_no_selector ".document__comment-copy", visible: true
+
+    # Opening a comment-free highlight shows muted empty state and allows editing its color
+    find(".document__comment-highlight--yellow", text: "Prose remains").click
+    assert_selector ".document__comment-popover", text: "Highlight (no comment)"
+    within ".document__comment-popover" do
+      find("button[aria-label='Edit comment']").click
+      find("button[data-color='red']").click
+      click_button "Save"
+    end
+    assert_selector ".document__comment-highlight.document__comment-highlight--red", text: "Prose remains"
+    assert_no_selector ".document__comment-copy", visible: true
+    find(".document__comment-popover button[aria-label='Close']").click
+
+    # 2. Add a comment with default green highlight
+    select_text_in_paragraph("comfortable")
+    click_button "Add Note"
+    fill_in "comment_create_text", with: "Default green note"
+    within ".document__comment-card" do
+      click_button "Comment"
+    end
+    assert_selector ".document__comment-highlight.document__comment-highlight--green", text: "comfortable"
+
+    # 3. Add a comment with a custom blue highlight, then edit it to violet
+    select_text_in_paragraph("surrounding space")
+    click_button "Add Note"
+    within ".document__comment-card" do
+      find("button[data-color='blue']").click
+      fill_in "comment_create_text", with: "Blue note"
+      click_button "Comment"
+    end
+    assert_selector ".document__comment-highlight.document__comment-highlight--blue", text: "surrounding space"
+
+    find(".document__comment-highlight--blue", text: "surrounding space").click
+    within ".document__comment-popover" do
+      find("button[aria-label='Edit comment']").click
+      find("button[data-color='violet']").click
+      click_button "Save"
+    end
+    assert_selector ".document__comment-highlight.document__comment-highlight--violet", text: "surrounding space"
+
+    # 4. Copy comments includes only the two commented highlights and excludes the comment-free red highlight
+    assert_selector ".document__comment-copy", visible: true
+    page.execute_script(<<~JS)
+      window.__copiedText = null
+      Object.defineProperty(navigator, "clipboard", {
+        configurable: true,
+        value: { writeText: (text) => { window.__copiedText = text; return Promise.resolve() } }
+      })
+    JS
+    find(".document__comment-copy").click
+    copied = page.evaluate_script("window.__copiedText")
+    assert_includes copied, "Default green note"
+    assert_includes copied, "Blue note"
+    assert_not_includes copied, "Prose remains"
+  end
+
   private
+
+  def select_text_in_paragraph(snippet)
+    page.execute_script(<<~JS, snippet)
+      const snippet = arguments[0]
+      const paragraph = document.querySelector(".document__content > p")
+      const walker = document.createTreeWalker(paragraph, NodeFilter.SHOW_TEXT)
+      let text
+      while ((text = walker.nextNode()) && !text.textContent.includes(snippet)) {}
+      const range = document.createRange()
+      const start = text.textContent.indexOf(snippet)
+      range.setStart(text, start)
+      range.setEnd(text, start + snippet.length)
+      window.getSelection().removeAllRanges()
+      window.getSelection().addRange(range)
+      paragraph.dispatchEvent(new MouseEvent("mouseup", { bubbles: true }))
+    JS
+  end
 
   def assert_no_horizontal_page_overflow
     assert page.evaluate_script("document.documentElement.scrollWidth <= document.documentElement.clientWidth")

@@ -30,10 +30,11 @@ export default class extends Controller {
             payload = { current: [], general: [], archived: [] }
         }
 
-        this.generalComments = payload.general || []
+        const inlineComments = (payload.current || []).filter(comment => (comment.content || "").trim().length > 0)
+        this.generalComments = (payload.general || []).filter(comment => (comment.content || "").trim().length > 0)
         this.orderedComments = this.remoteValue
-            ? this.orderRemoteComments(payload.current || [])
-            : this.orderDomComments(payload.current || [])
+            ? this.orderRemoteComments(inlineComments)
+            : this.orderDomComments(inlineComments)
 
         const visible = this.generalComments.length > 0 || this.orderedComments.length > 0
         this.buttonTarget.style.display = visible ? "inline-flex" : "none"

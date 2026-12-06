@@ -6,6 +6,7 @@
   <%= f.hidden_field :selected_text, data: { text_selection_target: "selectedText" } %>
   <%= f.hidden_field :prefix_text, data: { text_selection_target: "prefixText" } %>
   <%= f.hidden_field :postfix_text, data: { text_selection_target: "postfixText" } %>
+  <%= f.hidden_field :highlight_color, value: "green", data: { text_selection_target: "highlightColor" } %>
   <div class="document__selection-toolbar" data-text-selection-target="button">
     <button class="document__selection-button"
             data-text-selection-target="addNoteButton"
@@ -17,6 +18,13 @@
       <span>Add Note</span>
       <kbd class="button__hotkey-hint" aria-hidden="true">⌘/</kbd>
     </button>
+    <span class="document__selection-divider" aria-hidden="true"></span>
+    <%= render "comments/highlight_color_picker",
+               action: "click->text-selection#highlightOnly",
+               group_label: "Highlight without comment",
+               label_prefix: "Highlight without comment",
+               extra_class: "highlight-swatches--toolbar" %>
+    <span class="document__selection-divider" aria-hidden="true"></span>
     <button class="document__selection-copy-button"
             data-controller="selection-copy"
             data-selection-copy-text-value=""
@@ -31,12 +39,18 @@
   <div class="document__comment-card" data-text-selection-target="commentInput">
     <%= f.text_area :content, placeholder: "Add your comment here...", class: "document__comment-textarea", id: "comment_create_text", data: { text_selection_target: "commentText", controller: "auto-resize-textarea", action: "input->auto-resize-textarea#resize" } %>
     <p class="document__comment-create-error" id="comment_create_error"></p>
-    <div class="document__comment-actions">
-      <button type="button" class="document__comment-cancel" data-action="click->text-selection#cancel">Cancel</button>
-      <%= f.button type: "submit", class: "button", data: { controller: "hotkey", hotkey: "Mod+Enter", hotkey_scope: "comment_create_text" } do %>
-        <span>Comment</span>
-        <kbd class="button__hotkey-hint" data-hotkey-target="hint"></kbd>
-      <% end %>
+    <div class="document__comment-footer">
+      <%= render "comments/highlight_color_picker",
+                 action: "click->text-selection#selectColor",
+                 selected_color: "green",
+                 button_data: { text_selection_target: "colorOption" } %>
+      <div class="document__comment-actions">
+        <button type="button" class="document__comment-cancel" data-action="click->text-selection#cancel">Cancel</button>
+        <%= f.button type: "submit", class: "button", data: { controller: "hotkey", hotkey: "Mod+Enter", hotkey_scope: "comment_create_text" } do %>
+          <span>Comment</span>
+          <kbd class="button__hotkey-hint" data-hotkey-target="hint"></kbd>
+        <% end %>
+      </div>
     </div>
   </div>
 <% end %>

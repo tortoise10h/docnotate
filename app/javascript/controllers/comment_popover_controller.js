@@ -4,8 +4,8 @@ const REMOTE_EDGE_GAP = 24
 
 export default class extends Controller {
     static targets = [
-        "source", "content", "popover", "popoverBody", "popoverDate", "deleteForm",
-        "popoverEditBody", "popoverEditText", "editForm", "editError"
+        "source", "content", "popover", "popoverBody", "popoverColor", "popoverDate", "deleteForm",
+        "popoverEditBody", "popoverEditText", "editForm", "editError", "editColor", "editColorOption"
     ]
     static values = { remote: Boolean }
 
@@ -82,12 +82,18 @@ export default class extends Controller {
     }
 
     render(comment) {
+	const color = comment.highlight_color || "green"
+	if (this.hasPopoverColorTarget) {
+	    this.popoverColorTarget.className = `document__comment-popover-color document__comment-popover-color--${color}`
+	}
 	if (comment.content_html) {
 	    // Server renders markdown but ships no wrapper; the class carries the
 	    // markdown styling shared with the archived-comments view
 	    this.popoverBodyTarget.innerHTML = `<div class="document__comment-markdown">${comment.content_html}</div>`
-	} else {
+	} else if ((comment.content || "").trim()) {
 	    this.popoverBodyTarget.textContent = comment.content
+	} else {
+	    this.popoverBodyTarget.innerHTML = `<p class="document__comment-popover-empty">Highlight (no comment)</p>`
 	}
 	this.popoverDateTarget.textContent = new Date(comment.created_at).toLocaleString()
 	this.deleteFormTarget.action = this.commentEndpoint(comment)
@@ -118,9 +124,26 @@ export default class extends Controller {
 	this.editFormTarget.action = this.commentEndpoint(this.currentComment)
 	this.popoverBodyTarget.hidden = true
 	this.popoverEditBodyTarget.hidden = false
-	this.popoverEditTextTarget.value = this.currentComment.content
+	this.popoverEditTextTarget.value = this.currentComment.content || ""
+	this.setEditColor(this.currentComment.highlight_color || "green")
 	this.popoverEditTextTarget.focus()
 	this.popoverEditTextTarget.dispatchEvent(new Event("input"))
+    }
+
+    selectEditColor(event) {
+	event.preventDefault()
+	event.stopPropagation()
+
+	this.setEditColor(event.currentTarget.dataset.color || "green")
+    }
+
+    setEditColor(color) {
+	if (this.hasEditColorTarget) this.editColorTarget.value = color
+	this.editColorOptionTargets.forEach(option => {
+	    const selected = option.dataset.color === color
+	    option.classList.toggle("highlight-swatches__button--selected", selected)
+	    option.setAttribute("aria-pressed", String(selected))
+	})
     }
 
     cancelEdit() {
@@ -131,6 +154,7 @@ export default class extends Controller {
 	this.popoverBodyTarget.hidden = false
 	this.popoverEditBodyTarget.hidden = true
 	this.popoverEditTextTarget.value = ""
+	this.setEditColor("green")
 	if (this.hasEditErrorTarget) this.editErrorTarget.textContent = ""
     }
 

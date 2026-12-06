@@ -30,4 +30,36 @@ class HtmlDocumentsSystemTest < ApplicationSystemTestCase
   ensure
     file.unlink
   end
+
+  test "renders multi-color highlights and excludes comment-free highlights from copy in html frame" do
+    file = Tempfile.new([ "html-colors", ".html" ])
+    file.write(%(<html><body><p>Alpha beta gamma</p></body></html>))
+    file.close
+
+    visit open_documents_path(file_path: file.path)
+    document = Document.find_by!(file_path: File.realpath(file.path))
+    document.create_comment!(content: "", selected_text: "Alpha", highlight_color: "yellow")
+    document.create_comment!(content: "Check beta", selected_text: "beta", highlight_color: "violet")
+
+    refresh
+
+    within_frame find("iframe.html-viewer__frame") do
+      assert_selector "mark.document__comment-highlight.document__comment-highlight--yellow", text: "Alpha"
+      assert_selector "mark.document__comment-highlight.document__comment-highlight--violet", text: "beta"
+    end
+
+    assert_selector ".document__comment-copy", visible: true
+    page.execute_script(<<~JS)
+      window.__copiedText = null
+      Object.defineProperty(navigator, "clipboard", {
+        configurable: true,
+        value: { writeText: (text) => { window.__copiedText = text; return Promise.resolve() } }
+      })
+    JS
+    find(".document__comment-copy").click
+    copied = page.evaluate_script("window.__copiedText")
+    assert_equal "1. \"beta\"\n> Check beta", copied
+  ensure
+    file.unlink
+  end
 end

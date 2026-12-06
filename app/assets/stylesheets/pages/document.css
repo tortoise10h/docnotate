@@ -37,6 +37,13 @@
   flex-shrink: 0;
 }
 
+.document__selection-divider {
+  width: 1px;
+  height: 18px;
+  background: var(--border-light);
+  flex-shrink: 0;
+}
+
 .document__selection-copy-button {
   display: inline-flex;
   align-items: center;
@@ -89,6 +96,41 @@
 
 /* The comment currently shown in the popover is identified by its heavier,
    blue accent underline */
+.document__comment-highlight--green,
+.document__selection-highlight--green {
+  --highlight-bg: var(--highlight-green-bg);
+  --highlight-border: var(--highlight-green-border);
+  --highlight-hover: var(--highlight-green-hover);
+}
+
+.document__comment-highlight--yellow,
+.document__selection-highlight--yellow {
+  --highlight-bg: var(--highlight-yellow-bg);
+  --highlight-border: var(--highlight-yellow-border);
+  --highlight-hover: var(--highlight-yellow-hover);
+}
+
+.document__comment-highlight--blue,
+.document__selection-highlight--blue {
+  --highlight-bg: var(--highlight-blue-bg);
+  --highlight-border: var(--highlight-blue-border);
+  --highlight-hover: var(--highlight-blue-hover);
+}
+
+.document__comment-highlight--red,
+.document__selection-highlight--red {
+  --highlight-bg: var(--highlight-red-bg);
+  --highlight-border: var(--highlight-red-border);
+  --highlight-hover: var(--highlight-red-hover);
+}
+
+.document__comment-highlight--violet,
+.document__selection-highlight--violet {
+  --highlight-bg: var(--highlight-violet-bg);
+  --highlight-border: var(--highlight-violet-border);
+  --highlight-hover: var(--highlight-violet-hover);
+}
+
 .document__comment-highlight--active {
   border-bottom-width: 3px;
   border-bottom-color: var(--accent);
@@ -157,6 +199,13 @@
   display: none;
 }
 
+.document__comment-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
 .document__comment-actions {
   display: flex;
   justify-content: flex-end;
@@ -197,8 +246,14 @@
   border-radius: 12px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12), 0 0 1px rgba(0, 0, 0, 0.1);
   z-index: 20;
-  min-width: 280px;
+  min-width: 320px;
   max-width: 360px;
+}
+
+.document__comment-edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .document__comment-popover-header {
@@ -207,6 +262,46 @@
   align-items: center;
   font-size: 0.75rem;
   color: var(--muted);
+}
+
+.document__comment-popover-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.document__comment-popover-color {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  background: var(--highlight-green-swatch);
+  border: 1px solid var(--highlight-green-border);
+}
+
+.document__comment-popover-color--green {
+  background: var(--highlight-green-swatch);
+  border-color: var(--highlight-green-border);
+}
+
+.document__comment-popover-color--yellow {
+  background: var(--highlight-yellow-swatch);
+  border-color: var(--highlight-yellow-border);
+}
+
+.document__comment-popover-color--blue {
+  background: var(--highlight-blue-swatch);
+  border-color: var(--highlight-blue-border);
+}
+
+.document__comment-popover-color--red {
+  background: var(--highlight-red-swatch);
+  border-color: var(--highlight-red-border);
+}
+
+.document__comment-popover-color--violet {
+  background: var(--highlight-violet-swatch);
+  border-color: var(--highlight-violet-border);
 }
 
 .document__comment-popover-actions {
@@ -301,6 +396,14 @@
   /* As a flex item, min-width:auto would otherwise follow the widest unbreakable
      line and blow the popover open instead of letting the code block scroll */
   min-width: 0;
+}
+
+.document__comment-popover-empty,
+.document__archived-comment-empty {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-style: italic;
 }
 
 .document__comment-nav {

@@ -58,7 +58,11 @@ module Documents
     # All of them raise on failure; tools rescue and turn the message into a
     # result-level error response.
     def create_comment!(attributes = {})
-      comment = comments.build(content: attributes[:content], document_version: current_version)
+      comment = comments.build(
+        content: attributes[:content],
+        highlight_color: attributes[:highlight_color].presence || "green",
+        document_version: current_version
+      )
       comment.assign_attributes(anchor_attributes(attributes, comment))
       # raise before save!: a save-time validation run clears manually added
       # errors, which would silently lose the anchor-not-found message.
@@ -186,7 +190,7 @@ module Documents
     end
 
     def serialize_highlight_comment(comment)
-      comment.slice(:id, :content, :selected_text, :start_block_id, :end_block_id,
+      comment.slice(:id, :content, :highlight_color, :selected_text, :start_block_id, :end_block_id,
                     :start_offset, :end_offset, :is_resolved, :created_at)
              .merge(content_html: comment.rendered_content)
     end
@@ -197,7 +201,7 @@ module Documents
     end
 
     def serialize_archived_comment(comment)
-      comment.slice(:id, :content, :selected_text, :created_at, :is_resolved)
+      comment.slice(:id, :content, :highlight_color, :selected_text, :created_at, :is_resolved)
              .merge(version: comment.document_version.version,
                     kind: comment.general? ? "general" : "inline",
                     content_html: comment.rendered_content)

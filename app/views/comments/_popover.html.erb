@@ -1,6 +1,9 @@
 <div class="document__comment-popover" data-comment-popover-target="popover">
   <div class="document__comment-popover-header">
-    <span class="document__comment-popover-date" data-comment-popover-target="popoverDate"></span>
+    <span class="document__comment-popover-meta">
+      <span class="document__comment-popover-color" data-comment-popover-target="popoverColor" aria-hidden="true"></span>
+      <span class="document__comment-popover-date" data-comment-popover-target="popoverDate"></span>
+    </span>
     <div class="document__comment-popover-actions">
       <%= form_with url: document_comment_path(document, 0), method: :delete, class: "document__comment-delete-form", data: { comment_popover_target: "deleteForm" } do |f| %>
         <%= f.button type: :submit, class: "document__comment-delete", title: "Delete comment (⇧⌘D)", aria: { label: "Delete comment" } do %>
@@ -22,17 +25,24 @@
 
   <div class="document__comment-popover-edit-body" data-comment-popover-target="popoverEditBody" hidden>
     <%= form_with url: document_comment_path(document, 0), method: :patch, html: { class: "document__comment-edit-form", data: { comment_popover_target: "editForm" } } do |f| %>
-      <%= f.text_area :content, class: "document__comment-textarea", id: "comment_edit_text",
+      <%= f.hidden_field :highlight_color, value: "green", data: { comment_popover_target: "editColor" } %>
+      <%= f.text_area :content, placeholder: "Add a comment (optional)...", class: "document__comment-textarea", id: "comment_edit_text",
             data: { comment_popover_target: "popoverEditText",
                     controller: "auto-resize-textarea",
                     action: "input->auto-resize-textarea#resize" } %>
       <p class="document__comment-edit-error" id="comment_edit_error" data-comment-popover-target="editError"></p>
-      <div class="document__comment-actions">
-        <button type="button" class="document__comment-cancel" data-action="click->comment-popover#cancelEdit" title="Cancel (Esc)">Cancel</button>
-        <%= f.button type: :submit, class: "button", data: { controller: "hotkey", hotkey: "Mod+Enter", hotkey_scope: "comment_edit_text" } do %>
-          <span>Save</span>
-          <kbd class="button__hotkey-hint" data-hotkey-target="hint"></kbd>
-        <% end %>
+      <div class="document__comment-footer">
+        <%= render "comments/highlight_color_picker",
+                   action: "click->comment-popover#selectEditColor",
+                   selected_color: "green",
+                   button_data: { comment_popover_target: "editColorOption" } %>
+        <div class="document__comment-actions">
+          <button type="button" class="document__comment-cancel" data-action="click->comment-popover#cancelEdit" title="Cancel (Esc)">Cancel</button>
+          <%= f.button type: :submit, class: "button", data: { controller: "hotkey", hotkey: "Mod+Enter", hotkey_scope: "comment_edit_text" } do %>
+            <span>Save</span>
+            <kbd class="button__hotkey-hint" data-hotkey-target="hint"></kbd>
+          <% end %>
+        </div>
       </div>
     <% end %>
   </div>

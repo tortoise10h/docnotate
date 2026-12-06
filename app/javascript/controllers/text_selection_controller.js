@@ -11,8 +11,11 @@ import {
     unwrapHighlights
 } from "utils/text_anchors"
 
+const DEFAULT_HIGHLIGHT_COLOR = "green"
+const HIGHLIGHT_COLORS = ["green", "yellow", "blue", "red", "violet"]
+
 export default class extends Controller {
-    static targets = ["button", "content", "form", "startBlockId", "endBlockId", "startOffset", "endOffset", "selectedText", "prefixText", "postfixText", "commentInput", "commentText", "copyButton", "addNoteButton"]
+    static targets = ["button", "content", "form", "startBlockId", "endBlockId", "startOffset", "endOffset", "selectedText", "prefixText", "postfixText", "highlightColor", "colorOption", "commentInput", "commentText", "copyButton", "addNoteButton"]
 
     connect() {
         this.activeMarks = []
@@ -111,9 +114,49 @@ export default class extends Controller {
         this.selectedTextTarget.value = text
         this.prefixTextTarget.value = prefixText
         this.postfixTextTarget.value = postfixText
+        this.setColor(DEFAULT_HIGHLIGHT_COLOR)
 
         this.keepWithinViewport(this.buttonTarget)
         this.installHotkey()
+    }
+
+    selectColor(event) {
+        event.preventDefault()
+        event.stopPropagation()
+
+        const color = event.currentTarget.dataset.color || DEFAULT_HIGHLIGHT_COLOR
+        this.setColor(color)
+    }
+
+    highlightOnly(event) {
+        event.preventDefault()
+        event.stopPropagation()
+
+        const color = event.currentTarget.dataset.color || DEFAULT_HIGHLIGHT_COLOR
+        this.setColor(color)
+        this.commentTextTarget.value = ""
+        this.formTarget.requestSubmit()
+    }
+
+    setColor(color) {
+        const normalized = HIGHLIGHT_COLORS.includes(color) ? color : DEFAULT_HIGHLIGHT_COLOR
+
+        if (this.hasHighlightColorTarget) {
+            this.highlightColorTarget.value = normalized
+        }
+
+        this.colorOptionTargets.forEach(option => {
+            const selected = option.dataset.color === normalized
+            option.classList.toggle("highlight-swatches__button--selected", selected)
+            option.setAttribute("aria-pressed", String(selected))
+        })
+
+        this.activeMarks.forEach(mark => {
+            HIGHLIGHT_COLORS.forEach(c => mark.classList.remove(`document__selection-highlight--${c}`))
+            mark.classList.add(`document__selection-highlight--${normalized}`)
+        })
+
+        this.dispatch("colorChanged", { detail: { color: normalized } })
     }
 
     showCommentInput(event) {
@@ -171,6 +214,7 @@ export default class extends Controller {
         this.prefixTextTarget.value = ""
         this.postfixTextTarget.value = ""
         this.copyButtonTarget.dataset.selectionCopyTextValue = ""
+        this.setColor(DEFAULT_HIGHLIGHT_COLOR)
 
         // Lets the HTML viewer's bridge clear the selection marks inside the frame
         this.dispatch("hidden")

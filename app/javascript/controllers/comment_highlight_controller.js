@@ -89,7 +89,7 @@ export default class extends Controller {
 
 	    if (from >= to) return
 
-	    const marks = this.wrapTextRange(block, from, to, comment.id)
+	    const marks = this.wrapTextRange(block, from, to, comment.id, comment.highlight_color || "green")
 	    this.allMarks.push(...marks)
 	})
     }
@@ -116,7 +116,7 @@ export default class extends Controller {
 	return length
     }
 
-    wrapTextRange(rootEl, from, to, commentId) {
+    wrapTextRange(rootEl, from, to, commentId, highlightColor = "green") {
 	const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT, null, false)
 	const highlights = []
 	let cursor = 0
@@ -148,8 +148,9 @@ export default class extends Controller {
 	    const highlightedNode = textNode.splitText(localStart)
 	    const mark = document.createElement("mark")
 
-	    mark.className = "document__comment-highlight"
+	    mark.className = `document__comment-highlight document__comment-highlight--${highlightColor}`
 	    mark.dataset.commentId = commentId
+	    mark.dataset.highlightColor = highlightColor
 	    mark.textContent = highlightedNode.textContent
 	    parent.replaceChild(mark, highlightedNode)
 	    marks.push(mark)

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_22_093901) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_06_060345) do
   create_table "app_settings", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "key"
@@ -26,6 +26,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_22_093901) do
     t.integer "document_version_id", null: false
     t.string "end_block_id"
     t.integer "end_offset"
+    t.string "highlight_color", default: "green", null: false
     t.boolean "is_resolved", default: false, null: false
     t.text "postfix_text"
     t.text "prefix_text"

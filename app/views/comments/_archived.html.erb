@@ -78,7 +78,11 @@
               </blockquote>
             <% end %>
 
-            <div class="document__comment-markdown document__archived-comment-body"><%= comment.rendered_content %></div>
+            <% if comment.comment_free? %>
+              <p class="document__archived-comment-empty">Highlight (no comment)</p>
+            <% else %>
+              <div class="document__comment-markdown document__archived-comment-body"><%= comment.rendered_content %></div>
+            <% end %>
           </div>
         </div>
       <% end %>

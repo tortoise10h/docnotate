@@ -7,6 +7,8 @@ module Comments
     # default render.unsafe = false omits raw HTML from the source, which is
     # why no extra sanitizer is needed for agent-supplied content.
     def rendered_content
+      return "".html_safe if content.blank?
+
       Commonmarker.to_html(content, plugins: { syntax_highlighter: nil }).html_safe
     end
   end

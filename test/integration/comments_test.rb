@@ -157,6 +157,13 @@ class CommentsTest < ActionDispatch::IntegrationTest
     assert_response :ok
     assert_equal "violet", highlight_only.reload.highlight_color
     assert highlight_only.comment_free?
+
+    # Updating only highlight_color preserves existing comment content
+    patch document_comment_path(document, colored),
+          params: { highlight_color: "red" }, as: :turbo_stream
+    assert_response :ok
+    assert_equal "red", colored.reload.highlight_color
+    assert_equal "Blue note", colored.content
   ensure
     file.unlink
   end

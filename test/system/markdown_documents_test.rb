@@ -378,12 +378,32 @@ class MarkdownDocumentsSystemTest < ApplicationSystemTestCase
     assert_no_selector ".document__comment-copy", visible: true
     find(".document__comment-popover button[aria-label='Close']").click
 
-    # 2. Add a comment with default green highlight
+    # 2. Add a comment with default green highlight, then quick-cycle color from popover header
     select_text_in_paragraph("comfortable")
     click_button "Add Note"
     fill_in "comment_create_text", with: "Default green note"
     within ".document__comment-card" do
       click_button "Comment"
+    end
+    assert_selector ".document__comment-highlight.document__comment-highlight--green", text: "comfortable"
+
+    # Quick-cycle forward (green -> yellow) and backward with wrap-around (yellow -> green -> violet -> green)
+    find(".document__comment-highlight--green", text: "comfortable").click
+    within ".document__comment-popover" do
+      assert_selector ".document__comment-popover-color--green"
+      find("button[aria-label='Next highlight color']").click
+      assert_selector ".document__comment-popover-color--yellow"
+    end
+    assert_selector ".document__comment-highlight.document__comment-highlight--yellow", text: "comfortable"
+    within ".document__comment-popover" do
+      find("button[aria-label='Previous highlight color']").click
+      assert_selector ".document__comment-popover-color--green"
+      find("button[aria-label='Previous highlight color']").click
+      assert_selector ".document__comment-popover-color--violet"
+      find("button[aria-label='Next highlight color']").click
+      assert_selector ".document__comment-popover-color--green"
+      assert_text "Default green note"
+      find("button[aria-label='Close']").click
     end
     assert_selector ".document__comment-highlight.document__comment-highlight--green", text: "comfortable"
 

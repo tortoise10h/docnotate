@@ -1,7 +1,24 @@
 <div class="document__comment-popover" data-comment-popover-target="popover">
   <div class="document__comment-popover-header">
     <span class="document__comment-popover-meta">
-      <span class="document__comment-popover-color" data-comment-popover-target="popoverColor" aria-hidden="true"></span>
+      <%= form_with url: document_comment_path(document, 0), method: :patch, class: "document__comment-color-cycle-form", data: { comment_popover_target: "colorCycleForm" } do |f| %>
+        <%= f.hidden_field :highlight_color, value: "green", data: { comment_popover_target: "colorCycleInput" } %>
+        <button type="button"
+                class="document__comment-popover-color-step"
+                data-action="click->comment-popover#previousColor"
+                aria-label="Previous highlight color"
+                title="Previous highlight color">
+          <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <span class="document__comment-popover-color" data-comment-popover-target="popoverColor" aria-hidden="true"></span>
+        <button type="button"
+                class="document__comment-popover-color-step"
+                data-action="click->comment-popover#nextColor"
+                aria-label="Next highlight color"
+                title="Next highlight color">
+          <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      <% end %>
       <span class="document__comment-popover-date" data-comment-popover-target="popoverDate"></span>
     </span>
     <div class="document__comment-popover-actions">

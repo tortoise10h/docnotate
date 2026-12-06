@@ -1,10 +1,12 @@
 import { Controller } from "@hotwired/stimulus"
 
 const REMOTE_EDGE_GAP = 24
+const HIGHLIGHT_COLORS = ["green", "yellow", "blue", "red", "violet"]
 
 export default class extends Controller {
     static targets = [
         "source", "content", "popover", "popoverBody", "popoverColor", "popoverDate", "deleteForm",
+        "colorCycleForm", "colorCycleInput",
         "popoverEditBody", "popoverEditText", "editForm", "editError", "editColor", "editColorOption"
     ]
     static values = { remote: Boolean }
@@ -83,9 +85,7 @@ export default class extends Controller {
 
     render(comment) {
 	const color = comment.highlight_color || "green"
-	if (this.hasPopoverColorTarget) {
-	    this.popoverColorTarget.className = `document__comment-popover-color document__comment-popover-color--${color}`
-	}
+	this.updatePopoverColor(color)
 	if (comment.content_html) {
 	    // Server renders markdown but ships no wrapper; the class carries the
 	    // markdown styling shared with the archived-comments view
@@ -97,7 +97,41 @@ export default class extends Controller {
 	}
 	this.popoverDateTarget.textContent = new Date(comment.created_at).toLocaleString()
 	this.deleteFormTarget.action = this.commentEndpoint(comment)
+	if (this.hasColorCycleFormTarget) this.colorCycleFormTarget.action = this.commentEndpoint(comment)
+	if (this.hasColorCycleInputTarget) this.colorCycleInputTarget.value = color
 	this.exitEditMode()
+    }
+
+    updatePopoverColor(color) {
+	if (!this.hasPopoverColorTarget) return
+	this.popoverColorTarget.className = `document__comment-popover-color document__comment-popover-color--${color}`
+	this.popoverColorTarget.dataset.color = color
+    }
+
+    previousColor(event) {
+	this.cycleColor(event, -1)
+    }
+
+    nextColor(event) {
+	this.cycleColor(event, 1)
+    }
+
+    cycleColor(event, step) {
+	if (event) {
+	    event.preventDefault()
+	    event.stopPropagation()
+	}
+	if (!this.currentComment || !this.hasColorCycleFormTarget || !this.hasColorCycleInputTarget) return
+
+	const current = this.currentComment.highlight_color || "green"
+	const index = Math.max(0, HIGHLIGHT_COLORS.indexOf(current))
+	const next = HIGHLIGHT_COLORS[(index + step + HIGHLIGHT_COLORS.length) % HIGHLIGHT_COLORS.length]
+
+	this.currentComment = { ...this.currentComment, highlight_color: next }
+	this.updatePopoverColor(next)
+	this.colorCycleFormTarget.action = this.commentEndpoint(this.currentComment)
+	this.colorCycleInputTarget.value = next
+	this.colorCycleFormTarget.requestSubmit()
     }
 
     commentEndpoint(comment) {

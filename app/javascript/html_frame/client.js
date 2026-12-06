@@ -15,6 +15,44 @@ let focusedMarkIndex = 0
 let readyAcked = false
 let reportScheduled = false
 
+const HIGHLIGHT_PALETTE = {
+  green: {
+    light: { bg: "#5fd47e", border: "#2e8b4a", hover: "#4dbb6a" },
+    dark: { bg: "rgba(46, 139, 74, 0.45)", border: "#34d399", hover: "rgba(46, 139, 74, 0.65)" }
+  },
+  yellow: {
+    light: { bg: "#fde68a", border: "#d97706", hover: "#fcd34d" },
+    dark: { bg: "rgba(217, 119, 6, 0.40)", border: "#fbbf24", hover: "rgba(217, 119, 6, 0.58)" }
+  },
+  blue: {
+    light: { bg: "#93c5fd", border: "#2563eb", hover: "#7bb5fc" },
+    dark: { bg: "rgba(37, 99, 235, 0.42)", border: "#60a5fa", hover: "rgba(37, 99, 235, 0.62)" }
+  },
+  red: {
+    light: { bg: "#fca5a5", border: "#dc2626", hover: "#f88d8d" },
+    dark: { bg: "rgba(220, 38, 38, 0.42)", border: "#f87171", hover: "rgba(220, 38, 38, 0.62)" }
+  },
+  violet: {
+    light: { bg: "#d8b4fe", border: "#7c3aed", hover: "#c99afd" },
+    dark: { bg: "rgba(124, 58, 237, 0.42)", border: "#c084fc", hover: "rgba(124, 58, 237, 0.62)" }
+  }
+}
+
+function buildPaletteRules(mode, selectorPrefix = "") {
+  const prefix = selectorPrefix ? `${selectorPrefix} ` : ""
+  return Object.entries(HIGHLIGHT_PALETTE).flatMap(([color, themes]) => {
+    const tokens = themes[mode]
+    return [
+      `${prefix}mark.document__selection-highlight--${color} { background: ${tokens.bg}; }`,
+      `${prefix}mark.document__comment-highlight--${color} { background: ${tokens.bg}; border-bottom-color: ${tokens.border}; }`,
+      `${prefix}mark.document__comment-highlight--${color}:hover { background: ${tokens.hover}; }`,
+      `${prefix}rect.document__selection-highlight--${color} { fill: ${tokens.bg}; }`,
+      `${prefix}rect.document__comment-highlight--${color} { fill: ${tokens.bg}; }`,
+      `${prefix}rect.document__comment-highlight--${color}:hover { fill: ${tokens.hover}; }`
+    ]
+  })
+}
+
 const style = document.createElement("style")
 style.textContent = [
   "mark.document__selection-highlight { background: #5fd47e; border-radius: 2px; color: inherit; padding: 0; }",
@@ -24,6 +62,8 @@ style.textContent = [
   "rect.document__selection-highlight { fill: #5fd47e; }",
   "rect.document__comment-highlight { fill: #5fd47e; cursor: pointer; }",
   "rect.document__comment-highlight:hover { fill: #4dbb6a; }",
+  ...buildPaletteRules("light"),
+  "mark.document__comment-highlight--active { border-bottom-width: 3px; border-bottom-color: #094eCE; }",
   "@media (prefers-color-scheme: dark) {",
   "  mark.document__selection-highlight { background: rgba(46, 139, 74, 0.45); }",
   "  mark.document__comment-highlight { background: rgba(46, 139, 74, 0.45); border-bottom-color: #34d399; }",
@@ -31,13 +71,17 @@ style.textContent = [
   "  rect.document__selection-highlight { fill: rgba(46, 139, 74, 0.45); }",
   "  rect.document__comment-highlight { fill: rgba(46, 139, 74, 0.45); }",
   "  rect.document__comment-highlight:hover { fill: rgba(46, 139, 74, 0.65); }",
+  ...buildPaletteRules("dark").map(rule => `  ${rule}`),
+  "  mark.document__comment-highlight--active { border-bottom-color: #5b95ff; }",
   "}",
   "[data-theme='dark'] mark.document__selection-highlight { background: rgba(46, 139, 74, 0.45); }",
   "[data-theme='dark'] mark.document__comment-highlight { background: rgba(46, 139, 74, 0.45); border-bottom-color: #34d399; }",
   "[data-theme='dark'] mark.document__comment-highlight:hover { background: rgba(46, 139, 74, 0.65); }",
   "[data-theme='dark'] rect.document__selection-highlight { fill: rgba(46, 139, 74, 0.45); }",
   "[data-theme='dark'] rect.document__comment-highlight { fill: rgba(46, 139, 74, 0.45); }",
-  "[data-theme='dark'] rect.document__comment-highlight:hover { fill: rgba(46, 139, 74, 0.65); }"
+  "[data-theme='dark'] rect.document__comment-highlight:hover { fill: rgba(46, 139, 74, 0.65); }",
+  ...buildPaletteRules("dark", "[data-theme='dark']"),
+  "[data-theme='dark'] mark.document__comment-highlight--active { border-bottom-color: #5b95ff; }"
 ].join("\n")
 document.head.append(style)
 
@@ -74,6 +118,14 @@ function rectOf(element) {
 function clearSelection() {
     unwrapHighlights(activeMarks, document.body)
     activeMarks = []
+}
+
+function setSelectionColor(color) {
+    const normalized = Object.hasOwn(HIGHLIGHT_PALETTE, color) ? color : "green"
+    activeMarks.forEach(mark => {
+        Object.keys(HIGHLIGHT_PALETTE).forEach(c => mark.classList.remove(`document__selection-highlight--${c}`))
+        mark.classList.add(`document__selection-highlight--${normalized}`)
+    })
 }
 
 function handleMouseUp() {
@@ -154,13 +206,14 @@ function applyComments(comments) {
 
 function applyCommentMarks(comment, blocks, startBlock, endBlock) {
     const span = blocksBetween(blocks, startBlock, endBlock)
+    const color = Object.hasOwn(HIGHLIGHT_PALETTE, comment.highlight_color) ? comment.highlight_color : "green"
 
     return span.flatMap((block, index) => {
         const from = index === 0 ? comment.start_offset : 0
         const to = index === span.length - 1 ? comment.end_offset : textLength(block)
         if (from >= to) return []
 
-        return wrapTextRange(block, from, to, comment.id)
+        return wrapTextRange(block, from, to, comment.id, color)
     })
 }
 
@@ -184,7 +237,7 @@ function textLength(root) {
     return length
 }
 
-function wrapTextRange(root, from, to, commentId) {
+function wrapTextRange(root, from, to, commentId, highlightColor = "green") {
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false)
     const pieces = []
     let cursor = 0
@@ -208,9 +261,11 @@ function wrapTextRange(root, from, to, commentId) {
         cursor += nodeLength
     }
 
+    const markClass = `document__comment-highlight document__comment-highlight--${highlightColor}`
+
     return pieces.flatMap(({ textNode, localStart, localEnd }) => {
         if (textNode.parentNode.namespaceURI === "http://www.w3.org/2000/svg") {
-            return highlightSvgTextNode(textNode, localStart, localEnd, "document__comment-highlight", commentId)
+            return highlightSvgTextNode(textNode, localStart, localEnd, markClass, commentId)
         }
 
         const parent = textNode.parentNode
@@ -218,8 +273,9 @@ function wrapTextRange(root, from, to, commentId) {
         const highlighted = textNode.splitText(localStart)
         const mark = document.createElement("mark")
 
-        mark.className = "document__comment-highlight"
+        mark.className = markClass
         mark.dataset.commentId = commentId
+        mark.dataset.highlightColor = highlightColor
         mark.textContent = highlighted.textContent
         parent.replaceChild(mark, highlighted)
         return mark
@@ -233,6 +289,15 @@ function documentOrder(a, b) {
 
 function marksFor(commentId) {
     return commentMarks.filter(mark => Number(mark.dataset.commentId) === commentId)
+}
+
+function previewCommentColor(commentId, color) {
+    const normalized = Object.hasOwn(HIGHLIGHT_PALETTE, color) ? color : "green"
+    marksFor(commentId).forEach(mark => {
+        Object.keys(HIGHLIGHT_PALETTE).forEach(c => mark.classList.remove(`document__comment-highlight--${c}`))
+        mark.classList.add(`document__comment-highlight--${normalized}`)
+        mark.dataset.highlightColor = normalized
+    })
 }
 
 // The popover follows the mark the user opened, so remember which mark of the comment that was.
@@ -358,6 +423,12 @@ window.addEventListener("message", event => {
             break
         case "docnotate:clearSelection":
             clearSelection()
+            break
+        case "docnotate:selectionColor":
+            setSelectionColor(event.data.color)
+            break
+        case "docnotate:previewCommentColor":
+            previewCommentColor(event.data.commentId, event.data.color)
             break
         case "docnotate:applyComments":
             applyComments(Array.isArray(event.data.comments) ? event.data.comments : [])

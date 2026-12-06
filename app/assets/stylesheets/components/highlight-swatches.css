@@ -1,0 +1,94 @@
+.highlight-swatches {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.highlight-swatches__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.highlight-swatches__button:hover {
+  background: var(--surface-hover);
+  transform: scale(1.08);
+}
+
+.highlight-swatches__button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.highlight-swatches__dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--swatch-bg);
+  border: 1.5px solid var(--swatch-border);
+  display: block;
+}
+
+.highlight-swatches__button--selected .highlight-swatches__dot {
+  box-shadow: 0 0 0 2px var(--pre-bg), 0 0 0 3.5px var(--full-contrast);
+}
+
+.highlight-swatches__button--green {
+  --swatch-bg: var(--highlight-green-swatch);
+  --swatch-border: var(--highlight-green-border);
+}
+
+.highlight-swatches__button--yellow {
+  --swatch-bg: var(--highlight-yellow-swatch);
+  --swatch-border: var(--highlight-yellow-border);
+}
+
+.highlight-swatches__button--blue {
+  --swatch-bg: var(--highlight-blue-swatch);
+  --swatch-border: var(--highlight-blue-border);
+}
+
+.highlight-swatches__button--red {
+  --swatch-bg: var(--highlight-red-swatch);
+  --swatch-border: var(--highlight-red-border);
+}
+
+.highlight-swatches__button--violet {
+  --swatch-bg: var(--highlight-violet-swatch);
+  --swatch-border: var(--highlight-violet-border);
+}
+
+.highlight-swatches--toolbar {
+  padding: 0 2px;
+}
+
+.highlight-swatches--toolbar .highlight-swatches__button {
+  width: 24px;
+  height: 24px;
+}
+
+@media (max-width: 640px) {
+  .highlight-swatches--toolbar {
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0;
+  }
+
+  .highlight-swatches--toolbar .highlight-swatches__button {
+    width: 32px;
+    height: 32px;
+  }
+
+  .highlight-swatches--toolbar .highlight-swatches__dot {
+    width: 18px;
+    height: 18px;
+  }
+}

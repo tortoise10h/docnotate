@@ -96,7 +96,7 @@ class CommentsTest < ActionDispatch::IntegrationTest
     file.unlink
   end
 
-  test "update with blank content renders 422 turbo stream" do
+  test "update with invalid highlight_color renders 422 turbo stream" do
     file = Tempfile.new([ "sample", ".md" ])
     file.write("# Hello world")
     file.close
@@ -111,11 +111,59 @@ class CommentsTest < ActionDispatch::IntegrationTest
     )
 
     patch document_comment_path(document, comment),
-          params: { content: "" }, as: :turbo_stream
+          params: { content: "Original", highlight_color: "orange" }, as: :turbo_stream
 
     assert_response :unprocessable_entity
     assert_match %r{text/vnd.turbo-stream.html}, response.content_type
-    assert_equal "Original", comment.reload.content
+    assert_equal "green", comment.reload.highlight_color
+  ensure
+    file.unlink
+  end
+
+  test "creates colored and comment-free highlights and updates highlight_color via turbo stream" do
+    file = Tempfile.new([ "colored-highlights", ".md" ])
+    file.write("# Hello world")
+    file.close
+
+    get open_documents_path, params: { file_path: file.path }
+    document = Document.find_by(file_path: File.realpath(file.path))
+
+    assert_difference("Comment.count", +1) do
+      post document_comments_path(document),
+           params: { content: "Blue note", highlight_color: "blue", start_block_id: "block-1",
+                     end_block_id: "block-1", start_offset: 0, end_offset: 5,
+                     selected_text: "Hello" },
+           as: :turbo_stream
+    end
+    assert_response :ok
+    colored = document.comments.last
+    assert_equal "blue", colored.highlight_color
+    assert_includes response.body, '"highlight_color":"blue"'
+
+    assert_difference("Comment.count", +1) do
+      post document_comments_path(document),
+           params: { content: "", highlight_color: "yellow", start_block_id: "block-1",
+                     end_block_id: "block-1", start_offset: 6, end_offset: 11,
+                     selected_text: "world" },
+           as: :turbo_stream
+    end
+    assert_response :ok
+    highlight_only = document.comments.last
+    assert highlight_only.comment_free?
+    assert_equal "yellow", highlight_only.highlight_color
+
+    patch document_comment_path(document, highlight_only),
+          params: { content: "", highlight_color: "violet" }, as: :turbo_stream
+    assert_response :ok
+    assert_equal "violet", highlight_only.reload.highlight_color
+    assert highlight_only.comment_free?
+
+    # Updating only highlight_color preserves existing comment content
+    patch document_comment_path(document, colored),
+          params: { highlight_color: "red" }, as: :turbo_stream
+    assert_response :ok
+    assert_equal "red", colored.reload.highlight_color
+    assert_equal "Blue note", colored.content
   ensure
     file.unlink
   end

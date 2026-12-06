@@ -51,6 +51,7 @@ class CommentsController < ApplicationController
   def comment_params
     params.permit(
       :content,
+      :highlight_color,
       :start_block_id,
       :end_block_id,
       :start_offset,

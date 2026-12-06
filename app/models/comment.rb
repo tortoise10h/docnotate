@@ -1,6 +1,8 @@
 class Comment < ApplicationRecord
   include Comments::Renderable
 
+  HIGHLIGHT_COLORS = %w[green yellow blue red violet].freeze
+
   belongs_to :document
   belongs_to :document_version
 
@@ -12,7 +14,8 @@ class Comment < ApplicationRecord
 
   validates :document, presence: true
   validates :document_version, presence: true
-  validates :content, presence: true
+  validates :content, presence: true, if: :general?
+  validates :highlight_color, inclusion: { in: HIGHLIGHT_COLORS }
 
   validate :document_version_matches_document
 
@@ -21,6 +24,8 @@ class Comment < ApplicationRecord
   def general? = start_block_id.blank?
 
   def inline? = !general?
+
+  def comment_free? = inline? && content.blank?
 
   private
 

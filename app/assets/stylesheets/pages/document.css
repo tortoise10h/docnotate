@@ -328,6 +328,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
   font-size: 0.75rem;
   color: var(--muted);
 }
@@ -335,29 +336,31 @@
 .document__comment-popover-meta {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  min-width: 0;
+}
+
+.document__comment-popover-date {
+  white-space: nowrap;
 }
 
 .document__comment-color-cycle-form {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  padding: 1px 2px;
-  background: var(--surface-subtle);
-  border: 1px solid var(--border-light);
-  border-radius: 999px;
+  gap: 1px;
+  flex-shrink: 0;
 }
 
 .document__comment-popover-color-step {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 22px;
   padding: 0;
   background: none;
   border: none;
-  border-radius: 999px;
+  border-radius: 4px;
   color: var(--muted);
   cursor: pointer;
   transition: color 0.15s ease, background-color 0.15s ease;
@@ -374,8 +377,8 @@
 }
 
 .document__comment-popover-color {
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
   border-radius: 999px;
   flex-shrink: 0;
   background: var(--highlight-green-swatch);
@@ -411,6 +414,7 @@
   display: flex;
   align-items: center;
   gap: 4px;
+  flex-shrink: 0;
 }
 
 .document__comment-delete-form {

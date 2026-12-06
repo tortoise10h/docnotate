@@ -59,6 +59,22 @@ class HtmlDocumentsSystemTest < ApplicationSystemTestCase
     find(".document__comment-copy").click
     copied = page.evaluate_script("window.__copiedText")
     assert_equal "1. \"beta\"\n> Check beta", copied
+
+    # Rapid color-cycling in popover updates iframe highlight optimistically and persists with 1 PATCH
+    within_frame find("iframe.html-viewer__frame") do
+      find("mark.document__comment-highlight--violet", text: "beta").click
+    end
+    assert_selector ".document__comment-popover", text: "Check beta"
+    page.execute_script(<<~JS)
+      const next = document.querySelector(".document__comment-popover button[aria-label='Next highlight color']")
+      next.click()
+      next.click()
+    JS
+    within_frame find("iframe.html-viewer__frame") do
+      assert_selector "mark.document__comment-highlight--yellow", text: "beta"
+    end
+    sleep 0.45
+    assert_equal "yellow", document.comments.find_by!(selected_text: "beta").highlight_color
   ensure
     file.unlink
   end

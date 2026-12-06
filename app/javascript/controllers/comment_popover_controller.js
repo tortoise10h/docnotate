@@ -2,6 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 
 const REMOTE_EDGE_GAP = 24
 const HIGHLIGHT_COLORS = ["green", "yellow", "blue", "red", "violet"]
+const COLOR_CYCLE_DEBOUNCE_MS = 250
 
 export default class extends Controller {
     static targets = [
@@ -13,12 +14,15 @@ export default class extends Controller {
 
     connect() {
 	this.currentComment = null
+	this.colorCycleTimer = null
+	this.pendingColorCycle = null
 	this.documentId = this.element.dataset.documentId
 	this.boundKeydown = this.keydown.bind(this)
 	document.addEventListener("keydown", this.boundKeydown)
     }
 
     disconnect() {
+	this.flushPendingColorCycle()
 	document.removeEventListener("keydown", this.boundKeydown)
     }
 
@@ -53,6 +57,7 @@ export default class extends Controller {
 
     deleteComment() {
 	if (!this.currentComment) return
+	this.clearPendingColorCycle()
 	const submitButton = this.deleteFormTarget.querySelector('button[type="submit"]')
 	if (submitButton) submitButton.click()
     }
@@ -61,6 +66,10 @@ export default class extends Controller {
     show(event) {
 	const { comment, rect } = event.detail
 	if (!comment) return
+
+	if (this.pendingColorCycle && this.pendingColorCycle.commentId !== comment.id) {
+	    this.flushPendingColorCycle()
+	}
 
 	this.currentComment = comment
 	this.render(comment)
@@ -126,12 +135,69 @@ export default class extends Controller {
 	const current = this.currentComment.highlight_color || "green"
 	const index = Math.max(0, HIGHLIGHT_COLORS.indexOf(current))
 	const next = HIGHLIGHT_COLORS[(index + step + HIGHLIGHT_COLORS.length) % HIGHLIGHT_COLORS.length]
+	const initialColor = this.pendingColorCycle?.commentId === this.currentComment.id
+	    ? this.pendingColorCycle.initialColor
+	    : current
 
 	this.currentComment = { ...this.currentComment, highlight_color: next }
 	this.updatePopoverColor(next)
-	this.colorCycleFormTarget.action = this.commentEndpoint(this.currentComment)
-	this.colorCycleInputTarget.value = next
-	this.colorCycleFormTarget.requestSubmit()
+	this.previewHighlightColor(this.currentComment.id, next)
+	this.pendingColorCycle = { commentId: this.currentComment.id, color: next, initialColor }
+
+	if (this.colorCycleTimer) clearTimeout(this.colorCycleTimer)
+	this.colorCycleTimer = setTimeout(() => this.flushPendingColorCycle(), COLOR_CYCLE_DEBOUNCE_MS)
+    }
+
+    previewHighlightColor(commentId, color) {
+	if (this.remoteValue) {
+	    this.dispatch("colorPreview", { detail: { commentId, color } })
+	    return
+	}
+
+	this.element.querySelectorAll(`.document__comment-highlight[data-comment-id="${commentId}"]`).forEach(mark => {
+	    HIGHLIGHT_COLORS.forEach(c => mark.classList.remove(`document__comment-highlight--${c}`))
+	    mark.classList.add(`document__comment-highlight--${color}`)
+	    mark.dataset.highlightColor = color
+	})
+    }
+
+    flushPendingColorCycle() {
+	if (this.colorCycleTimer) {
+	    clearTimeout(this.colorCycleTimer)
+	    this.colorCycleTimer = null
+	}
+
+	const pending = this.pendingColorCycle
+	this.pendingColorCycle = null
+	if (!pending || pending.color === pending.initialColor) return
+
+	const endpoint = `/documents/${this.documentId}/comments/${pending.commentId}`
+	if (this.hasColorCycleFormTarget && this.hasColorCycleInputTarget && this.colorCycleFormTarget.isConnected) {
+	    this.colorCycleFormTarget.action = endpoint
+	    this.colorCycleInputTarget.value = pending.color
+	    this.colorCycleFormTarget.requestSubmit()
+	    return
+	}
+
+	const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content
+	fetch(endpoint, {
+	    method: "PATCH",
+	    headers: {
+		"Content-Type": "application/x-www-form-urlencoded",
+		"Accept": "text/vnd.turbo-stream.html",
+		...(csrfToken ? { "X-CSRF-Token": csrfToken } : {})
+	    },
+	    body: new URLSearchParams({ highlight_color: pending.color }),
+	    keepalive: true
+	})
+    }
+
+    clearPendingColorCycle() {
+	if (this.colorCycleTimer) {
+	    clearTimeout(this.colorCycleTimer)
+	    this.colorCycleTimer = null
+	}
+	this.pendingColorCycle = null
     }
 
     commentEndpoint(comment) {
@@ -154,6 +220,12 @@ export default class extends Controller {
 
     editComment() {
 	if (!this.currentComment) return
+
+	// Pause any pending quick-cycle timer so its reload won't kick the user out of edit mode
+	if (this.colorCycleTimer) {
+	    clearTimeout(this.colorCycleTimer)
+	    this.colorCycleTimer = null
+	}
 
 	this.editFormTarget.action = this.commentEndpoint(this.currentComment)
 	this.popoverBodyTarget.hidden = true
@@ -182,6 +254,7 @@ export default class extends Controller {
 
     cancelEdit() {
 	this.exitEditMode()
+	this.flushPendingColorCycle()
     }
 
     exitEditMode() {
@@ -193,6 +266,7 @@ export default class extends Controller {
     }
 
     hide() {
+	this.flushPendingColorCycle()
 	this.exitEditMode()
 	this.popoverTarget.style.display = "none"
 	this.currentComment = null
@@ -206,17 +280,27 @@ export default class extends Controller {
 	const comments = this.parseComments()
 	const updated = comments.find(comment => comment.id === openCommentId)
 	if (!updated) {
+	    this.clearPendingColorCycle()
 	    this.hide()
 	    return
 	}
 
+	const hasPendingForOpen = this.pendingColorCycle?.commentId === updated.id
+	const comment = hasPendingForOpen
+	    ? { ...updated, highlight_color: this.pendingColorCycle.color }
+	    : updated
+
 	if (this.remoteValue) {
-	    this.show({ detail: { comment: updated } })
+	    this.show({ detail: { comment } })
+	    if (hasPendingForOpen) this.previewHighlightColor(comment.id, comment.highlight_color)
 	    return
 	}
 
-	const newMark = this.findMarkForComment(updated.id)
-	if (newMark) this.show({ detail: { comment: updated, rect: newMark.getBoundingClientRect() } })
+	const newMark = this.findMarkForComment(comment.id)
+	if (newMark) {
+	    this.show({ detail: { comment, rect: newMark.getBoundingClientRect() } })
+	    if (hasPendingForOpen) this.previewHighlightColor(comment.id, comment.highlight_color)
+	}
     }
 
     parseComments() {

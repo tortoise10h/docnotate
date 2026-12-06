@@ -22,7 +22,7 @@
       <span class="document__comment-popover-date" data-comment-popover-target="popoverDate"></span>
     </span>
     <div class="document__comment-popover-actions">
-      <%= form_with url: document_comment_path(document, 0), method: :delete, class: "document__comment-delete-form", data: { comment_popover_target: "deleteForm" } do |f| %>
+      <%= form_with url: document_comment_path(document, 0), method: :delete, class: "document__comment-delete-form", data: { comment_popover_target: "deleteForm", action: "submit->comment-popover#clearPendingColorCycle" } do |f| %>
         <%= f.button type: :submit, class: "document__comment-delete", title: "Delete comment (⇧⌘D)", aria: { label: "Delete comment" } do %>
           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
         <% end %>
@@ -41,7 +41,7 @@
   <div class="document__comment-popover-body" data-comment-popover-target="popoverBody"></div>
 
   <div class="document__comment-popover-edit-body" data-comment-popover-target="popoverEditBody" hidden>
-    <%= form_with url: document_comment_path(document, 0), method: :patch, html: { class: "document__comment-edit-form", data: { comment_popover_target: "editForm" } } do |f| %>
+    <%= form_with url: document_comment_path(document, 0), method: :patch, html: { class: "document__comment-edit-form", data: { comment_popover_target: "editForm", action: "submit->comment-popover#clearPendingColorCycle" } } do |f| %>
       <%= f.hidden_field :highlight_color, value: "green", data: { comment_popover_target: "editColor" } %>
       <%= f.text_area :content, placeholder: "Add a comment (optional)...", class: "document__comment-textarea", id: "comment_edit_text",
             data: { comment_popover_target: "popoverEditText",

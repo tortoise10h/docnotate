@@ -92,6 +92,13 @@ export default class extends Controller {
         this.send({ type: "docnotate:selectionColor", color })
     }
 
+    previewCommentColor(event) {
+        const { commentId, color } = event.detail ?? {}
+        if (!Number.isInteger(commentId) || typeof color !== "string") return
+
+        this.send({ type: "docnotate:previewCommentColor", commentId, color })
+    }
+
     handleKeydown(message) {
         const event = new KeyboardEvent("keydown", {
             key: message.key,

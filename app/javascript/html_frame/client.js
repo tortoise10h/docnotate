@@ -291,6 +291,15 @@ function marksFor(commentId) {
     return commentMarks.filter(mark => Number(mark.dataset.commentId) === commentId)
 }
 
+function previewCommentColor(commentId, color) {
+    const normalized = Object.hasOwn(HIGHLIGHT_PALETTE, color) ? color : "green"
+    marksFor(commentId).forEach(mark => {
+        Object.keys(HIGHLIGHT_PALETTE).forEach(c => mark.classList.remove(`document__comment-highlight--${c}`))
+        mark.classList.add(`document__comment-highlight--${normalized}`)
+        mark.dataset.highlightColor = normalized
+    })
+}
+
 // The popover follows the mark the user opened, so remember which mark of the comment that was.
 function focusComment(commentId) {
     if (commentId !== focusedCommentId) focusedMarkIndex = 0
@@ -417,6 +426,9 @@ window.addEventListener("message", event => {
             break
         case "docnotate:selectionColor":
             setSelectionColor(event.data.color)
+            break
+        case "docnotate:previewCommentColor":
+            previewCommentColor(event.data.commentId, event.data.color)
             break
         case "docnotate:applyComments":
             applyComments(Array.isArray(event.data.comments) ? event.data.comments : [])

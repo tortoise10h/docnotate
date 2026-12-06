@@ -74,3 +74,21 @@
   width: 24px;
   height: 24px;
 }
+
+@media (max-width: 640px) {
+  .highlight-swatches--toolbar {
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0;
+  }
+
+  .highlight-swatches--toolbar .highlight-swatches__button {
+    width: 32px;
+    height: 32px;
+  }
+
+  .highlight-swatches--toolbar .highlight-swatches__dot {
+    width: 18px;
+    height: 18px;
+  }
+}

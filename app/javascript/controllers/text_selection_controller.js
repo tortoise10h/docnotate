@@ -88,6 +88,8 @@ export default class extends Controller {
         this.buttonTarget.style.top = `${detail.top}px`
         this.commentInputTarget.style.left = `${detail.left}px`
         this.commentInputTarget.style.top = `${detail.top}px`
+        if (this.buttonTarget.style.display !== "none") this.keepWithinViewport(this.buttonTarget)
+        if (this.commentInputTarget.style.display !== "none") this.keepWithinViewport(this.commentInputTarget)
     }
 
     clearActiveHighlight() {
@@ -187,11 +189,15 @@ export default class extends Controller {
     }
 
     keepWithinViewport(element) {
-        if (!this.contentTarget.classList.contains("document__content")) return
-
         const containerRect = this.element.getBoundingClientRect()
         const rect = element.getBoundingClientRect()
-        const left = Math.max(16, Math.min(rect.left, document.documentElement.clientWidth - rect.width - 16))
+        const viewportWidth = document.documentElement.clientWidth
+        const viewportMax = viewportWidth - rect.width - 16
+        const containerMax = containerRect.width >= rect.width + 24
+            ? containerRect.right - rect.width - 12
+            : viewportMax
+        const maxLeft = Math.max(16, Math.min(viewportMax, containerMax))
+        const left = Math.max(16, Math.min(rect.left, maxLeft))
         element.style.left = `${left - containerRect.left}px`
     }
 

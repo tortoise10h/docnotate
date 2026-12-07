@@ -45,9 +45,11 @@
 
   <div class="pinned-stack__body">
     <% if missing %>
-      <span class="pinned-stack__title pinned-stack__title--missing" title="File not found on disk: <%= pinnable.file_path %>">
-        <%= pinnable.display_name %>
-      </span>
+      <%= link_to pinnable.display_name,
+                  open_documents_path(file_path: pinnable.file_path),
+                  class: "pinned-stack__title pinned-stack__title--missing",
+                  title: "File not found on disk: #{pinnable.file_path}",
+                  data: { turbo_prefetch: false, action: "click->pinned-stack#stop" } %>
       <span class="pinned-stack__missing-badge">Missing</span>
     <% else %>
       <%= link_to pinnable.display_name,

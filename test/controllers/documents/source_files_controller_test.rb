@@ -100,4 +100,22 @@ class Documents::SourceFilesControllerTest < ActionDispatch::IntegrationTest
       assert_match %r{markdown_editor_error}, response.body
     end
   end
+
+  test "returns unprocessable_entity when backing file is missing on disk" do
+    Dir.mktmpdir do |dir|
+      file_path = File.join(dir, "deleted.md")
+      File.write(file_path, "# Initial text")
+      document = Document.open(file_path)
+      File.delete(file_path)
+
+      patch document_source_files_url(document), params: {
+        document: { content: "# Should not recreate" }
+      }
+
+      assert_response :unprocessable_entity
+      assert_match(/no longer exists on disk/i, response.body)
+      assert_not File.exist?(file_path)
+      assert_equal "# Initial text", document.reload.content
+    end
+  end
 end

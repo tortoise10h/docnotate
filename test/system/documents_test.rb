@@ -90,4 +90,43 @@ class DocumentsSystemTest < ApplicationSystemTestCase
     short_file&.unlink
     long_file&.unlink
   end
+
+  test "prompts to delete or view cached content when opening a document whose file was deleted on disk" do
+    file = Tempfile.new([ "deleted-doc", ".md" ])
+    file.write("# Cached Title\n\nCached body text.")
+    file.close
+    document = Document.open(file.path)
+    File.delete(file.path)
+
+    visit root_path
+    click_link document.display_name
+
+    assert_selector "dialog#missing_file_modal[open]"
+    assert_selector "dialog#missing_file_modal", text: "File missing on disk"
+
+    click_button "View cached copy"
+    assert_no_selector "dialog#missing_file_modal[open]"
+    assert_selector ".document__missing-badge", text: "Missing on disk"
+    assert_selector ".document__content", text: "Cached body text."
+    assert_no_selector ".document__edit-button"
+
+    find(".document__missing-badge").click
+    assert_selector "dialog#missing_file_modal[open]"
+
+    click_button "Delete record"
+    assert_current_path documents_path
+    assert_selector ".flash__message--notice", text: "Removed from history"
+    assert_not Document.exists?(document.id)
+  ensure
+    file&.unlink if file && File.exist?(file.path)
+  end
+
+  test "shows flash alert when trying to open a nonexistent path with no database record" do
+    visit root_path
+    fill_in "file_path", with: "/non/existent/missing-record.md"
+    click_button "Open"
+
+    assert_current_path root_path
+    assert_selector ".flash__message--alert", text: "File not found"
+  end
 end

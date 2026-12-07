@@ -34,6 +34,7 @@
   </head>
 
   <body class="<%= yield(:body_class) %>" data-controller="theme">
+    <%= render "application/flash" %>
     <%= yield %>
     <%= render "application/file_palette" %>
   </body>

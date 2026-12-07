@@ -46,7 +46,12 @@ class DocumentsController < ApplicationController
       return
     end
 
-    @document = Document.open(file_path, touch_last_opened: !prefetch_request?)
+    @document = open_document_or_cached(file_path)
+
+    unless @document
+      redirect_to root_path, alert: "File not found"
+      return
+    end
 
     unless @document.persisted?
       redirect_to root_path, alert: "Failed to open file"
@@ -55,7 +60,7 @@ class DocumentsController < ApplicationController
 
     prepare_document
     render :show
-  rescue ArgumentError, Errno::ENOENT, Errno::EACCES
+  rescue Errno::EACCES
     redirect_to root_path, alert: "File not found"
   end
 
@@ -66,6 +71,11 @@ class DocumentsController < ApplicationController
 
   def open_in_editor
     @document = Document.find(params[:id])
+
+    if @document.missing_on_disk?
+      render json: { error: "File no longer exists on disk" }, status: :unprocessable_entity
+      return
+    end
 
     if params.key?(:editor_name)
       editor_name = params[:editor_name].presence
@@ -105,12 +115,12 @@ class DocumentsController < ApplicationController
     @documents_count = Document.count
     respond_to do |format|
       format.turbo_stream
-      format.html { redirect_to documents_path, notice: "Removed from history" }
+      format.html { redirect_to documents_path, status: :see_other, notice: "Removed from history" }
     end
   rescue ActiveRecord::RecordNotDestroyed
     respond_to do |format|
       format.turbo_stream { head :unprocessable_entity }
-      format.html { redirect_to documents_path, alert: "Unable to remove file from history" }
+      format.html { redirect_to documents_path, status: :see_other, alert: "Unable to remove file from history" }
     end
   end
 
@@ -128,8 +138,15 @@ class DocumentsController < ApplicationController
     Document.normalize_file_path(params[:file_path])
   end
 
+  def open_document_or_cached(file_path)
+    Document.open(file_path, touch_last_opened: !prefetch_request?)
+  rescue ArgumentError, Errno::ENOENT
+    Document.find_by_file_path(file_path)
+  end
+
   def prepare_document
-    @document.touch_last_opened! unless prefetch_request?
+    @missing_on_disk = @document.missing_on_disk?
+    @document.touch_last_opened! unless prefetch_request? || @missing_on_disk
     @recent_documents = Document.recently_opened.limit(5)
     @editor_preference = AppSetting.get("editor_application")
     @root_nodes = @document.root_node_tree

@@ -4,12 +4,37 @@ module Documents
   module FileSyncable
     extend ActiveSupport::Concern
 
+    def exists_on_disk?
+      file_path.present? && File.exist?(file_path)
+    end
+
+    def missing_on_disk?
+      !exists_on_disk?
+    end
+
+    def editable_on_disk?
+      editable? && exists_on_disk?
+    end
+
+    def sidebar_directory
+      current = File.dirname(file_path)
+      until Dir.exist?(current)
+        parent = File.dirname(current)
+        break if parent == current
+
+        current = parent
+      end
+
+      Dir.exist?(current) ? current : Dir.home
+    end
+
     def browser_url
       "#{self.class.browser_base_url}/documents/open?file_path=#{ERB::Util.url_encode(file_path)}"
     end
 
     def save_source_file!(new_content)
       raise ArgumentError, "Only Markdown and Org documents can be edited" unless editable?
+      raise ArgumentError, "File no longer exists on disk" unless exists_on_disk?
       raise ArgumentError, "Content cannot be blank" if new_content.blank?
 
       normalized_content = new_content.to_s.gsub("\r\n", "\n")
@@ -93,6 +118,15 @@ module Documents
         end
       end
 
+      def find_by_file_path(file_path)
+        normalized = normalize_file_path(file_path)
+        return nil if normalized.blank?
+
+        expanded = File.expand_path(normalized)
+        candidates = [ expanded, canonical_missing_path(expanded) ].uniq
+        find_by(file_path: candidates)
+      end
+
       def open(file_path, touch_last_opened: true)
         file_path = normalize_file_path(file_path)
 
@@ -125,6 +159,26 @@ module Documents
         end
 
         document
+      end
+
+      private
+
+      # Resolves symlinked ancestor directories (e.g., /var -> /private/var on macOS)
+      # so a deleted file can still match the realpath stored when it was first opened.
+      def canonical_missing_path(path)
+        parts = []
+        current = File.expand_path(path)
+        until File.exist?(current)
+          parent = File.dirname(current)
+          break if parent == current
+
+          parts.unshift(File.basename(current))
+          current = parent
+        end
+
+        File.exist?(current) ? File.join(File.realpath(current), *parts) : File.expand_path(path)
+      rescue Errno::EACCES, Errno::ENOENT
+        File.expand_path(path)
       end
     end
   end

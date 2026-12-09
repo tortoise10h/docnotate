@@ -4,7 +4,9 @@ export default class extends Controller {
     static values = {
         text: String,
         sourceSelector: String,
-        liveSourceSelector: String
+        liveSourceSelector: String,
+        feedbackLabel: String,
+        feedbackErrorLabel: String
     }
 
     static targets = ["defaultIcon", "successIcon", "label"]
@@ -90,6 +92,10 @@ export default class extends Controller {
             this.successIconTarget.classList.remove("document__copy-icon--hidden")
         }
 
+        if (this.hasFeedbackLabelValue) {
+            this.emitFeedback({ icon: "check", label: this.feedbackLabelValue, tone: "success" })
+        }
+
         this.scheduleReset()
     }
 
@@ -109,7 +115,19 @@ export default class extends Controller {
             this.successIconTarget.classList.add("document__copy-icon--hidden")
         }
 
+        if (this.hasFeedbackLabelValue) {
+            const label = this.hasFeedbackErrorLabelValue ? this.feedbackErrorLabelValue : "Copy failed"
+            this.emitFeedback({ icon: "error", label, tone: "error" })
+        }
+
         this.scheduleReset()
+    }
+
+    emitFeedback(detail) {
+        this.element.dispatchEvent(new CustomEvent("topbar-feedback:show", {
+            bubbles: true,
+            detail
+        }))
     }
 
     captureOriginals() {

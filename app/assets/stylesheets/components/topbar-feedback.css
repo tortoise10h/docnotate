@@ -1,0 +1,103 @@
+/* Generic transient action feedback badge for top menu bars. */
+.topbar-feedback {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--border-light);
+  border-radius: 999px;
+  background: var(--surface-hover);
+  color: var(--fg);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  flex-shrink: 0;
+  pointer-events: none;
+  animation: topbar-feedback-in 0.15s ease-out;
+}
+
+.topbar-feedback[hidden] {
+  display: none;
+}
+
+.topbar-feedback--success {
+  background: var(--ok-bg);
+  border-color: var(--ok-border);
+  color: var(--green);
+}
+
+.topbar-feedback--error {
+  background: color-mix(in srgb, var(--red) 10%, transparent);
+  border-color: color-mix(in srgb, var(--red) 28%, transparent);
+  color: var(--red);
+}
+
+.topbar-feedback--neutral {
+  background: var(--surface-hover);
+  border-color: var(--border-light);
+  color: var(--fg);
+}
+
+.topbar-feedback--leaving {
+  opacity: 0;
+  transform: translateY(-2px) scale(0.96);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.topbar-feedback__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.topbar-feedback__icon[hidden] {
+  display: none;
+}
+
+.topbar-feedback__label:empty {
+  display: none;
+}
+
+/* Compact circular badge when rendered without a text label */
+.topbar-feedback:has(.topbar-feedback__label:empty) {
+  width: 24px;
+  padding: 0;
+  justify-content: center;
+}
+
+@media (max-width: 640px) {
+  .topbar-feedback:has(.topbar-feedback__icon:not([hidden])) .topbar-feedback__label {
+    display: none;
+  }
+
+  .topbar-feedback:has(.topbar-feedback__icon:not([hidden])) {
+    width: 24px;
+    padding: 0;
+    justify-content: center;
+  }
+}
+
+@keyframes topbar-feedback-in {
+  from {
+    opacity: 0;
+    transform: translateY(-2px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .topbar-feedback {
+    animation: none;
+  }
+
+  .topbar-feedback--leaving {
+    transform: none;
+    transition: opacity 0.1s ease;
+  }
+}

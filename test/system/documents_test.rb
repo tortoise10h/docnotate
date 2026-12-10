@@ -129,4 +129,55 @@ class DocumentsSystemTest < ApplicationSystemTestCase
     assert_current_path root_path
     assert_selector ".flash__message--alert", text: "File not found"
   end
+
+  test "shows transient topbar check feedback on copy file path hotkey and supports generic events" do
+    file = Tempfile.new([ "hotkey-copy", ".md" ])
+    file.write("# Hotkey Copy")
+    file.close
+
+    visit open_documents_path(file_path: file.path)
+
+    page.execute_script(<<~JS)
+      window.__copiedText = null
+      Object.defineProperty(navigator, "clipboard", {
+        configurable: true,
+        value: {
+          writeText: async (text) => { window.__copiedText = text }
+        }
+      })
+    JS
+
+    assert_selector "#document_switcher_panel", visible: :hidden
+    assert_selector ".topbar-feedback", visible: :hidden
+
+    page.execute_script(<<~JS)
+      const isMac = /Mac|iPod|iPhone|iPad/i.test(navigator.platform)
+      document.body.dispatchEvent(new KeyboardEvent("keydown", {
+        key: "L",
+        shiftKey: true,
+        metaKey: isMac,
+        ctrlKey: !isMac,
+        bubbles: true,
+        cancelable: true
+      }))
+    JS
+
+    assert_selector ".topbar-feedback.topbar-feedback--success", text: "Path copied", visible: true
+    assert_selector ".topbar-feedback .topbar-feedback__icon[data-icon='check']", visible: true
+    assert_equal File.realpath(file.path), page.evaluate_script("window.__copiedText")
+
+    assert_selector ".topbar-feedback", visible: :hidden, wait: 3
+
+    page.execute_script(<<~JS)
+      window.dispatchEvent(new CustomEvent("topbar-feedback:show", {
+        detail: { icon: "info", label: "Saved", tone: "neutral", duration: 400 }
+      }))
+    JS
+
+    assert_selector ".topbar-feedback.topbar-feedback--neutral", text: "Saved", visible: true
+    assert_selector ".topbar-feedback .topbar-feedback__icon[data-icon='info']", visible: true
+    assert_selector ".topbar-feedback", visible: :hidden, wait: 2
+  ensure
+    file&.unlink
+  end
 end

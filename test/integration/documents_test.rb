@@ -539,6 +539,25 @@ class DocumentsTest < ActionDispatch::IntegrationTest
     unsupported&.unlink
   end
 
+  test "renders generic topbar feedback indicator and wires copy file path button to emit feedback" do
+    file = Tempfile.new([ "feedback", ".md" ])
+    file.write("# Feedback")
+    file.close
+
+    get open_documents_path, params: { file_path: file.path }
+
+    assert_response :success
+    assert_select ".document__header .document__actions .topbar-feedback[hidden][role='status'][data-controller='topbar-feedback'][data-action='topbar-feedback:show@window->topbar-feedback#show']" do
+      assert_select ".topbar-feedback__icon[data-icon='check'][hidden]"
+      assert_select ".topbar-feedback__icon[data-icon='error'][hidden]"
+      assert_select ".topbar-feedback__icon[data-icon='info'][hidden]"
+      assert_select ".topbar-feedback__label"
+    end
+    assert_select "#document_switcher_panel button[data-controller~='clipboard'][data-hotkey='Mod+Shift+l,Mod+Shift+L'][data-clipboard-feedback-label-value='Path copied']"
+  ensure
+    file&.unlink
+  end
+
   private
 
   def create_document(file_path, last_opened_at: Time.current)

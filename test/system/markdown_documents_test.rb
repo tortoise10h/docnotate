@@ -284,13 +284,17 @@ class MarkdownDocumentsSystemTest < ApplicationSystemTestCase
     page.current_window.resize_to(1440, 900)
     visit open_documents_path(file_path: @file.path)
 
+    viewport_width = page.evaluate_script("document.documentElement.clientWidth")
     paper = find("#document_paper").rect
     toggle = find(".document__toc-toggle").rect
     nav = find(".document__comment-nav").rect
 
-    left_gap = paper.x - (toggle.x + toggle.width)
-    right_gap = nav.x - (paper.x + paper.width)
-    assert_in_delta left_gap, right_gap, 1.0
+    left_inset = toggle.x
+    right_inset = viewport_width - (nav.x + nav.width)
+    assert_in_delta 24.0, left_inset, 1.0
+    assert_in_delta left_inset, right_inset, 1.0
+    assert_operator toggle.x + toggle.width, :<, paper.x
+    assert_operator nav.x, :>, paper.x + paper.width
 
     find(".document__comment-general-button").click
     assert_selector "#general_comments_panel", visible: true
@@ -302,7 +306,6 @@ class MarkdownDocumentsSystemTest < ApplicationSystemTestCase
     find("button[aria-label='Wide view']").click
     assert_selector ".document--markdown-wide"
 
-    viewport_width = page.evaluate_script("document.documentElement.clientWidth")
     wide_paper = find("#document_paper").rect
     wide_toggle = find(".document__toc-toggle").rect
     wide_nav = find(".document__comment-nav").rect

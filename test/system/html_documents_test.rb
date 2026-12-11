@@ -21,7 +21,8 @@ class HtmlDocumentsSystemTest < ApplicationSystemTestCase
 
     assert_operator toggle_rect.x + toggle_rect.width, :<, paper_rect.x
     assert_operator nav_rect.x, :>, paper_rect.x + paper_rect.width
-    assert_in_delta toggle_rect.x + toggle_rect.width / 2.0, viewport_width - (nav_rect.x + nav_rect.width / 2.0), 1.0
+    assert_in_delta 24.0, toggle_rect.x, 1.0
+    assert_in_delta toggle_rect.x, viewport_width - (nav_rect.x + nav_rect.width), 1.0
 
     find(".document__toc-toggle").click
     assert_selector ".document__toc-panel"

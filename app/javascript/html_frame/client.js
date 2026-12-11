@@ -377,10 +377,32 @@ function announceReady(attempt = 0) {
     setTimeout(() => announceReady(attempt + 1), READY_RETRY_MS)
 }
 
+const IS_MAC = /Mac|iPod|iPhone|iPad/i.test(navigator.platform)
+const SELECTION_SHORTCUT_KEY_PATTERN = /^[1-5cC]$/
+
+function isEditableElement(target) {
+    if (!(target instanceof HTMLElement)) return false
+
+    const tag = target.nodeName.toLowerCase()
+    const type = (target.getAttribute("type") || "").toLowerCase()
+    return tag === "select" || tag === "textarea" || (tag === "input" && !["submit", "reset", "checkbox", "radio", "file"].includes(type)) || target.isContentEditable
+}
+
+// Prevent browser tab-switching / empty native copy inside the iframe while the selection toolbar is active
+function isSelectionToolbarShortcut(event) {
+    if (activeMarks.length === 0 || isEditableElement(event.target)) return false
+    if (event.altKey || event.shiftKey) return false
+
+    const modPressed = IS_MAC ? (event.metaKey && !event.ctrlKey) : (event.ctrlKey && !event.metaKey)
+    return modPressed && SELECTION_SHORTCUT_KEY_PATTERN.test(event.key)
+}
+
 document.addEventListener("mouseup", handleMouseUp)
 
 document.addEventListener("keydown", event => {
     if (event.metaKey || event.ctrlKey) {
+        if (isSelectionToolbarShortcut(event)) event.preventDefault()
+
         postToParent({
             type: "docnotate:keydown",
             key: event.key,

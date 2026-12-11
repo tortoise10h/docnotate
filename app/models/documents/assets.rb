@@ -9,7 +9,10 @@ module Documents
       return if File.basename(relative_path).start_with?(".")
       return unless SERVABLE_EXTENSIONS.include?(File.extname(relative_path).downcase)
 
-      directory = File.realpath(File.dirname(file_path))
+      dir = File.dirname(file_path)
+      return unless Dir.exist?(dir)
+
+      directory = File.realpath(dir)
       candidate = File.expand_path(relative_path, directory)
       return unless File.file?(candidate)
 

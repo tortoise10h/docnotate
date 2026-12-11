@@ -1,7 +1,8 @@
 <% content_for :body_class, "html-document-page" if @document.html? %>
+<% editable_on_disk = @document.editable? && !@missing_on_disk %>
 <div class="<%= class_names("document", "document--wide": @document.html?, "document--markdown": !@document.html?) %>"
-     data-controller="<%= class_names("scroll-to-top file-sidebar", "document-width": !@document.html?, "markdown-editor": @document.editable?) %>"
-     <% if @document.editable? %>
+     data-controller="<%= class_names("scroll-to-top file-sidebar", "document-width": !@document.html?, "markdown-editor": editable_on_disk, "missing-file-modal": @missing_on_disk) %>"
+     <% if editable_on_disk %>
        data-markdown-editor-initial-content-value="<%= @document.content %>"
        data-markdown-editor-mode-value="<%= @document.org? ? "plain" : "markdown" %>"
        data-markdown-editor-edit-label-value="<%= @document.org? ? "Edit org file" : "Edit markdown" %>"
@@ -17,12 +18,12 @@
       <% end %>
     </div>
     <div class="document__title-group" data-controller="document-switcher">
-      <%= render "documents/title", document: @document, recent_documents: @recent_documents, editor_preference: @editor_preference %>
+      <%= render "documents/title", document: @document, recent_documents: @recent_documents, editor_preference: @editor_preference, missing_on_disk: @missing_on_disk %>
     </div>
     <div class="document__actions">
       <%= render "application/topbar_feedback" %>
       <%= render "width_toggle" unless @document.html? %>
-      <%= render "edit_button", document: @document if @document.editable? %>
+      <%= render "edit_button", document: @document if editable_on_disk %>
       <button class="icon-button document__scroll-top-button" data-scroll-to-top-target="button" data-action="click->scroll-to-top#scrollToTop" type="button" aria-label="Scroll to top">
         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
       </button>
@@ -53,7 +54,9 @@
   <%= render "filesystem/sidebar",
              id: "document_sidebar",
              frame_id: "document_sidebar_tree",
-             path: File.dirname(@document.file_path),
-             active_file_path: @document.file_path,
+             path: @document.sidebar_directory,
+             active_file_path: (@document.file_path unless @missing_on_disk),
              extra_class: "document__sidebar" %>
+
+  <%= render "documents/missing_file_modal", document: @document if @missing_on_disk %>
 </div>

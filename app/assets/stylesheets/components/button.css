@@ -71,3 +71,20 @@
 .button--secondary .button__icon {
   color: var(--muted);
 }
+
+/* Danger button */
+.button--danger {
+  background: var(--red);
+  border-color: var(--red);
+  color: #ffffff;
+}
+
+.button--danger:hover {
+  background: var(--red);
+  border-color: var(--red);
+  opacity: 0.9;
+}
+
+.button--danger svg {
+  color: #ffffff;
+}

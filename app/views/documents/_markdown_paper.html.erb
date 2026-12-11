@@ -35,7 +35,11 @@
     <%= render_document_nodes(@root_nodes) %>
   </div>
 
-  <%= render "documents/markdown_editor", document: @document if @document.editable? %>
+  <% if @document.editable? && !@missing_on_disk %>
+    <%= render "documents/markdown_editor", document: @document %>
+  <% elsif @document.editable? %>
+    <input type="hidden" id="document_source_content" value="<%= @document.content %>">
+  <% end %>
 
   <%= render "documents/mermaid_modal" %>
 

@@ -1,3 +1,4 @@
+<% missing_on_disk = local_assigns.fetch(:missing_on_disk) { document.missing_on_disk? } %>
 <div id="<%= dom_id(document, :title) %>" class="document__title-wrapper" data-controller="rename">
   <div class="document__title-display" data-rename-target="display">
     <%= render "application/file_badge", document: document %>
@@ -10,6 +11,15 @@
 
     <% if document.current_version %>
       <span class="document__version"><%= document.current_version.version %></span>
+    <% end %>
+
+    <% if missing_on_disk %>
+      <button type="button"
+              class="document__missing-badge"
+              data-action="click->missing-file-modal#open"
+              data-tooltip="File missing on disk — click for options">
+        Missing on disk
+      </button>
     <% end %>
 
     <button class="icon-button icon-button--sm document__hub-toggle"
@@ -40,5 +50,5 @@
     <button type="button" class="document__cancel-button" data-action="click->rename#cancel">Cancel</button>
   <% end %>
 
-  <%= render "documents/hub_panel", document: document, recent_documents: local_assigns[:recent_documents], editor_preference: local_assigns[:editor_preference] %>
+  <%= render "documents/hub_panel", document: document, recent_documents: local_assigns[:recent_documents], editor_preference: local_assigns[:editor_preference], missing_on_disk: missing_on_disk %>
 </div>

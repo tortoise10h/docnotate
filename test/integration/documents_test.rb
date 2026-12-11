@@ -295,6 +295,71 @@ class DocumentsTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to root_path
     assert_equal "File not found", flash[:alert]
+
+    follow_redirect!
+    assert_select ".flash__message--alert[role='alert']", text: /File not found/
+  end
+
+  test "renders cached markdown document with missing badge, modal, and guarded actions when backing file and parent dir are deleted" do
+    Dir.mktmpdir do |dir|
+      nested = File.join(dir, "deleted-folder")
+      Dir.mkdir(nested)
+      file_path = File.join(nested, "cached-note.md")
+      File.write(file_path, "# Cached Heading\n\nSaved paragraph content.")
+
+      document = Document.open(file_path)
+      document.update!(last_opened_at: 2.hours.ago)
+      original_last_opened = document.reload.last_opened_at
+
+      File.delete(file_path)
+      Dir.rmdir(nested)
+
+      get open_documents_path, params: { file_path: file_path }
+
+      assert_response :success
+      assert_equal original_last_opened, document.reload.last_opened_at
+      assert_select ".document[data-controller~='missing-file-modal']"
+      assert_select ".document[data-controller~='markdown-editor']", count: 0
+      assert_select ".document__missing-badge", text: "Missing on disk"
+      assert_select ".document__content", text: /Cached Heading/
+      assert_select ".document__content", text: /Saved paragraph content\./
+      assert_select "dialog#missing_file_modal form[action=?]", document_path(document)
+      assert_select ".document__edit-button", count: 0
+      assert_select ".document__hub-action-btn--disabled[disabled]", text: /file missing/i
+      assert_select "turbo-frame#document_sidebar_tree[data-src*=?]", CGI.escape(File.realpath(dir))
+      assert_select "input#document_source_content[type='hidden']"
+      assert_equal "# Cached Heading\n\nSaved paragraph content.", css_select("input#document_source_content").first["value"]
+
+      post open_in_editor_document_path(document), as: :json
+      assert_response :unprocessable_entity
+      assert_match(/no longer exists on disk/i, JSON.parse(response.body)["error"])
+    end
+  end
+
+  test "renders cached html document and guards missing sibling assets when backing file is deleted" do
+    Dir.mktmpdir do |dir|
+      nested = File.join(dir, "deleted-html-dir")
+      Dir.mkdir(nested)
+      file_path = File.join(nested, "cached.html")
+      File.write(file_path, "<h1>Cached HTML</h1><p>Still readable.</p>")
+
+      document = Document.open(file_path)
+      File.delete(file_path)
+      Dir.rmdir(nested)
+
+      get open_documents_path, params: { file_path: document.file_path }
+      assert_response :success
+      assert_select ".document__missing-badge", text: "Missing on disk"
+      assert_select "dialog#missing_file_modal"
+      assert_select "iframe.html-viewer__frame[src=?]", "#{document_content_path(document)}/"
+
+      get document_content_path(document)
+      assert_response :success
+      assert_includes response.body, "Cached HTML"
+
+      get document_content_asset_path(document, path: "missing.png")
+      assert_response :not_found
+    end
   end
 
   test "renders unsupported file error for non-markdown files" do

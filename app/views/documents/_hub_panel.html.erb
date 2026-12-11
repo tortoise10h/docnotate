@@ -1,6 +1,7 @@
-<%# locals: (document:, recent_documents: nil, editor_preference: nil) %>
+<%# locals: (document:, recent_documents: nil, editor_preference: nil, missing_on_disk: nil) %>
 <% recent_docs = recent_documents || @recent_documents || Document.recently_opened.limit(5) %>
 <% editor_pref = editor_preference || @editor_preference || AppSetting.get("editor_application") %>
+<% missing = missing_on_disk.nil? ? document.missing_on_disk? : missing_on_disk %>
 
 <div class="document__hub-panel document__switcher-panel" id="document_switcher_panel" data-document-switcher-target="panel" hidden>
   <div class="document__hub-path-box">
@@ -44,7 +45,16 @@
       <span>Rename file...</span>
     </button>
 
-    <%= render "documents/editor_open", document: document, editor_preference: editor_pref %>
+    <%= render "documents/editor_open", document: document, editor_preference: editor_pref, missing_on_disk: missing %>
+
+    <% if missing %>
+      <button type="button"
+              class="document__hub-action-btn document__hub-action-btn--danger"
+              data-action="click->document-switcher#close click->missing-file-modal#open">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        <span>Delete record...</span>
+      </button>
+    <% end %>
   </div>
 
   <% if recent_docs.any? %>

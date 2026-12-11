@@ -89,4 +89,34 @@ class Documents::FileSyncableTest < ActiveSupport::TestCase
   ensure
     file.unlink
   end
+
+  test "missing-file helpers detect deleted backing files and guard save_source_file!" do
+    Dir.mktmpdir do |dir|
+      nested = File.join(dir, "nested")
+      Dir.mkdir(nested)
+      file_path = File.join(nested, "notes.md")
+      File.write(file_path, "# Cached Note")
+
+      doc = Document.open(file_path)
+      assert doc.exists_on_disk?
+      assert_not doc.missing_on_disk?
+      assert doc.editable_on_disk?
+      assert_equal File.realpath(nested), doc.sidebar_directory
+
+      File.delete(file_path)
+      Dir.rmdir(nested)
+
+      assert_not doc.exists_on_disk?
+      assert doc.missing_on_disk?
+      assert_not doc.editable_on_disk?
+      assert_equal File.realpath(dir), doc.sidebar_directory
+      assert_equal doc, Document.find_by_file_path(file_path)
+
+      error = assert_raises(ArgumentError) do
+        doc.save_source_file!("# Should fail")
+      end
+      assert_match(/no longer exists on disk/i, error.message)
+      assert_not File.exist?(doc.file_path)
+    end
+  end
 end

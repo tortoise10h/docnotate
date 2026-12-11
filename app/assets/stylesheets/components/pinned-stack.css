@@ -181,12 +181,11 @@
 
 .pinned-stack__title--missing {
   color: var(--muted);
-  cursor: default;
 }
 
 .pinned-stack__title--missing:hover {
-  color: var(--muted);
-  text-decoration: none;
+  color: var(--accent);
+  text-decoration: underline;
 }
 
 .pinned-stack__missing-badge {

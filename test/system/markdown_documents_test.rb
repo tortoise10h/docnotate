@@ -569,7 +569,83 @@ class MarkdownDocumentsSystemTest < ApplicationSystemTestCase
     assert_equal "blue", second_comment.highlight_color
   end
 
+  test "selection popup keyboard shortcuts highlight in each color and copy selected text" do
+    page.current_window.resize_to(1440, 1000)
+    visit open_documents_path(file_path: @file.path)
+    assert_selector ".document__mermaid-canvas > svg", count: 2
+
+    page.execute_script(<<~JS)
+      window.__copiedText = null
+      Object.defineProperty(navigator, "clipboard", {
+        configurable: true,
+        value: { writeText: (text) => { window.__copiedText = text; return Promise.resolve() } }
+      })
+    JS
+
+    # Shortcuts do not intercept when the selection toolbar is closed
+    assert_not dispatch_mod_key("1")
+    assert_not dispatch_mod_key("c")
+    assert_nil page.evaluate_script("window.__copiedText")
+    assert_no_selector ".document__comment-highlight"
+
+    # Mod+1..Mod+5 submit comment-free highlights in Comment::HIGHLIGHT_COLORS order
+    [
+      [ "1", "green", "Prose" ],
+      [ "2", "yellow", "comfortable" ],
+      [ "3", "blue", "reading" ],
+      [ "4", "red", "tables" ],
+      [ "5", "violet", "diagrams" ]
+    ].each do |key, color, snippet|
+      select_text_in_paragraph(snippet)
+      assert_selector ".document__selection-toolbar", visible: true
+      assert dispatch_mod_key(key)
+      assert_selector ".document__comment-highlight.document__comment-highlight--#{color}", text: snippet
+      assert_no_selector ".document__selection-toolbar", visible: true
+    end
+
+    # Mod+C copies selected text and flashes checkmark feedback; extra modifiers are ignored
+    select_text_in_paragraph("surrounding space")
+    assert_selector ".document__selection-toolbar", visible: true
+    assert_not dispatch_mod_key("1", shift: true)
+    assert_not dispatch_mod_key("c", alt: true)
+    assert_nil page.evaluate_script("window.__copiedText")
+
+    assert dispatch_mod_key("c")
+    assert_equal "surrounding space", page.evaluate_script("window.__copiedText")
+    assert_selector ".document__selection-copy-button [data-selection-copy-target='successIcon']:not(.document__selection-copy-icon--hidden)"
+
+    # Opening the comment card uninstalls toolbar shortcuts and preserves native behavior in the textarea
+    page.execute_script("window.__copiedText = null")
+    click_button "Add Note"
+    assert_selector ".document__comment-card", visible: true
+    assert_equal "comment_create_text", page.evaluate_script("document.activeElement.id")
+    assert_not dispatch_mod_key("1")
+    assert_not dispatch_mod_key("c")
+    assert_nil page.evaluate_script("window.__copiedText")
+    assert_no_selector ".document__comment-highlight", text: "surrounding space"
+  end
+
   private
+
+  def dispatch_mod_key(key, shift: false, alt: false)
+    page.evaluate_script(<<~JS, key, shift, alt)
+      ((key, shiftKey, altKey) => {
+        const isMac = /Mac|iPod|iPhone|iPad/i.test(navigator.platform)
+        const target = document.activeElement || document.body
+        const event = new KeyboardEvent("keydown", {
+          key,
+          metaKey: isMac,
+          ctrlKey: !isMac,
+          shiftKey,
+          altKey,
+          bubbles: true,
+          cancelable: true
+        })
+        target.dispatchEvent(event)
+        return event.defaultPrevented
+      })(arguments[0], arguments[1], arguments[2])
+    JS
+  end
 
   def select_text_in_paragraph(snippet)
     page.execute_script(<<~JS, snippet)

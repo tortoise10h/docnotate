@@ -558,6 +558,29 @@ class DocumentsTest < ActionDispatch::IntegrationTest
     file&.unlink
   end
 
+  test "renders selection toolbar shortcut attributes and hints without binding other color pickers" do
+    file = Tempfile.new([ "selection-hotkeys", ".md" ])
+    file.write("# Shortcuts\n\nSelectable paragraph text.")
+    file.close
+
+    get open_documents_path, params: { file_path: file.path }
+
+    assert_response :success
+    assert_select ".document__selection-toolbar" do
+      assert_select "button.document__selection-copy-button[data-hotkey='Mod+c,Mod+C'][title='Copy selected text (⌘C)'][data-tooltip='Copy selected text (⌘C)'][aria-keyshortcuts='Meta+C Control+C']"
+
+      Comment::HIGHLIGHT_COLORS.each_with_index do |color, index|
+        number = index + 1
+        assert_select "button.highlight-swatches__button--#{color}[data-hotkey='Mod+#{number}'][aria-keyshortcuts='Meta+#{number} Control+#{number}'][title='Highlight without comment: #{color.capitalize} (⌘#{number})']"
+      end
+    end
+
+    assert_select ".document__comment-card .highlight-swatches__button[data-hotkey]", count: 0
+    assert_select ".document__comment-popover .highlight-swatches__button[data-hotkey]", count: 0
+  ensure
+    file&.unlink
+  end
+
   private
 
   def create_document(file_path, last_opened_at: Time.current)

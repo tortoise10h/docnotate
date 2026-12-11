@@ -175,17 +175,17 @@ export default class extends Controller {
     }
 
     installHotkey() {
-        if (this.hasAddNoteButtonTarget && !this.hotkeyInstalled) {
-            install(this.addNoteButtonTarget)
-            this.hotkeyInstalled = true
-        }
+        if (!this.hasButtonTarget || this.hotkeyInstalled) return
+
+        this.buttonTarget.querySelectorAll("[data-hotkey]").forEach(element => install(element))
+        this.hotkeyInstalled = true
     }
 
     uninstallHotkey() {
-        if (this.hasAddNoteButtonTarget && this.hotkeyInstalled) {
-            uninstall(this.addNoteButtonTarget)
-            this.hotkeyInstalled = false
-        }
+        if (!this.hasButtonTarget || !this.hotkeyInstalled) return
+
+        this.buttonTarget.querySelectorAll("[data-hotkey]").forEach(element => uninstall(element))
+        this.hotkeyInstalled = false
     }
 
     keepWithinViewport(element) {

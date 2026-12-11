@@ -90,4 +90,73 @@ class HtmlDocumentsSystemTest < ApplicationSystemTestCase
   ensure
     file.unlink
   end
+
+  test "selection popup keyboard shortcuts work when focus is inside the html iframe" do
+    file = Tempfile.new([ "html-shortcuts", ".html" ])
+    file.write(%(<html><body><p>Alpha beta gamma</p></body></html>))
+    file.close
+
+    visit open_documents_path(file_path: file.path)
+    page.execute_script(<<~JS)
+      window.__copiedText = null
+      Object.defineProperty(navigator, "clipboard", {
+        configurable: true,
+        value: { writeText: (text) => { window.__copiedText = text; return Promise.resolve() } }
+      })
+    JS
+
+    within_frame find("iframe.html-viewer__frame") do
+      assert_text "Alpha beta gamma"
+      page.execute_script(<<~JS)
+        const p = document.querySelector("p")
+        const text = p.firstChild
+        const range = document.createRange()
+        range.setStart(text, 0)
+        range.setEnd(text, "Alpha".length)
+        window.getSelection().removeAllRanges()
+        window.getSelection().addRange(range)
+        p.dispatchEvent(new MouseEvent("mouseup", { bubbles: true }))
+      JS
+    end
+
+    assert_selector ".document__selection-toolbar", visible: true
+
+    copy_prevented = within_frame find("iframe.html-viewer__frame") do
+      dispatch_frame_mod_key("c")
+    end
+    assert copy_prevented
+    assert_selector ".document__selection-copy-button [data-selection-copy-target='successIcon']:not(.document__selection-copy-icon--hidden)"
+    assert_equal "Alpha", page.evaluate_script("window.__copiedText")
+
+    highlight_prevented = within_frame find("iframe.html-viewer__frame") do
+      dispatch_frame_mod_key("4")
+    end
+    assert highlight_prevented
+    assert_no_selector ".document__selection-toolbar", visible: true
+    within_frame find("iframe.html-viewer__frame") do
+      assert_selector "mark.document__comment-highlight.document__comment-highlight--red", text: "Alpha"
+      assert_not dispatch_frame_mod_key("1")
+    end
+  ensure
+    file.unlink
+  end
+
+  private
+
+  def dispatch_frame_mod_key(key)
+    page.evaluate_script(<<~JS, key)
+      ((key) => {
+        const isMac = /Mac|iPod|iPhone|iPad/i.test(navigator.platform)
+        const event = new KeyboardEvent("keydown", {
+          key,
+          metaKey: isMac,
+          ctrlKey: !isMac,
+          bubbles: true,
+          cancelable: true
+        })
+        document.dispatchEvent(event)
+        return event.defaultPrevented
+      })(arguments[0])
+    JS
+  end
 end

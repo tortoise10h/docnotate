@@ -1,17 +1,23 @@
 <% selected_color = local_assigns[:selected_color] %>
 <% label_prefix = local_assigns.fetch(:label_prefix, "Highlight color") %>
 <% button_data = local_assigns.fetch(:button_data, {}) %>
+<% hotkeys = local_assigns.fetch(:hotkeys, false) %>
 <div class="<%= class_names("highlight-swatches", local_assigns[:extra_class]) %>" role="group" aria-label="<%= local_assigns.fetch(:group_label, "Highlight color") %>">
-  <% Comment::HIGHLIGHT_COLORS.each do |color| %>
+  <% Comment::HIGHLIGHT_COLORS.each_with_index do |color, index| %>
     <% selected = selected_color.present? && selected_color == color %>
+    <% shortcut_number = index + 1 %>
+    <% data = button_data.merge(color: color, action: action) %>
+    <% data[:hotkey] = "Mod+#{shortcut_number}" if hotkeys %>
+    <% title = hotkeys ? "#{label_prefix}: #{color.capitalize} (⌘#{shortcut_number})" : "#{label_prefix}: #{color.capitalize}" %>
     <%= tag.button type: "button",
                    class: class_names("highlight-swatches__button", "highlight-swatches__button--#{color}", "highlight-swatches__button--selected": selected),
-                   data: button_data.merge(color: color, action: action),
+                   data: data,
                    aria: {
                      label: "#{label_prefix}: #{color}",
-                     pressed: (selected.to_s if selected_color.present?)
+                     pressed: (selected.to_s if selected_color.present?),
+                     keyshortcuts: ("Meta+#{shortcut_number} Control+#{shortcut_number}" if hotkeys)
                    }.compact,
-                   title: "#{label_prefix}: #{color.capitalize}" do %>
+                   title: title do %>
       <span class="highlight-swatches__dot" aria-hidden="true"></span>
     <% end %>
   <% end %>

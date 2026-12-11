@@ -14,13 +14,24 @@ class HtmlDocumentsSystemTest < ApplicationSystemTestCase
     assert_selector ".document__toc-item", text: "Intro", visible: :all
     assert_no_selector "button[aria-label='Wide view']"
 
-    toggle_left = find(".document__toc-toggle").rect.x
+    toggle_rect = find(".document__toc-toggle").rect
+    paper_rect = find("#document_paper").rect
+    nav_rect = find(".document__comment-nav").rect
+    viewport_width = page.evaluate_script("document.documentElement.clientWidth")
+
+    assert_operator toggle_rect.x + toggle_rect.width, :<, paper_rect.x
+    assert_operator nav_rect.x, :>, paper_rect.x + paper_rect.width
+    assert_in_delta toggle_rect.x + toggle_rect.width / 2.0, viewport_width - (nav_rect.x + nav_rect.width / 2.0), 1.0
+
     find(".document__toc-toggle").click
     assert_selector ".document__toc-panel"
-    assert_equal toggle_left, find(".document__toc-panel").rect.x
+    assert_equal toggle_rect.x, find(".document__toc-panel").rect.x
 
     find(".document__comment-general-button").click
     assert_selector "#general_comments_panel", visible: true
+    panel_rect = find("#general_comments_panel").rect
+    assert_operator panel_rect.x + panel_rect.width, :<, nav_rect.x
+    assert page.evaluate_script("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
     fill_in "general_comment_create_text", with: "General feedback on HTML page"
     within "#general_comments_panel .document__general-comments-form" do
       click_button "Comment"

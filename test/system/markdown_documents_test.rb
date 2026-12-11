@@ -280,6 +280,47 @@ class MarkdownDocumentsSystemTest < ApplicationSystemTestCase
     assert_operator wide_panel_left, :<, normal_panel_left
   end
 
+  test "aligns left and right side rails symmetrically in default and wide view" do
+    page.current_window.resize_to(1440, 900)
+    visit open_documents_path(file_path: @file.path)
+
+    paper = find("#document_paper").rect
+    toggle = find(".document__toc-toggle").rect
+    nav = find(".document__comment-nav").rect
+
+    left_gap = paper.x - (toggle.x + toggle.width)
+    right_gap = nav.x - (paper.x + paper.width)
+    assert_in_delta left_gap, right_gap, 1.0
+
+    find(".document__comment-general-button").click
+    assert_selector "#general_comments_panel", visible: true
+    panel = find("#general_comments_panel").rect
+    assert_operator panel.x + panel.width, :<, nav.x
+    assert_no_horizontal_page_overflow
+    find(".document__general-comments-close").click
+
+    find("button[aria-label='Wide view']").click
+    assert_selector ".document--markdown-wide"
+
+    viewport_width = page.evaluate_script("document.documentElement.clientWidth")
+    wide_paper = find("#document_paper").rect
+    wide_toggle = find(".document__toc-toggle").rect
+    wide_nav = find(".document__comment-nav").rect
+
+    assert_operator wide_toggle.x + wide_toggle.width, :<, wide_paper.x
+    assert_operator wide_nav.x, :>, wide_paper.x + wide_paper.width
+
+    left_center = wide_toggle.x + wide_toggle.width / 2.0
+    right_center = viewport_width - (wide_nav.x + wide_nav.width / 2.0)
+    assert_in_delta left_center, right_center, 1.0
+
+    find(".document__comment-general-button").click
+    assert_selector "#general_comments_panel", visible: true
+    wide_panel = find("#general_comments_panel").rect
+    assert_operator wide_panel.x + wide_panel.width, :<, wide_nav.x
+    assert_no_horizontal_page_overflow
+  end
+
   test "creates, edits, copies, and deletes general comments from the floating panel" do
     page.current_window.resize_to(1440, 1000)
     visit open_documents_path(file_path: @file.path)

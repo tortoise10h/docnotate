@@ -60,11 +60,16 @@ export default class extends Controller {
         })
     }
 
-    // Re-trigger the CSS entrance animation when consecutive events arrive while visible
+    // Re-trigger CSS entrance and icon animations when consecutive events arrive while visible
     restartEntranceAnimation() {
-        this.element.style.animation = "none"
+        const animated = [
+            this.element,
+            ...this.iconTargets.filter(el => !el.hidden),
+            ...this.element.querySelectorAll(".topbar-feedback__icon:not([hidden]) polyline")
+        ]
+        animated.forEach(el => { el.style.animation = "none" })
         void this.element.offsetWidth
-        this.element.style.animation = ""
+        animated.forEach(el => { el.style.animation = "" })
     }
 
     clearTimers() {

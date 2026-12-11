@@ -91,6 +91,95 @@ class DocumentsSystemTest < ApplicationSystemTestCase
     long_file&.unlink
   end
 
+  test "copy file path tooltip stays inside document hub panel on wide and narrow viewports" do
+    file = Tempfile.new([ "hub-tooltip", ".md" ])
+    file.write("# Hub Tooltip")
+    file.close
+
+    visit open_documents_path(file_path: file.path)
+
+    page.execute_script(<<~JS)
+      Object.defineProperty(navigator, "clipboard", {
+        configurable: true,
+        value: { writeText: async () => {} }
+      })
+    JS
+
+    find(".document__hub-toggle").click
+    assert_selector "#document_switcher_panel", visible: true
+
+    copy_button = find("#document_switcher_panel button[aria-label='Copy file path']")
+
+    [ [ 1400, 900 ], [ 375, 812 ] ].each do |width, height|
+      page.current_window.resize_to(width, height)
+      copy_button.hover
+
+      metrics = page.evaluate_script(<<~JS)
+        (() => {
+          const panel = document.getElementById("document_switcher_panel")
+          const button = panel.querySelector("button[data-hotkey*='Mod+Shift+l']")
+          const panelRect = panel.getBoundingClientRect()
+          const buttonRect = button.getBoundingClientRect()
+          const buttonStyle = getComputedStyle(button)
+          const tooltipStyle = getComputedStyle(button, "::after")
+          const matrix = tooltipStyle.transform === "none" ? new DOMMatrix() : new DOMMatrix(tooltipStyle.transform)
+          const borderLeft = parseFloat(buttonStyle.borderLeftWidth) || 0
+          const borderTop = parseFloat(buttonStyle.borderTopWidth) || 0
+          const tooltipLeft = buttonRect.left + borderLeft + parseFloat(tooltipStyle.left) + matrix.m41
+          const tooltipTop = buttonRect.top + borderTop + parseFloat(tooltipStyle.top) + matrix.m42
+          const tooltipWidth = parseFloat(tooltipStyle.width)
+          const tooltipHeight = parseFloat(tooltipStyle.height)
+          return {
+            visibility: tooltipStyle.visibility,
+            tooltipLeft,
+            tooltipRight: tooltipLeft + tooltipWidth,
+            tooltipTop,
+            tooltipBottom: tooltipTop + tooltipHeight,
+            panelLeft: panelRect.left,
+            panelRight: panelRect.right,
+            panelBottom: panelRect.bottom
+          }
+        })()
+      JS
+
+      assert_equal "visible", metrics["visibility"], "Expected tooltip visible at #{width}x#{height}"
+      assert_operator metrics["tooltipLeft"], :>=, metrics["panelLeft"], "Expected tooltip left inside panel at #{width}x#{height}"
+      assert_operator metrics["tooltipRight"], :<=, metrics["panelRight"], "Expected tooltip right inside panel at #{width}x#{height}"
+      assert_operator metrics["tooltipBottom"], :<=, metrics["panelBottom"], "Expected tooltip bottom inside panel at #{width}x#{height}"
+    end
+
+    copy_button.click
+    assert_selector "#document_switcher_panel button[aria-label='Copied!'][data-tooltip='Copied!']"
+    copy_button.hover
+
+    copied_metrics = page.evaluate_script(<<~JS)
+      (() => {
+        const panel = document.getElementById("document_switcher_panel")
+        const button = panel.querySelector("button[data-hotkey*='Mod+Shift+l']")
+        const panelRect = panel.getBoundingClientRect()
+        const buttonRect = button.getBoundingClientRect()
+        const buttonStyle = getComputedStyle(button)
+        const tooltipStyle = getComputedStyle(button, "::after")
+        const matrix = tooltipStyle.transform === "none" ? new DOMMatrix() : new DOMMatrix(tooltipStyle.transform)
+        const borderLeft = parseFloat(buttonStyle.borderLeftWidth) || 0
+        const tooltipLeft = buttonRect.left + borderLeft + parseFloat(tooltipStyle.left) + matrix.m41
+        const tooltipWidth = parseFloat(tooltipStyle.width)
+        return {
+          tooltipLeft,
+          tooltipRight: tooltipLeft + tooltipWidth,
+          panelLeft: panelRect.left,
+          panelRight: panelRect.right
+        }
+      })()
+    JS
+
+    assert_operator copied_metrics["tooltipLeft"], :>=, copied_metrics["panelLeft"]
+    assert_operator copied_metrics["tooltipRight"], :<=, copied_metrics["panelRight"]
+  ensure
+    page.current_window.resize_to(1400, 900)
+    file&.unlink
+  end
+
   test "prompts to delete or view cached content when opening a document whose file was deleted on disk" do
     file = Tempfile.new([ "deleted-doc", ".md" ])
     file.write("# Cached Title\n\nCached body text.")

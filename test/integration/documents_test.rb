@@ -553,7 +553,7 @@ class DocumentsTest < ActionDispatch::IntegrationTest
       assert_select ".topbar-feedback__icon[data-icon='info'][hidden]"
       assert_select ".topbar-feedback__label"
     end
-    assert_select "#document_switcher_panel button[data-controller~='clipboard'][data-hotkey='Mod+Shift+l,Mod+Shift+L'][data-clipboard-feedback-label-value='Path copied']"
+    assert_select "#document_switcher_panel button.icon-button--tooltip-end[data-controller~='clipboard'][data-hotkey='Mod+Shift+l,Mod+Shift+L'][data-clipboard-feedback-label-value='Path copied']"
   ensure
     file&.unlink
   end

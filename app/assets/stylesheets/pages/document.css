@@ -515,7 +515,7 @@
 
 .document__comment-nav {
   position: fixed;
-  right: 24px;
+  right: var(--document-right-rail-inset);
   top: 50%;
   transform: translateY(-50%);
   display: flex;
@@ -548,7 +548,7 @@
 .document__toc-toggle {
   position: fixed;
   top: 50%;
-  left: max(24px, calc(50% - 450px - 64px));
+  left: var(--document-left-rail-inset);
   transform: translateY(-50%);
   display: flex;
   align-items: center;
@@ -612,7 +612,7 @@
   display: none;
   position: fixed;
   top: calc(50% + 44px);
-  left: max(24px, calc(50% - 450px - 64px));
+  left: var(--document-left-rail-inset);
   transform: translateY(-50%);
   align-items: center;
   justify-content: center;
@@ -684,7 +684,7 @@
 .document__toc-panel {
   position: fixed;
   top: 50%;
-  left: max(24px, calc(50% - 450px - 268px));
+  left: var(--document-left-rail-inset);
   width: 244px;
   max-height: calc(100vh - 112px);
   padding: 12px;
@@ -953,12 +953,17 @@
 }
 
 .document {
+  --document-left-rail-inset: 24px;
+  --document-right-rail-inset: 24px;
   max-width: 900px;
   margin: 0 auto;
   padding: 24px 24px 48px;
 }
 
 .document--markdown-wide {
+  /* Wide markdown has only a 5vw outer gutter; center rails there up to the 24px viewport inset. */
+  --document-left-rail-inset: min(24px, max(4px, calc(2.5vw - 18px)));
+  --document-right-rail-inset: min(24px, max(4px, calc(2.5vw - 25px)));
   max-width: 90vw;
   padding-inline: 0;
 }
@@ -986,6 +991,9 @@
 
 /* HTML files get a wider canvas so their own layouts (dashboards, charts) fit */
 .document--wide {
+  /* Keep 24px outer viewport inset at desktop widths; pull in on narrow viewports to clear the iframe. */
+  --document-left-rail-inset: 24px;
+  --document-right-rail-inset: min(24px, max(12px, calc(5vw - 26px)));
   display: flex;
   flex-direction: column;
   max-width: 90vw;
@@ -1001,19 +1009,6 @@
 .html-document-page .document__header,
 .html-document-page .document__header::before {
   background: var(--pre-bg);
-}
-
-/* Wide documents leave navigation in the page margin, outside their content. */
-.document--markdown-wide .document__toc-toggle,
-.document--markdown-wide .document__toc-panel,
-.document--markdown-wide .document__sidebar-button {
-  left: max(4px, calc(2.5vw - 18px));
-}
-
-.html-document-page .document__toc-toggle,
-.html-document-page .document__toc-panel,
-.html-document-page .document__sidebar-button {
-  left: 16px;
 }
 
 .document__scroll-top-button {
@@ -2520,10 +2515,10 @@
 
 .document__general-comments-panel {
   position: fixed;
-  right: 76px;
+  right: calc(var(--document-right-rail-inset) + 62px);
   top: 50%;
   transform: translateY(-50%);
-  width: min(360px, calc(100vw - 92px));
+  width: min(360px, calc(100vw - var(--document-right-rail-inset) - 78px));
   max-height: min(72vh, calc(100vh - 112px));
   display: flex;
   flex-direction: column;
@@ -2756,7 +2751,7 @@
 /* Floating Save & Cancel dock on the right (matching .document__comment-nav) */
 .document__markdown-editor-floating {
   position: fixed;
-  right: 24px;
+  right: var(--document-right-rail-inset);
   top: 50%;
   transform: translateY(-50%);
   display: flex;

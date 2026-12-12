@@ -1,5 +1,5 @@
 <% content_for :body_class, "html-document-page" if @document.html? %>
-<% editable_on_disk = @document.editable? && !@missing_on_disk %>
+<% editable_on_disk = @document.editable_on_disk? %>
 <div class="<%= class_names("document", "document--wide": @document.html?, "document--markdown": !@document.html?) %>"
      data-controller="<%= class_names("scroll-to-top file-sidebar", "document-width": !@document.html?, "markdown-editor": editable_on_disk, "missing-file-modal": @missing_on_disk) %>"
      <% if editable_on_disk %>

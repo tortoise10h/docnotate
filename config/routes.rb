@@ -36,6 +36,7 @@ Rails.application.routes.draw do
   resources :documents, only: [ :index, :show, :update, :destroy ] do
     collection do
       get :open
+      post :upload
       get :search
     end
     member do

@@ -2,6 +2,9 @@
 import "@hotwired/turbo-rails"
 import "turbo_stream_actions"
 import "controllers"
+import { setupLaunchQueue } from "utils/browser_file_open"
+
+setupLaunchQueue()
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("/service-worker.js").catch(() => {})

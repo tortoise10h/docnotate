@@ -64,6 +64,50 @@ class DocumentsController < ApplicationController
     redirect_to root_path, alert: "File not found"
   end
 
+  # Ingests file contents handed over by the browser (Web File Handling launch
+  # or the in-app picker/drop fallback). The browser cannot supply the real OS
+  # path, so this stores a contents-only document keyed by file name instead of
+  # pretending the name is a server-readable path.
+  def upload
+    uploaded = params[:file]
+    filename = uploaded_filename(uploaded)
+
+    document = nil
+    error = nil
+    unsupported = false
+
+    if filename.blank?
+      error = "No file provided"
+    elsif !Document.supported_file?(filename)
+      unsupported = true
+    else
+      document = Document.open_browser_file(filename, uploaded_content(uploaded))
+      error = "Failed to open file" unless document.persisted?
+    end
+
+    respond_to do |format|
+      if unsupported
+        format.html {
+          @file_path = filename
+          render :unsupported_file, status: :unsupported_media_type
+        }
+        format.json { render json: { error: "Unsupported file type" }, status: :unsupported_media_type }
+      elsif error
+        format.html { redirect_to root_path, alert: error }
+        format.json { render json: { error: error }, status: :unprocessable_entity }
+      else
+        url = open_documents_path(file_path: document.file_path)
+        format.html { redirect_to url }
+        format.json { render json: { id: document.id, url: url }, status: :created }
+      end
+    end
+  rescue ArgumentError => e
+    respond_to do |format|
+      format.html { redirect_to root_path, alert: e.message }
+      format.json { render json: { error: e.message }, status: :unprocessable_entity }
+    end
+  end
+
   def show
     @document = Document.find(params[:id])
     redirect_to open_documents_path(file_path: @document.file_path)
@@ -138,6 +182,20 @@ class DocumentsController < ApplicationController
     Document.normalize_file_path(params[:file_path])
   end
 
+  def uploaded_filename(uploaded)
+    return if uploaded.blank?
+    return File.basename(uploaded.original_filename.to_s.strip) if uploaded.respond_to?(:original_filename)
+    File.basename(uploaded.strip) if uploaded.is_a?(String)
+  end
+
+  def uploaded_content(uploaded)
+    return "" unless uploaded.respond_to?(:read)
+
+    content = uploaded.read.to_s
+    uploaded.rewind if uploaded.respond_to?(:rewind)
+    content
+  end
+
   def open_document_or_cached(file_path)
     Document.open(file_path, touch_last_opened: !prefetch_request?)
   rescue ArgumentError, Errno::ENOENT
@@ -145,7 +203,10 @@ class DocumentsController < ApplicationController
   end
 
   def prepare_document
-    @missing_on_disk = @document.missing_on_disk?
+    # Browser uploads never had a server path, so the missing-file flow (modal,
+    # editor gating) must not treat them as deleted real files. Editability is
+    # gated separately via editable_on_disk? in the views.
+    @missing_on_disk = @document.missing_on_disk? && !@document.browser_file?
     @document.touch_last_opened! unless prefetch_request? || @missing_on_disk
     @recent_documents = Document.recently_opened.limit(5)
     @editor_preference = AppSetting.get("editor_application")

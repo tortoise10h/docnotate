@@ -35,7 +35,7 @@
     <%= render_document_nodes(@root_nodes) %>
   </div>
 
-  <% if @document.editable? && !@missing_on_disk %>
+  <% if @document.editable_on_disk? %>
     <%= render "documents/markdown_editor", document: @document %>
   <% elsif @document.editable? %>
     <input type="hidden" id="document_source_content" value="<%= @document.content %>">

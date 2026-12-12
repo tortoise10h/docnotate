@@ -4,7 +4,17 @@ module Documents
   module FileSyncable
     extend ActiveSupport::Concern
 
+    # Browsers expose only a file name and contents for OS-open launches, never
+    # the real OS path, so browser opens are stored under this synthetic prefix.
+    BROWSER_FILE_PREFIX = "/__docnotate_browser__/"
+
+    def browser_file?
+      file_path.to_s.start_with?(BROWSER_FILE_PREFIX)
+    end
+
     def exists_on_disk?
+      return false if browser_file?
+
       file_path.present? && File.exist?(file_path)
     end
 
@@ -17,6 +27,8 @@ module Documents
     end
 
     def sidebar_directory
+      return Dir.home if browser_file?
+
       current = File.dirname(file_path)
       until Dir.exist?(current)
         parent = File.dirname(current)
@@ -118,6 +130,14 @@ module Documents
         end
       end
 
+      def browser_file_path?(path)
+        normalize_file_path(path).to_s.start_with?(BROWSER_FILE_PREFIX)
+      end
+
+      def browser_file_path_for(filename)
+        "#{BROWSER_FILE_PREFIX}#{File.basename(filename.to_s.strip)}"
+      end
+
       def find_by_file_path(file_path)
         normalized = normalize_file_path(file_path)
         return nil if normalized.blank?
@@ -129,6 +149,13 @@ module Documents
 
       def open(file_path, touch_last_opened: true)
         file_path = normalize_file_path(file_path)
+
+        # Browser uploads have no server-readable path, so the cached record is the document.
+        if browser_file_path?(file_path)
+          document = find_by_file_path(file_path)
+          document&.touch_last_opened! if touch_last_opened
+          return document
+        end
 
         # Always work with absolute file path instead of relative
         file_path = File.expand_path(file_path)
@@ -156,6 +183,31 @@ module Documents
         if document.save
           metadata = AstParseable::ParseMetadata.new(size: file_stats.size, last_modified_at: file_mtime)
           document.parse_ast_and_save!(metadata: metadata) if need_parse
+        end
+
+        document
+      end
+
+      # Opens contents supplied by the browser (Web File Handling / file picker).
+      # The browser never exposes the real OS path, so the document is keyed by
+      # file name under BROWSER_FILE_PREFIX and stays read-only on disk: save-back,
+      # open-in-editor, and relative assets need the real sibling directory.
+      def open_browser_file(filename, content, touch_last_opened: true)
+        filename = File.basename(filename.to_s.strip)
+        raise ArgumentError, "File name is required" if filename.blank? || filename == "." || filename == ".."
+        raise ArgumentError, "Unsupported file type" unless supported_file?(filename)
+
+        file_path = browser_file_path_for(filename)
+        body = content.to_s.dup.force_encoding(Encoding::UTF_8).scrub
+        document = find_or_initialize_by(file_path: file_path)
+        changed = document.new_record? || document.content != body
+
+        document.assign_attributes(content: body, file_type: file_type_from_path(file_path))
+        document.last_opened_at = Time.current if touch_last_opened
+
+        if document.save && changed
+          metadata = AstParseable::ParseMetadata.new(size: body.bytesize, last_modified_at: Time.current)
+          document.parse_ast_and_save!(metadata: metadata)
         end
 
         document

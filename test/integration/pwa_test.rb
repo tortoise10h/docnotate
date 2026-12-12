@@ -18,6 +18,15 @@ class PwaTest < ActionDispatch::IntegrationTest
     assert_equal "#f7f6f2", manifest["background_color"]
     assert_equal %w[navigate-existing auto], manifest.dig("launch_handler", "client_mode")
 
+    file_handlers = manifest["file_handlers"]
+    assert_equal 1, file_handlers.size
+    handler = file_handlers.first
+    assert_equal "/", handler["action"]
+    assert_equal %w[.md .markdown .mdx], handler.dig("accept", "text/markdown")
+    assert_equal %w[.html .htm], handler.dig("accept", "text/html")
+    assert_equal %w[.org], handler.dig("accept", "text/org")
+    assert_equal %w[.htm .html .markdown .md .mdx .org].sort, handler["accept"].values.flatten.sort
+
     icons = manifest["icons"]
     assert_equal 3, icons.size
     icons.each do |icon|

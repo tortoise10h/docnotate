@@ -1,6 +1,6 @@
 <%# locals: (pin:, index:, total:) %>
 <% pinnable = pin.pinnable %>
-<% missing = !pinnable.exists_on_disk? %>
+<% missing = !pinnable.exists_on_disk? && !pinnable.browser_file? %>
 <% stack_position = index < 3 ? index : "hidden" %>
 
 <article id="<%= dom_id(pin) %>"

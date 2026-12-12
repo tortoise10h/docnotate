@@ -256,3 +256,23 @@
   font-size: 0.75rem;
   color: var(--muted);
 }
+
+.home--drag-over {
+  outline: 2px dashed var(--accent);
+  outline-offset: 12px;
+  border-radius: 12px;
+}
+
+.home__browser-open {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.home__browser-status {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}

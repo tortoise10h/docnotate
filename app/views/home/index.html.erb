@@ -1,4 +1,4 @@
-<div class="home" data-controller="file-sidebar">
+<div class="home" data-controller="file-sidebar browser-open">
   <%= render "application/brand" %>
 
   <section class="home__action">
@@ -28,6 +28,7 @@
       </div>
     <% end %>
     <p class="home__hint">Supports .md, .markdown, .mdx, .html, .htm, .org</p>
+    <%= render "home/browser_open" %>
   </section>
 
   <section class="home__recent">

@@ -8,6 +8,7 @@
 - [Keybindings](#keybindings)
 - [Installation](#installation)
   - [Run locally](#run-locally)
+  - [Install as a PWA (Chromium)](#install-as-a-pwa-chromium)
   - [Run with Docker](#run-with-docker)
 - [Tech stack](#tech-stack)
 - [MCP server](#mcp-server)
@@ -91,6 +92,10 @@ To start the server again later, run:
 ```bash
 bin/dev
 ```
+
+### Install as a PWA (Chromium)
+
+Once it's running locally, DocNotate can be installed as a progressive web app in Chromium browsers (Chrome, Edge) via the install icon in the address bar. Firefox doesn't support PWA installation, so there DocNotate runs in a regular browser tab.
 
 ### Run with Docker
 

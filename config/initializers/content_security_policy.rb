@@ -12,6 +12,9 @@
 #     policy.object_src  :none
 #     policy.script_src  :self, :https
 #     policy.style_src   :self, :https
+#     # Include manifest_src and worker_src when enabling CSP so PWA files remain allowed:
+#     # policy.manifest_src :self
+#     # policy.worker_src   :self
 #     # Specify URI for violation reports
 #     # policy.report_uri "/csp-violation-report-endpoint"
 #   end

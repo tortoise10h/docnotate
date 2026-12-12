@@ -81,9 +81,11 @@ module DocumentsHelper
       append_document_node_children(node, buf)
       buf << "</li>"
     when "link"
-      url = ERB::Util.h(node.meta&.dig("url"))
+      raw_url = node.meta&.dig("url")
+      url = ERB::Util.h(raw_url)
       title = ERB::Util.h(node.meta&.dig("title"))
-      buf << %(<a href="#{url}" title="#{title}" class="document-node document-node--link">)
+      external_attrs = external_http_url?(raw_url) ? ' target="_blank" rel="noopener noreferrer"' : ""
+      buf << %(<a href="#{url}" title="#{title}" class="document-node document-node--link"#{external_attrs}>)
       append_document_node_children(node, buf)
       buf << "</a>"
     when "image"
@@ -127,6 +129,10 @@ module DocumentsHelper
 
   def append_document_node_children(node, buf)
     node.children.each { |child| append_document_node(child, buf) }
+  end
+
+  def external_http_url?(url)
+    url.to_s.match?(/\Ahttps?:\/\//i)
   end
 
   def append_org_document_header(node, buf)

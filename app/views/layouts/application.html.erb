@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html data-theme-preference="<%= theme_preference %>">
   <head>
+    <meta name="theme-color" content="#f7f6f2">
     <script>
       (function() {
         try {
@@ -8,21 +9,23 @@
           const isDark = preference === "dark" || (preference === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
           document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
           document.documentElement.setAttribute("data-theme-preference", preference);
+          const themeColor = document.querySelector('meta[name="theme-color"]');
+          if (themeColor) themeColor.setAttribute("content", isDark ? "#13161c" : "#f7f6f2");
         } catch (_) {}
       })();
     </script>
     <title><%= content_for(:title) || "Docnotate" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="application-name" content="Docnotate">
+    <meta name="apple-mobile-web-app-title" content="DocNotate">
+    <meta name="application-name" content="DocNotate">
     <meta name="mobile-web-app-capable" content="yes">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
     <%= yield :head %>
 
-    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
-    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
+    <%= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
 
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="icon" href="/icon.png" type="image/png">

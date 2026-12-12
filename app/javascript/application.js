@@ -2,3 +2,7 @@
 import "@hotwired/turbo-rails"
 import "turbo_stream_actions"
 import "controllers"
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/service-worker.js").catch(() => {})
+}

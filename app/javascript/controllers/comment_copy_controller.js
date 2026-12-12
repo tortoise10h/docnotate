@@ -90,11 +90,14 @@ export default class extends Controller {
         const text = allComments.map(({ general, comment }, index) => {
             const content = (comment.content || "").trim()
             if (general) {
-                return `${index + 1}. [General]\n> ${content}`
+                return `${index + 1}. [General]\n-> ${content}`
             }
 
             const selectedText = (comment.selected_text || "").trim()
-            return `${index + 1}. "${selectedText}"\n> ${content}`
+            if (!selectedText) return `${index + 1}. -> ${content}`
+
+            const quotedSelectedText = selectedText.split("\n").map(line => `> ${line}`).join("\n")
+            return `${index + 1}. ${quotedSelectedText}\n-> ${content}`
         }).join("\n\n")
 
         try {

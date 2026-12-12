@@ -70,7 +70,7 @@ class HtmlDocumentsSystemTest < ApplicationSystemTestCase
     JS
     find(".document__comment-copy").click
     copied = page.evaluate_script("window.__copiedText")
-    assert_equal "1. \"beta\"\n> Check beta", copied
+    assert_equal "1. > beta\n-> Check beta", copied
 
     # Rapid color-cycling in popover updates iframe highlight optimistically and persists with 1 PATCH
     within_frame find("iframe.html-viewer__frame") do

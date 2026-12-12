@@ -376,7 +376,7 @@ class MarkdownDocumentsSystemTest < ApplicationSystemTestCase
       })
     JS
     find(".document__comment-copy").click
-    assert_equal "1. [General]\n> Edited general note.\n\n2. \"Prose remains\"\n> Inline note",
+    assert_equal "1. [General]\n-> Edited general note.\n\n2. > Prose remains\n-> Inline note",
                  page.evaluate_script("window.__copiedText")
 
     # Re-open panel, verify narrow layout has no overflow, and delete general comment
@@ -392,6 +392,36 @@ class MarkdownDocumentsSystemTest < ApplicationSystemTestCase
     assert_no_selector ".document__general-comment"
     assert_selector ".document__general-comments-empty"
     assert_no_selector ".document__comment-general-badge", visible: true
+  end
+
+  test "copy comments prefixes every line of multi-line selected text with >" do
+    page.current_window.resize_to(1440, 1000)
+    visit open_documents_path(file_path: @file.path)
+    assert_selector ".document__mermaid-canvas > svg", count: 2
+
+    document = Document.find_by!(file_path: File.realpath(@file.path))
+    paragraph_block = document.content_outline.find { |entry| entry[:text].to_s.include?("Prose remains") }
+    document.current_version.comments.create!(
+      content: "comment first line\ncomment second line",
+      selected_text: "first selected line\nsecond selected line",
+      start_block_id: paragraph_block[:block_id],
+      end_block_id: paragraph_block[:block_id],
+      start_offset: 0,
+      end_offset: "Prose remains".length
+    )
+    refresh
+    assert_selector ".document__comment-highlight", text: "Prose remains"
+
+    page.execute_script(<<~JS)
+      window.__copiedText = null
+      Object.defineProperty(navigator, "clipboard", {
+        configurable: true,
+        value: { writeText: (text) => { window.__copiedText = text; return Promise.resolve() } }
+      })
+    JS
+    find(".document__comment-copy").click
+    assert_equal "1. > first selected line\n> second selected line\n-> comment first line\ncomment second line",
+                 page.evaluate_script("window.__copiedText")
   end
 
   test "supports multi-color highlights, editing highlight color, and comment-free highlights excluded from copy" do
@@ -480,8 +510,8 @@ class MarkdownDocumentsSystemTest < ApplicationSystemTestCase
     JS
     find(".document__comment-copy").click
     copied = page.evaluate_script("window.__copiedText")
-    assert_includes copied, "Default green note"
-    assert_includes copied, "Blue note"
+    assert_includes copied, "1. > comfortable\n-> Default green note"
+    assert_includes copied, "2. > surrounding space\n-> Blue note"
     assert_not_includes copied, "Prose remains"
   end
 

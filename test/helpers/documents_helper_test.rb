@@ -36,11 +36,11 @@ class DocumentsHelperTest < ActionView::TestCase
     )
 
     expected = '<p id="block-p1" class="document-node document-node--paragraph">' \
-               'Hello ' \
+               "Hello " \
                '<strong class="document-node document-node--strong">bold</strong>' \
-               ' and ' \
+               " and " \
                '<em class="document-node document-node--emph">italic</em>' \
-               ' and ' \
+               " and " \
                '<code class="document-node document-node--code">code()</code>' \
                '<br class="document-node document-node--softbreak">' \
                '<br class="document-node document-node--linebreak">' \
@@ -112,12 +112,19 @@ class DocumentsHelperTest < ActionView::TestCase
   end
 
   test "renders links, images, blockquotes, and thematic breaks" do
-    link = NodeStub.new(
+    external_link = NodeStub.new(
       node_type: "link",
       meta: { "url" => "https://example.com", "title" => "Example" },
       children: [ NodeStub.new(node_type: "text", content: "click") ]
     )
-    assert_equal '<a href="https://example.com" title="Example" class="document-node document-node--link">click</a>', render_document_node(link)
+    assert_equal '<a href="https://example.com" title="Example" class="document-node document-node--link" target="_blank" rel="noopener noreferrer">click</a>', render_document_node(external_link)
+
+    anchor_link = NodeStub.new(
+      node_type: "link",
+      meta: { "url" => "#section-1", "title" => "" },
+      children: [ NodeStub.new(node_type: "text", content: "jump") ]
+    )
+    assert_equal '<a href="#section-1" title="" class="document-node document-node--link">jump</a>', render_document_node(anchor_link)
 
     img = NodeStub.new(
       node_type: "image",
@@ -210,7 +217,7 @@ class DocumentsHelperTest < ActionView::TestCase
     )
     expected_working = '<h2 id="block-h2-working" class="document-node document-node--heading document-node--heading-2">' \
                        '<span class="document-node document-node--org-todo document-node--org-todo--working">WORKING</span> ' \
-                       'Active Task' \
+                       "Active Task" \
                        ' <span class="document-node document-node--org-tag">:dev:</span>' \
                        ' <span class="document-node document-node--org-tag">:v1:</span>' \
                        "</h2>"
@@ -226,7 +233,7 @@ class DocumentsHelperTest < ActionView::TestCase
     )
     expected_done = '<h1 id="block-h1-done" class="document-node document-node--heading document-node--heading-1">' \
                     '<span class="document-node document-node--org-todo document-node--org-todo--done">DONE</span> ' \
-                    'Finished Task' \
+                    "Finished Task" \
                     "</h1>"
     assert_equal expected_done, render_document_node(done_node)
 
@@ -240,7 +247,7 @@ class DocumentsHelperTest < ActionView::TestCase
     )
     expected_todo = '<h3 id="block-h3-todo" class="document-node document-node--heading document-node--heading-3">' \
                     '<span class="document-node document-node--org-todo">TODO</span> ' \
-                    'Pending Task' \
+                    "Pending Task" \
                     "</h3>"
     assert_equal expected_todo, render_document_node(todo_node)
 
@@ -253,7 +260,7 @@ class DocumentsHelperTest < ActionView::TestCase
     )
     expected_custom = '<h3 id="block-h3-custom" class="document-node document-node--heading document-node--heading-3">' \
                       '<span class="document-node document-node--org-todo">MAYBE</span> ' \
-                      'Idea' \
+                      "Idea" \
                       "</h3>"
     assert_equal expected_custom, render_document_node(custom_node)
   end

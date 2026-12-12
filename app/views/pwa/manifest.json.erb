@@ -1,13 +1,23 @@
 {
-  "name": "Docnotate",
+  "id": "/",
+  "name": "DocNotate",
+  "short_name": "DocNotate",
+  "description": "Review and annotate local Markdown, Org, and HTML documents.",
   "icons": [
     {
-      "src": "/icon.png",
+      "src": "/icon-192.png",
       "type": "image/png",
-      "sizes": "512x512"
+      "sizes": "192x192",
+      "purpose": "any"
     },
     {
-      "src": "/icon.png",
+      "src": "/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512.png",
       "type": "image/png",
       "sizes": "512x512",
       "purpose": "maskable"
@@ -16,7 +26,9 @@
   "start_url": "/",
   "display": "standalone",
   "scope": "/",
-  "description": "Docnotate.",
-  "theme_color": "red",
-  "background_color": "red"
+  "theme_color": "#f7f6f2",
+  "background_color": "#f7f6f2",
+  "launch_handler": {
+    "client_mode": ["navigate-existing", "auto"]
+  }
 }

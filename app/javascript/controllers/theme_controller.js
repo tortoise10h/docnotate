@@ -37,6 +37,9 @@ export default class extends Controller {
     document.documentElement.setAttribute("data-theme", effectiveTheme)
     document.documentElement.setAttribute("data-theme-preference", preference)
 
+    const themeColor = document.querySelector('meta[name="theme-color"]')
+    if (themeColor) themeColor.setAttribute("content", isDark ? "#13161c" : "#f7f6f2")
+
     this.updateUI(preference)
 
     if (persist) {

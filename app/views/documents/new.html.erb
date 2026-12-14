@@ -1,0 +1,51 @@
+<div class="new-document">
+  <%= render "application/brand" %>
+
+  <div class="new-document__header">
+    <h1 class="section-title">Paste content</h1>
+    <%= link_to "Back to home", root_path, class: "new-document__back" %>
+  </div>
+
+  <%= form_with model: @document, url: documents_path, class: "new-document__form" do |form| %>
+    <% if @document.errors.any? %>
+      <div class="new-document__errors" role="alert">
+        <% @document.errors.full_messages.each do |message| %>
+          <p class="new-document__error"><%= message %></p>
+        <% end %>
+      </div>
+    <% end %>
+
+    <div class="new-document__meta">
+      <div class="new-document__field new-document__field--title">
+        <%= form.label :name, "Title", class: "new-document__label" %>
+        <%= form.text_field :name,
+                            placeholder: "Untitled (optional)",
+                            autocomplete: "off",
+                            class: "input new-document__input" %>
+      </div>
+
+      <div class="new-document__field new-document__field--type">
+        <%= form.label :file_type, "Format", class: "new-document__label" %>
+        <%= form.select :file_type,
+                        [["Markdown", "markdown"], ["Org", "org"], ["HTML", "html"]],
+                        {},
+                        class: "input new-document__select" %>
+      </div>
+    </div>
+
+    <div class="new-document__field">
+      <%= form.label :content, "Content", class: "new-document__label" %>
+      <%= form.text_area :content,
+                         placeholder: "Paste Markdown, Org, or HTML content here...",
+                         rows: 16,
+                         required: true,
+                         class: "input new-document__textarea",
+                         data: { controller: "autofocus" } %>
+    </div>
+
+    <div class="new-document__actions">
+      <%= link_to "Cancel", root_path, class: "button button--secondary" %>
+      <%= form.submit "Open & Annotate", class: "button" %>
+    </div>
+  <% end %>
+</div>

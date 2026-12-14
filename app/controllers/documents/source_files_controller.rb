@@ -6,7 +6,8 @@ module Documents
       content = params.require(:document).permit(:content)[:content]
       @document.save_source_file!(content)
 
-      redirect_to open_documents_path(file_path: @document.file_path), status: :see_other
+      redirect_path = @document.pathless? ? document_path(@document) : open_documents_path(file_path: @document.file_path)
+      redirect_to redirect_path, status: :see_other
     rescue ActionController::ParameterMissing, ArgumentError, ActiveRecord::RecordInvalid, Errno::EACCES, Errno::ENOENT => e
       respond_to do |format|
         format.turbo_stream do

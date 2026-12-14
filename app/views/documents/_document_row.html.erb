@@ -1,8 +1,8 @@
 <li id="<%= dom_id(document) %>" class="documents__row" data-controller="rename">
   <div class="documents__row-display" data-rename-target="display">
-    <%= link_to open_documents_path(file_path: document.file_path), class: "documents__file-link", data: { turbo_frame: "_top", turbo_prefetch: false } do %>
+    <%= link_to document_entry_path(document), class: "documents__file-link", data: { turbo_frame: "_top", turbo_prefetch: false } do %>
       <%= render "application/file_badge", document: document %>
-      <span class="documents__name" data-tooltip="<%= document.file_path %>">
+      <span class="documents__name" data-tooltip="<%= document.file_path.presence || "Pasted document" %>">
         <span class="documents__name-text"><%= document.display_name %></span>
       </span>
       <span class="documents__last-opened">
@@ -16,16 +16,18 @@
 
     <div class="documents__actions">
       <%= render "pins/button", document: document, variant: :row %>
-      <button type="button"
-              class="documents__icon-button"
-              title="Copy file path"
-              aria-label="Copy file path"
-              data-controller="clipboard"
-              data-clipboard-text-value="<%= document.file_path %>"
-              data-action="click->clipboard#copy">
-        <svg class="document__copy-icon" data-clipboard-target="defaultIcon" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/></svg>
-        <svg class="document__copy-icon document__copy-icon--hidden" data-clipboard-target="successIcon" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-      </button>
+      <% if document.file_path.present? %>
+        <button type="button"
+                class="documents__icon-button"
+                title="Copy file path"
+                aria-label="Copy file path"
+                data-controller="clipboard"
+                data-clipboard-text-value="<%= document.file_path %>"
+                data-action="click->clipboard#copy">
+          <svg class="document__copy-icon" data-clipboard-target="defaultIcon" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/></svg>
+          <svg class="document__copy-icon document__copy-icon--hidden" data-clipboard-target="successIcon" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+        </button>
+      <% end %>
       <button type="button"
               class="documents__icon-button"
               title="Rename"

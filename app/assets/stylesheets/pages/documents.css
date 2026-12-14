@@ -39,6 +39,10 @@
   color: var(--full-contrast);
 }
 
+.documents__new-button {
+  flex-shrink: 0;
+}
+
 .documents__results {
   display: block;
 }

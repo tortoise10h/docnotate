@@ -368,4 +368,31 @@ class DocumentTest < ActiveSupport::TestCase
     assert_not DocumentNode.where(document_version_id: version.id).exists?
     assert_not Comment.where(document_id: document.id).exists?
   end
+
+  test "create_from_content creates multiple pathless documents without missing-on-disk state" do
+    first = Document.create_from_content(content: "# First note\n\nBody", file_type: "markdown")
+    second = Document.create_from_content(name: "Scratchpad", content: "* Org heading", file_type: "org")
+
+    assert first.persisted?
+    assert second.persisted?
+    assert_nil first.file_path
+    assert first.pathless?
+    assert_equal "Untitled", first.display_name
+    assert_equal "Scratchpad", second.display_name
+    assert_not first.exists_on_disk?
+    assert_not first.missing_on_disk?
+    assert_equal Dir.home, first.sidebar_directory
+    assert_match %r{/documents/#{first.id}\z}, first.browser_url
+    assert_not_empty first.current_version.document_nodes
+  end
+
+  test "save_source_file! updates pathless document content and creates a new version" do
+    document = Document.create_from_content(content: "# V1", file_type: "markdown")
+    first_version = document.current_version
+
+    assert document.save_source_file!("# V2\n\nUpdated")
+    assert_equal "# V2\n\nUpdated", document.reload.content
+    assert_equal 2, document.document_versions.count
+    assert_not_equal first_version, document.current_version
+  end
 end

@@ -50,10 +50,14 @@
         <div class="document__save-dialog-icon">
           <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
         </div>
-        <h3 class="document__save-dialog-title" id="document_save_dialog_title">Save changes to disk?</h3>
+        <h3 class="document__save-dialog-title" id="document_save_dialog_title"><%= document.pathless? ? "Save changes?" : "Save changes to disk?" %></h3>
       </div>
       <p class="document__save-dialog-warning">
-        This will overwrite <code class="document__save-dialog-path"><%= document.file_path %></code> on your local disk and create a new document version.
+        <% if document.pathless? %>
+          This will update this pasted document and create a new document version.
+        <% else %>
+          This will overwrite <code class="document__save-dialog-path"><%= document.file_path %></code> on your local disk and create a new document version.
+        <% end %>
       </p>
       <div class="document__save-dialog-actions">
         <button type="button"
@@ -63,7 +67,7 @@
                 autofocus>Cancel</button>
         <button type="button"
                 class="button button--primary"
-                data-action="click->markdown-editor#confirmSave">Save to disk</button>
+                data-action="click->markdown-editor#confirmSave"><%= document.pathless? ? "Save changes" : "Save to disk" %></button>
       </div>
     </div>
   </dialog>

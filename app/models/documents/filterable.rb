@@ -110,7 +110,7 @@ module Documents
           )
         SQL
 
-        "COALESCE(NULLIF(TRIM(documents.name), ''), #{basename_sql})"
+        "COALESCE(NULLIF(TRIM(documents.name), ''), #{basename_sql}, 'Untitled')"
       end
     end
   end

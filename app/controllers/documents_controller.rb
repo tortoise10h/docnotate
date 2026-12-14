@@ -27,6 +27,20 @@ class DocumentsController < ApplicationController
     }
   end
 
+  def new
+    @document = Document.new(file_type: "markdown")
+  end
+
+  def create
+    @document = Document.create_from_content(create_document_params)
+
+    if @document.persisted?
+      redirect_to document_path(@document), status: :see_other
+    else
+      render :new, status: :unprocessable_entity
+    end
+  end
+
   def open
     file_path = resolve_file_path
 
@@ -66,11 +80,22 @@ class DocumentsController < ApplicationController
 
   def show
     @document = Document.find(params[:id])
-    redirect_to open_documents_path(file_path: @document.file_path)
+
+    if @document.file_path.present?
+      redirect_to open_documents_path(file_path: @document.file_path)
+    else
+      prepare_document
+      render :show
+    end
   end
 
   def open_in_editor
     @document = Document.find(params[:id])
+
+    if @document.pathless?
+      render json: { error: "Pasted documents do not have a local file on disk" }, status: :unprocessable_entity
+      return
+    end
 
     if @document.missing_on_disk?
       render json: { error: "File no longer exists on disk" }, status: :unprocessable_entity
@@ -132,6 +157,12 @@ class DocumentsController < ApplicationController
 
   def document_params
     params.require(:document).permit(:name)
+  end
+
+  def create_document_params
+    permitted = params.require(:document).permit(:name, :content, :file_type)
+    permitted[:file_type] = permitted[:file_type].presence_in(%w[markdown org html]) || "markdown"
+    permitted
   end
 
   def resolve_file_path

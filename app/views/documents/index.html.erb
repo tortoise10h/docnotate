@@ -18,6 +18,7 @@
     <% if @query.present? || @file_type.present? %>
       <%= link_to "Clear", documents_path, class: "documents__clear" %>
     <% end %>
+    <%= link_to "Paste content", new_document_path, class: "button documents__new-button", data: { turbo_frame: "_top" } %>
   <% end %>
 
   <turbo-frame id="documents_list" class="documents__results">

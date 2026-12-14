@@ -220,7 +220,7 @@ export default class extends Controller {
 
     const link = document.createElement("a")
     link.id = `file_palette_option_${item.id}`
-    link.href = this.buildOpenUrl(item.file_path)
+    link.href = item.file_path ? this.buildOpenUrl(item.file_path) : `/documents/${item.id}`
     link.className = "file-palette__item"
     link.setAttribute("role", "option")
     link.setAttribute("aria-selected", "false")
@@ -242,7 +242,7 @@ export default class extends Controller {
 
     const path = document.createElement("span")
     path.className = "file-palette__item-path"
-    path.textContent = item.file_path
+    path.textContent = item.file_path || "Pasted document"
 
     text.append(name, path)
     main.appendChild(text)

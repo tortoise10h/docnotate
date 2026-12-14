@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_06_060345) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_104735) do
   create_table "app_settings", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "key"
@@ -71,7 +71,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_060345) do
     t.text "content", null: false
     t.datetime "created_at", null: false
     t.integer "current_version_id"
-    t.string "file_path", null: false
+    t.string "file_path"
     t.string "file_type", default: "markdown", null: false
     t.datetime "last_opened_at"
     t.string "name"

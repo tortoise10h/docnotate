@@ -5,6 +5,7 @@
 - [Introduction](#introduction)
 - [Demo](#demo)
 - [Features](#features)
+- [Usage scenarios](#usage-scenarios)
 - [Keybindings](#keybindings)
 - [Installation](#installation)
   - [Run locally](#run-locally)
@@ -22,7 +23,9 @@ When you're using AI agents to build features day by day, efficiency is everythi
 
 Normally, you'd have to stop reading, copy the problematic section, paste it into the AI console, and tell the agent to fix it. This constant back-and-forth causes massive context switching. But if you wait until the end, you'll probably forget half of your feedback.
 
-That's where DocNotate comes in. It lets you open any markdown file — or an HTML document, rendered as a web page — in a clean, read-only view, with more formats coming soon. As you read, if you spot something you want to change or clarify, just highlight the text, add an inline comment, and keep reading. Once you're done, hit the copy button to grab all your comments and their corresponding code snippets at once. Then, just paste the whole thing into your AI console to get everything fixed in one single prompt.
+That's where DocNotate comes in. It lets you open local **Markdown** (`.md`, `.markdown`, `.mdx`), **Org-mode** (`.org`), **HTML** (`.html`, `.htm`, rendered as a web page), and **plain text** (`.txt`) files in a clean reading view (with inline editing for Markdown and Org-mode). As you read, if you spot something you want to change or clarify, just highlight the text, add an inline comment, and keep reading. Once you're done, hit the copy button to grab all your comments and their corresponding snippets at once — or let your agent read them directly over MCP.
+
+It works the other way around, too: AI agents can generate anchored inline comments, highlights, and general feedback directly in DocNotate via the MCP server's `create_comment` tool, turning DocNotate into a shared review surface for both human-to-agent and agent-to-human feedback.
 
 ## Quick look
 <img width="1792" height="961" alt="file-aae08513cc3a2f4c4619dfc7b96d3841" src="https://github.com/user-attachments/assets/21917910-3adb-4491-b0e3-0ec40bf823b3" />
@@ -38,8 +41,9 @@ That's where DocNotate comes in. It lets you open any markdown file — or an HT
 
 ## Features
 
-- Open any local markdown file (HTML support included) in a clean, read-only view
-- Highlight text and leave inline comments that stay anchored to the content
+- Open local documents across multiple formats — Markdown (`.md`, `.markdown`, `.mdx`), Org-mode (`.org`), HTML (`.html`, `.htm`, rendered as a web page), and plain text (`.txt`) — in a clean reading view, with inline editing for Markdown and Org-mode
+- Highlight text and leave inline or general comments that stay anchored to the content
+- Generate comments from AI agents via the MCP server's `create_comment` tool (anchored inline comments, highlights, or document-level notes)
 - Copy all comments with their surrounding snippets in one click
 - Comment inbox to review, edit, and resolve comments as they get fixed
 - Table of contents with quick navigation
@@ -47,6 +51,12 @@ That's where DocNotate comes in. It lets you open any markdown file — or an HT
 - Mermaid diagrams rendered as interactive SVG with zoom and pan, an expand button for a wide modal view, and a graceful fallback to the raw source on errors
 - All-files page to browse, rename, delete, and revisit recently opened documents
 - Open a document in your preferred editor directly from the app
+
+## Usage scenarios
+
+- **`/plannotate` workflow**: Run `/plannotate` to have an AI agent draft an implementation plan (in Markdown or Org-mode) and open it in DocNotate for structured review and inline feedback before writing code.
+- **Write → agent reviews & comments**: Write your own draft (an essay, design doc, study notes, or blog post) and ask an AI agent to review it and post anchored inline comments directly in DocNotate via MCP.
+- **Read and highlight**: Open local documents to read cleanly without clutter, highlight key passages, and attach inline notes or general comments for later reference.
 
 ## Keybindings
 

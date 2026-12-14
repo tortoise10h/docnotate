@@ -3,7 +3,8 @@ class Document < ApplicationRecord
           Documents::FileSyncable, Documents::Commentable,
           Documents::ContentOutline,
           Documents::TableOfContents, Documents::Assets,
-          Documents::Filterable, Documents::Destroyable
+          Documents::Filterable, Documents::Destroyable,
+          Documents::Versionable
 
   validates :file_path, presence: true
   validates :file_type, presence: true

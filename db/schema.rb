@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_06_060345) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_104800) do
   create_table "app_settings", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "key"
@@ -59,10 +59,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_060345) do
     t.datetime "created_at", null: false
     t.integer "document_id", null: false
     t.datetime "last_modified_at"
+    t.text "raw_content"
+    t.datetime "saved_at"
     t.integer "size"
     t.datetime "updated_at", null: false
     t.string "version", null: false
     t.index ["content_type", "content_id"], name: "index_document_versions_on_content"
+    t.index ["document_id", "saved_at"], name: "index_document_versions_on_document_id_and_saved_at"
     t.index ["document_id", "version"], name: "index_document_versions_on_document_id_and_version", unique: true
     t.index ["document_id"], name: "index_document_versions_on_document_id"
   end

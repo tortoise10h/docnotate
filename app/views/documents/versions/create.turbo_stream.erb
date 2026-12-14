@@ -1,0 +1,6 @@
+<%= turbo_stream.replace dom_id(@document, :save_version_button),
+                         partial: "documents/save_version_button",
+                         locals: { document: @document } %>
+<%= turbo_stream.replace dom_id(@document, :saved_versions),
+                         partial: "documents/saved_versions",
+                         locals: { document: @document, saved_versions: @saved_versions } %>

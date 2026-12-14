@@ -3,9 +3,15 @@ class DocumentContentsController < ApplicationController
   before_action :sandbox_response
 
   def show
-    case @document.current_version&.content
+    version = if params[:version_id].present?
+      @document.document_versions.find(params[:version_id])
+    else
+      @document.current_version
+    end
+
+    case version&.content
     when HtmlContent
-      render html: HtmlFrameDocument.new(@document.current_version.content.annotated_html).to_html.html_safe, layout: false
+      render html: HtmlFrameDocument.new(version.content.annotated_html).to_html.html_safe, layout: false
     else
       head :not_found
     end

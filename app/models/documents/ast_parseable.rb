@@ -15,7 +15,8 @@ module Documents
           last_modified_at: metadata.last_modified_at
         )
 
-        previous_version&.document_nodes&.delete_all
+        # Preserve parsed nodes for manually saved snapshots so they can still be rendered later.
+        previous_version&.document_nodes&.delete_all unless previous_version&.saved?
 
         parser = document_parser_for(new_version.id)
         DocumentNode.insert_all!(parser.parse)

@@ -54,7 +54,7 @@ It works the other way around, too: AI agents can generate anchored inline comme
 
 ## Usage scenarios
 
-- **`/plannotate` workflow**: Run `/plannotate` to have an AI agent draft an implementation plan (in Markdown or Org-mode) and open it in DocNotate for structured review and inline feedback before writing code.
+- **Plan & review with AI agents**: Integrate DocNotate into your planning workflow by simply telling your agent to open the final plan in DocNotate — the agent can use the DocNotate MCP server (`open_in_browser`) or fall back to opening the document URL so you can review it and leave inline feedback before writing code.
 - **Write → agent reviews & comments**: Write your own draft (an essay, design doc, study notes, or blog post) and ask an AI agent to review it and post anchored inline comments directly in DocNotate via MCP.
 - **Read and highlight**: Open local documents to read cleanly without clutter, highlight key passages, and attach inline notes or general comments for later reference.
 

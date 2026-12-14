@@ -28,6 +28,11 @@
       </nav>
     </div>
 
+    <%= render "filesystem/dir_nav",
+               entries: result.entries,
+               frame_id: frame_id,
+               active_file_path: active_file_path %>
+
     <div class="file-tree__actions">
       <%= link_to filesystem_path(path: Dir.home, frame_id: frame_id, active_file_path: active_file_path),
                   class: "file-tree__action-button",

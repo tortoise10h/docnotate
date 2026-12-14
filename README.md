@@ -145,3 +145,7 @@ Set this up in the MCP config of your agent harness with the Dev server running 
 ## Credits
 
 DocNotate's product philosophy is inspired by [Basecamp](https://basecamp.com) and [Zed](https://zed.dev): simple and intuitive over complex and fancy — just make it work and be friendly. The UI style borrows a lot from Zed's documentation.
+
+## License
+
+DocNotate is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.

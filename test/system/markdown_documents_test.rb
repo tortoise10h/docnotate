@@ -655,7 +655,7 @@ class MarkdownDocumentsSystemTest < ApplicationSystemTestCase
     assert_no_selector ".document__comment-highlight", text: "surrounding space"
   end
 
-  test "copies a single inline or general comment from its action bar and hides copy on highlight-only comments" do
+  test "copies a single inline or general comment from its footer and hides copy on highlight-only comments" do
     page.current_window.resize_to(1440, 1000)
     visit open_documents_path(file_path: @file.path)
     document = Document.find_by!(file_path: File.realpath(@file.path))
@@ -675,14 +675,20 @@ class MarkdownDocumentsSystemTest < ApplicationSystemTestCase
       })
     JS
 
-    # 1. Inline comment popover copies content and shows copied feedback
+    # 1. Inline comment popover copies content from its bottom-right footer and shows copied feedback
     find(".document__comment-highlight", text: "Prose remains").click
     within ".document__comment-popover" do
-      copy_btn = find("button.document__comment-popover-copy[aria-label='Copy comment']")
+      assert_no_selector ".document__comment-popover-actions button.document__comment-popover-copy"
+      copy_btn = find(".document__comment-popover-footer button.document__comment-popover-copy[aria-label='Copy comment']")
       copy_btn.click
       assert_equal "Single inline note", page.evaluate_script("window.__copiedText")
       assert_selector "button.document__comment-popover-copy--copied[aria-label='Copied!']"
       assert_selector "[data-role='copy-success-icon']:not(.document__comment-copy-icon--hidden)"
+
+      find("button[aria-label='Edit comment']").click
+      assert_no_selector ".document__comment-popover-footer", visible: true
+      click_button "Cancel"
+      assert_selector ".document__comment-popover-footer button.document__comment-popover-copy"
     end
 
     # 2. Switching to a highlight-only comment resets copied state and hides the copy button
@@ -708,12 +714,13 @@ class MarkdownDocumentsSystemTest < ApplicationSystemTestCase
       assert_no_selector "button.document__comment-popover-copy--copied"
     end
 
-    # 4. General comment copy button copies its content and shows copied feedback
+    # 4. General comment copy button in its footer copies its content and shows copied feedback
     page.execute_script("window.__copiedText = null")
     find(".document__comment-general-button").click
     assert_selector "#general_comments_panel", visible: true
     within first(".document__general-comment") do
-      find("button.document__comment-popover-copy[aria-label='Copy comment']").click
+      assert_no_selector ".document__general-comment-actions button.document__comment-popover-copy"
+      find(".document__general-comment-footer button.document__comment-popover-copy[aria-label='Copy comment']").click
       assert_equal "Single general note", page.evaluate_script("window.__copiedText")
       assert_selector "button.document__comment-popover-copy--copied[aria-label='Copied!']"
     end

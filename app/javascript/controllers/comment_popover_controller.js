@@ -7,7 +7,7 @@ const COLOR_CYCLE_DEBOUNCE_MS = 250
 
 export default class extends Controller {
     static targets = [
-        "source", "content", "popover", "popoverBody", "popoverColor", "popoverDate", "deleteForm",
+        "source", "content", "popover", "popoverBody", "popoverFooter", "popoverColor", "popoverDate", "deleteForm",
         "copyButton",
         "colorCycleForm", "colorCycleInput",
         "popoverEditBody", "popoverEditText", "editForm", "editError", "editColor", "editColorOption"
@@ -100,8 +100,8 @@ export default class extends Controller {
 	this.resetCopyState()
 	const color = comment.highlight_color || "green"
 	this.updatePopoverColor(color)
-	const hasContent = (comment.content || "").trim().length > 0
-	if (this.hasCopyButtonTarget) this.copyButtonTarget.hidden = !hasContent
+	const hasContent = this.hasCopyableContent(comment)
+	if (this.hasPopoverFooterTarget) this.popoverFooterTarget.hidden = !hasContent
 	if (comment.content_html) {
 	    // Server renders markdown but ships no wrapper; the class carries the
 	    // markdown styling shared with the archived-comments view
@@ -236,6 +236,10 @@ export default class extends Controller {
 	this.popoverTarget.style.top = `${top - containerRect.top}px`
     }
 
+    hasCopyableContent(comment = this.currentComment) {
+	return (comment?.content || "").trim().length > 0
+    }
+
     editComment() {
 	if (!this.currentComment) return
 
@@ -247,6 +251,7 @@ export default class extends Controller {
 
 	this.editFormTarget.action = this.commentEndpoint(this.currentComment)
 	this.popoverBodyTarget.hidden = true
+	if (this.hasPopoverFooterTarget) this.popoverFooterTarget.hidden = true
 	this.popoverEditBodyTarget.hidden = false
 	this.popoverEditTextTarget.value = this.currentComment.content || ""
 	this.setEditColor(this.currentComment.highlight_color || "green")
@@ -277,6 +282,7 @@ export default class extends Controller {
 
     exitEditMode() {
 	this.popoverBodyTarget.hidden = false
+	if (this.hasPopoverFooterTarget) this.popoverFooterTarget.hidden = !this.hasCopyableContent()
 	this.popoverEditBodyTarget.hidden = true
 	this.popoverEditTextTarget.value = ""
 	this.setEditColor("green")

@@ -518,6 +518,17 @@
   min-width: 0;
 }
 
+.document__comment-popover-footer,
+.document__general-comment-footer {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.document__comment-popover-footer[hidden],
+.document__general-comment-footer[hidden] {
+  display: none;
+}
+
 .document__comment-popover-empty,
 .document__archived-comment-empty {
   margin: 0;

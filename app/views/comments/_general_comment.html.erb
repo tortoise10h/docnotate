@@ -8,9 +8,6 @@
       <%= comment.created_at.to_fs(:short) %>
     </time>
     <div class="document__general-comment-actions">
-      <%= render "comments/copy_button",
-                 action: "click->general-comments#copyComment",
-                 data: { comment_id: comment.id } %>
       <%= form_with url: document_comment_path(document, comment), method: :delete, class: "document__comment-delete-form" do |f| %>
         <%= f.button type: :submit, class: "document__comment-delete", title: "Delete comment", aria: { label: "Delete comment" } do %>
           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
@@ -28,6 +25,12 @@
 
   <div class="document__general-comment-body document__comment-markdown" data-role="body">
     <%= comment.rendered_content %>
+  </div>
+
+  <div class="document__general-comment-footer" data-role="footer">
+    <%= render "comments/copy_button",
+               action: "click->general-comments#copyComment",
+               data: { comment_id: comment.id } %>
   </div>
 
   <div class="document__general-comment-edit-body" data-role="edit-body" hidden>

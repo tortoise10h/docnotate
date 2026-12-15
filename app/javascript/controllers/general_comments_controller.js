@@ -102,11 +102,13 @@ export default class extends Controller {
         this.cancelAllEdits()
 
         const body = item.querySelector('[data-role="body"]')
+        const footer = item.querySelector('[data-role="footer"]')
         const editBody = item.querySelector('[data-role="edit-body"]')
         const input = item.querySelector('[data-role="edit-input"]')
         if (!body || !editBody || !input) return
 
         body.hidden = true
+        if (footer) footer.hidden = true
         editBody.hidden = false
         input.value = input.dataset.originalContent ?? input.value
         input.focus()
@@ -171,11 +173,13 @@ export default class extends Controller {
 
     exitEditMode(item) {
         const body = item.querySelector('[data-role="body"]')
+        const footer = item.querySelector('[data-role="footer"]')
         const editBody = item.querySelector('[data-role="edit-body"]')
         const input = item.querySelector('[data-role="edit-input"]')
         const error = item.querySelector('[data-role="edit-error"]')
 
         if (body) body.hidden = false
+        if (footer) footer.hidden = false
         if (editBody) editBody.hidden = true
         if (input && input.dataset.originalContent !== undefined) {
             input.value = input.dataset.originalContent

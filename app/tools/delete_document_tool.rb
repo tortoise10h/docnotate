@@ -29,11 +29,13 @@ class DeleteDocumentTool < MCP::Tool
   class << self
     def call(document_id:, server_context:)
       document = Document.find(document_id)
+      display_name = document.display_name
       file_path = document.file_path
       document.destroy!
 
+      detail = file_path.present? ? " The file itself is untouched on disk: #{file_path}." : ""
       MCP::Tool::Response.new(
-        [ { type: "text", text: "Document #{document_id} (\"#{File.basename(file_path)}\") removed from DocNotate history. The file itself is untouched on disk: #{file_path}." } ],
+        [ { type: "text", text: "Document #{document_id} (\"#{display_name}\") removed from DocNotate history.#{detail}" } ],
       )
     rescue ActiveRecord::RecordNotFound
       MCP::Tool::Response.new(

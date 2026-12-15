@@ -33,7 +33,7 @@ Rails.application.routes.draw do
     get :nodes
   end
 
-  resources :documents, only: [ :index, :show, :update, :destroy ] do
+  resources :documents, only: [ :index, :new, :create, :show, :update, :destroy ] do
     collection do
       get :open
       get :search

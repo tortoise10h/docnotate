@@ -27,7 +27,10 @@
         <% end %>
       </div>
     <% end %>
-    <p class="home__hint">Supports .md, .markdown, .mdx, .html, .htm, .org</p>
+    <p class="home__hint">
+      Supports .md, .markdown, .mdx, .html, .htm, .org ·
+      <%= link_to "Or paste content directly", new_document_path, class: "home__paste-link" %>
+    </p>
   </section>
 
   <section class="home__recent">
@@ -41,10 +44,10 @@
       <ul class="recent-files">
         <% @recent_documents.each do |document| %>
           <li class="recent-files__item">
-            <%= link_to open_documents_path(file_path: document.file_path), class: "recent-files__link", data: { turbo_prefetch: false } do %>
+            <%= link_to document_entry_path(document), class: "recent-files__link", data: { turbo_prefetch: false } do %>
               <span class="recent-files__file">
                 <%= render "application/file_badge", document: document %>
-                <span class="recent-files__name" data-tooltip="<%= document.file_path %>"><%= document.display_name %></span>
+                <span class="recent-files__name" data-tooltip="<%= document.file_path.presence || "Pasted document" %>"><%= document.display_name %></span>
               </span>
               <span class="recent-files__time"><%= time_ago_in_words(document.last_opened_at) %> ago</span>
             <% end %>

@@ -33,8 +33,9 @@ class RenameDocumentTool < MCP::Tool
       document = Document.find(document_id)
       document.update!(name: name)
 
+      suffix = document.file_path.present? ? " (disk file unchanged: #{document.file_path})" : ""
       MCP::Tool::Response.new(
-        [ { type: "text", text: "Document #{document_id} renamed to \"#{name}\" (disk file unchanged: #{document.file_path})." } ],
+        [ { type: "text", text: "Document #{document_id} renamed to \"#{name}\"#{suffix}." } ],
       )
     rescue ActiveRecord::RecordNotFound
       MCP::Tool::Response.new(

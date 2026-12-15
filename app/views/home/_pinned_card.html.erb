@@ -1,6 +1,6 @@
 <%# locals: (pin:, index:, total:) %>
 <% pinnable = pin.pinnable %>
-<% missing = !pinnable.exists_on_disk? %>
+<% missing = pinnable.missing_on_disk? %>
 <% stack_position = index < 3 ? index : "hidden" %>
 
 <article id="<%= dom_id(pin) %>"
@@ -14,7 +14,11 @@
     <div class="pinned-stack__badges">
       <span class="pinned-stack__pill">
         <%= render "application/file_badge", document: pinnable.document %>
-        <span class="pinned-stack__folder" title="<%= pinnable.parent_folder_name %>/"><%= pinnable.parent_folder_name %>/</span>
+        <% if pinnable.parent_folder_name.present? %>
+          <span class="pinned-stack__folder" title="<%= pinnable.parent_folder_name %>/"><%= pinnable.parent_folder_name %>/</span>
+        <% else %>
+          <span class="pinned-stack__folder">Pasted</span>
+        <% end %>
       </span>
       <svg class="pinned-stack__pin-icon" xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
     </div>
@@ -46,16 +50,16 @@
   <div class="pinned-stack__body">
     <% if missing %>
       <%= link_to pinnable.display_name,
-                  open_documents_path(file_path: pinnable.file_path),
+                  document_entry_path(pinnable.document),
                   class: "pinned-stack__title pinned-stack__title--missing",
                   title: "File not found on disk: #{pinnable.file_path}",
                   data: { turbo_prefetch: false, action: "click->pinned-stack#stop" } %>
       <span class="pinned-stack__missing-badge">Missing</span>
     <% else %>
       <%= link_to pinnable.display_name,
-                  open_documents_path(file_path: pinnable.file_path),
+                  document_entry_path(pinnable.document),
                   class: "pinned-stack__title",
-                  title: pinnable.file_path,
+                  title: pinnable.file_path.presence || "Pasted document",
                   data: { turbo_prefetch: false, action: "click->pinned-stack#stop" } %>
     <% end %>
   </div>

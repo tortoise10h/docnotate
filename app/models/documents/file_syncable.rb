@@ -9,7 +9,7 @@ module Documents
     end
 
     def missing_on_disk?
-      !exists_on_disk?
+      file_path.present? && !exists_on_disk?
     end
 
     def editable_on_disk?
@@ -17,6 +17,8 @@ module Documents
     end
 
     def sidebar_directory
+      return Dir.home if file_path.blank?
+
       current = File.dirname(file_path)
       until Dir.exist?(current)
         parent = File.dirname(current)
@@ -29,17 +31,42 @@ module Documents
     end
 
     def browser_url
-      "#{self.class.browser_base_url}/documents/open?file_path=#{ERB::Util.url_encode(file_path)}"
+      if pathless?
+        "#{self.class.browser_base_url}/documents/#{id}"
+      else
+        "#{self.class.browser_base_url}/documents/open?file_path=#{ERB::Util.url_encode(file_path)}"
+      end
     end
 
     def save_source_file!(new_content)
       raise ArgumentError, "Only Markdown and Org documents can be edited" unless editable?
-      raise ArgumentError, "File no longer exists on disk" unless exists_on_disk?
       raise ArgumentError, "Content cannot be blank" if new_content.blank?
 
       normalized_content = new_content.to_s.gsub("\r\n", "\n")
       return false if normalized_content == content
 
+      if pathless?
+        metadata = AstParseable::ParseMetadata.new(size: normalized_content.bytesize, last_modified_at: Time.current)
+      else
+        raise ArgumentError, "File no longer exists on disk" unless exists_on_disk?
+
+        write_source_file!(normalized_content)
+        file_stats = File.stat(file_path)
+        file_mtime = file_stats.mtime.change(nsec: file_stats.mtime.usec * 1000)
+        metadata = AstParseable::ParseMetadata.new(size: file_stats.size, last_modified_at: file_mtime)
+      end
+
+      transaction do
+        update!(content: normalized_content)
+        parse_ast_and_save!(metadata: metadata)
+      end
+
+      true
+    end
+
+    private
+
+    def write_source_file!(normalized_content)
       dir = File.dirname(file_path)
       temp_file = Tempfile.new([ ".docnotate-", ".tmp" ], dir)
       temp_path = temp_file.path
@@ -55,17 +82,6 @@ module Documents
         temp_file.close unless temp_file.closed?
         File.unlink(temp_path) if File.exist?(temp_path)
       end
-
-      file_stats = File.stat(file_path)
-      file_mtime = file_stats.mtime.change(nsec: file_stats.mtime.usec * 1000)
-      metadata = AstParseable::ParseMetadata.new(size: file_stats.size, last_modified_at: file_mtime)
-
-      transaction do
-        update!(content: normalized_content)
-        parse_ast_and_save!(metadata: metadata)
-      end
-
-      true
     end
 
     class_methods do

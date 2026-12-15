@@ -581,6 +581,73 @@ class DocumentsTest < ActionDispatch::IntegrationTest
     file&.unlink
   end
 
+  test "creates and views a pathless document from pasted content" do
+    get new_document_path
+    assert_response :success
+    assert_select "form[action=?][method='post']", documents_path
+
+    assert_difference -> { Document.count }, 1 do
+      post documents_path, params: {
+        document: {
+          name: "Quick Notes",
+          file_type: "markdown",
+          content: "# Hello World\n\nPasted paragraph."
+        }
+      }
+    end
+
+    document = Document.order(:id).last
+    assert_nil document.file_path
+    assert_redirected_to document_path(document)
+
+    follow_redirect!
+    assert_response :success
+    assert_select ".document__title", text: "Quick Notes"
+    assert_select ".document__missing-badge", count: 0
+    assert_select ".document__missing-modal", count: 0
+    assert_select ".document__edit-button", count: 1
+    assert_match "Pasted paragraph.", response.body
+  end
+
+  test "rejects creating a pathless document with blank content" do
+    assert_no_difference -> { Document.count } do
+      post documents_path, params: {
+        document: {
+          name: "Empty",
+          file_type: "markdown",
+          content: "   "
+        }
+      }
+    end
+
+    assert_response :unprocessable_entity
+  end
+
+  test "updates pathless document content via source_files and blocks open_in_editor" do
+    document = Document.create_from_content(name: "Editable Paste", content: "# Initial", file_type: "markdown")
+
+    patch document_source_files_path(document), params: { document: { content: "# Updated" } }
+    assert_redirected_to document_path(document)
+    assert_equal "# Updated", document.reload.content
+
+    post open_in_editor_document_path(document)
+    assert_response :unprocessable_entity
+  end
+
+  test "home and documents index render pathless documents cleanly" do
+    document = Document.create_from_content(content: "# Pasted", file_type: "markdown")
+
+    get root_path
+    assert_response :success
+    assert_select "a.home__paste-link[href=?]", new_document_path
+    assert_select "a.recent-files__link[href=?]", document_path(document)
+
+    get documents_path
+    assert_response :success
+    assert_select "a.documents__file-link[href=?]", document_path(document)
+    assert_select ".documents__name-text", text: "Untitled"
+  end
+
   private
 
   def create_document(file_path, last_opened_at: Time.current)

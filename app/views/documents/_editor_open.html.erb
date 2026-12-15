@@ -1,3 +1,4 @@
+<% unless document.pathless? %>
 <% missing_on_disk = local_assigns.fetch(:missing_on_disk) { document.missing_on_disk? } %>
 <% if missing_on_disk %>
   <div class="document__editor">
@@ -46,4 +47,5 @@
     <% end %>
   </div>
 </div>
+<% end %>
 <% end %>

@@ -62,8 +62,7 @@ export default class extends Controller {
     deleteComment() {
 	if (!this.currentComment) return
 	this.clearPendingColorCycle()
-	const submitButton = this.deleteFormTarget.querySelector('button[type="submit"]')
-	if (submitButton) submitButton.click()
+	this.deleteFormTarget.requestSubmit()
     }
 
     // A null rect means the anchor is unknown (remote nav) or off-screen (remote scroll)
@@ -101,7 +100,7 @@ export default class extends Controller {
 	const color = comment.highlight_color || "green"
 	this.updatePopoverColor(color)
 	const hasContent = this.hasCopyableContent(comment)
-	if (this.hasPopoverFooterTarget) this.popoverFooterTarget.hidden = !hasContent
+	if (this.hasCopyButtonTarget) this.copyButtonTarget.hidden = !hasContent
 	if (comment.content_html) {
 	    // Server renders markdown but ships no wrapper; the class carries the
 	    // markdown styling shared with the archived-comments view
@@ -282,7 +281,8 @@ export default class extends Controller {
 
     exitEditMode() {
 	this.popoverBodyTarget.hidden = false
-	if (this.hasPopoverFooterTarget) this.popoverFooterTarget.hidden = !this.hasCopyableContent()
+	if (this.hasPopoverFooterTarget) this.popoverFooterTarget.hidden = false
+	if (this.hasCopyButtonTarget) this.copyButtonTarget.hidden = !this.hasCopyableContent()
 	this.popoverEditBodyTarget.hidden = true
 	this.popoverEditTextTarget.value = ""
 	this.setEditColor("green")

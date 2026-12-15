@@ -675,11 +675,11 @@ class MarkdownDocumentsSystemTest < ApplicationSystemTestCase
       })
     JS
 
-    # 1. Inline comment popover copies content from its bottom-right footer and shows copied feedback
+    # 1. Inline comment popover copies content from its bottom footer bar and shows copied feedback
     find(".document__comment-highlight", text: "Prose remains").click
     within ".document__comment-popover" do
-      assert_no_selector ".document__comment-popover-actions button.document__comment-popover-copy"
-      copy_btn = find(".document__comment-popover-footer button.document__comment-popover-copy[aria-label='Copy comment']")
+      assert_no_selector ".document__comment-popover-header button.document__comment-popover-copy"
+      copy_btn = find(".document__comment-popover-footer .document__comment-popover-actions button.document__comment-popover-copy[aria-label='Copy comment']")
       copy_btn.click
       assert_equal "Single inline note", page.evaluate_script("window.__copiedText")
       assert_selector "button.document__comment-popover-copy--copied[aria-label='Copied!']"
@@ -691,10 +691,11 @@ class MarkdownDocumentsSystemTest < ApplicationSystemTestCase
       assert_selector ".document__comment-popover-footer button.document__comment-popover-copy"
     end
 
-    # 2. Switching to a highlight-only comment resets copied state and hides the copy button
+    # 2. Switching to a highlight-only comment resets copied state and hides the copy button while keeping date/edit/delete
     find(".document__comment-highlight--yellow", text: "Keep annotations").click
     within ".document__comment-popover" do
       assert_text "Highlight (no comment)"
+      assert_selector ".document__comment-popover-footer", visible: true
       assert_no_selector "button.document__comment-popover-copy", visible: true
     end
 
@@ -719,8 +720,7 @@ class MarkdownDocumentsSystemTest < ApplicationSystemTestCase
     find(".document__comment-general-button").click
     assert_selector "#general_comments_panel", visible: true
     within first(".document__general-comment") do
-      assert_no_selector ".document__general-comment-actions button.document__comment-popover-copy"
-      find(".document__general-comment-footer button.document__comment-popover-copy[aria-label='Copy comment']").click
+      find(".document__general-comment-footer .document__general-comment-actions button.document__comment-popover-copy[aria-label='Copy comment']").click
       assert_equal "Single general note", page.evaluate_script("window.__copiedText")
       assert_selector "button.document__comment-popover-copy--copied[aria-label='Copied!']"
     end

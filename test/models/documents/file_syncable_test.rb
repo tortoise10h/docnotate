@@ -21,8 +21,8 @@ class Documents::FileSyncableTest < ActiveSupport::TestCase
   end
 
   test "browser_base_url follows strict precedence hierarchy" do
-    # Default fallback: Puma port 3000
-    assert_equal "http://localhost:3000", Document.browser_base_url
+    # Default fallback: Puma port 3535
+    assert_equal "http://localhost:3535", Document.browser_base_url
 
     # PORT env override
     ENV["PORT"] = "4000"
@@ -43,7 +43,7 @@ class Documents::FileSyncableTest < ActiveSupport::TestCase
 
   test "browser_url URI-encodes file paths with spaces" do
     doc = Document.new(file_path: "/Users/test/My Documents/My Plan.md")
-    expected = "http://localhost:3000/documents/open?file_path=%2FUsers%2Ftest%2FMy%20Documents%2FMy%20Plan.md"
+    expected = "http://localhost:3535/documents/open?file_path=%2FUsers%2Ftest%2FMy%20Documents%2FMy%20Plan.md"
     assert_equal expected, doc.browser_url
   end
 

@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { flashCopiedButton, resetCopiedButton } from "utils/copy_feedback"
 
 const REMOTE_EDGE_GAP = 24
 const HIGHLIGHT_COLORS = ["green", "yellow", "blue", "red", "violet"]
@@ -6,7 +7,8 @@ const COLOR_CYCLE_DEBOUNCE_MS = 250
 
 export default class extends Controller {
     static targets = [
-        "source", "content", "popover", "popoverBody", "popoverColor", "popoverDate", "deleteForm",
+        "source", "content", "popover", "popoverBody", "popoverFooter", "popoverColor", "popoverDate", "deleteForm",
+        "copyButton",
         "colorCycleForm", "colorCycleInput",
         "popoverEditBody", "popoverEditText", "editForm", "editError", "editColor", "editColorOption"
     ]
@@ -16,6 +18,7 @@ export default class extends Controller {
 	this.currentComment = null
 	this.colorCycleTimer = null
 	this.pendingColorCycle = null
+	this.copyTimeout = null
 	this.documentId = this.element.dataset.documentId
 	this.boundKeydown = this.keydown.bind(this)
 	document.addEventListener("keydown", this.boundKeydown)
@@ -23,6 +26,7 @@ export default class extends Controller {
 
     disconnect() {
 	this.flushPendingColorCycle()
+	this.resetCopyState()
 	document.removeEventListener("keydown", this.boundKeydown)
     }
 
@@ -58,8 +62,7 @@ export default class extends Controller {
     deleteComment() {
 	if (!this.currentComment) return
 	this.clearPendingColorCycle()
-	const submitButton = this.deleteFormTarget.querySelector('button[type="submit"]')
-	if (submitButton) submitButton.click()
+	this.deleteFormTarget.requestSubmit()
     }
 
     // A null rect means the anchor is unknown (remote nav) or off-screen (remote scroll)
@@ -93,8 +96,11 @@ export default class extends Controller {
     }
 
     render(comment) {
+	this.resetCopyState()
 	const color = comment.highlight_color || "green"
 	this.updatePopoverColor(color)
+	const hasContent = this.hasCopyableContent(comment)
+	if (this.hasCopyButtonTarget) this.copyButtonTarget.hidden = !hasContent
 	if (comment.content_html) {
 	    // Server renders markdown but ships no wrapper; the class carries the
 	    // markdown styling shared with the archived-comments view
@@ -229,6 +235,10 @@ export default class extends Controller {
 	this.popoverTarget.style.top = `${top - containerRect.top}px`
     }
 
+    hasCopyableContent(comment = this.currentComment) {
+	return (comment?.content || "").trim().length > 0
+    }
+
     editComment() {
 	if (!this.currentComment) return
 
@@ -240,6 +250,7 @@ export default class extends Controller {
 
 	this.editFormTarget.action = this.commentEndpoint(this.currentComment)
 	this.popoverBodyTarget.hidden = true
+	if (this.hasPopoverFooterTarget) this.popoverFooterTarget.hidden = true
 	this.popoverEditBodyTarget.hidden = false
 	this.popoverEditTextTarget.value = this.currentComment.content || ""
 	this.setEditColor(this.currentComment.highlight_color || "green")
@@ -270,14 +281,43 @@ export default class extends Controller {
 
     exitEditMode() {
 	this.popoverBodyTarget.hidden = false
+	if (this.hasPopoverFooterTarget) this.popoverFooterTarget.hidden = false
+	if (this.hasCopyButtonTarget) this.copyButtonTarget.hidden = !this.hasCopyableContent()
 	this.popoverEditBodyTarget.hidden = true
 	this.popoverEditTextTarget.value = ""
 	this.setEditColor("green")
 	if (this.hasEditErrorTarget) this.editErrorTarget.textContent = ""
     }
 
+    async copyComment(event) {
+	if (event) {
+	    event.preventDefault()
+	    event.stopPropagation()
+	}
+
+	const content = this.currentComment?.content || ""
+	if (!content.trim() || !this.hasCopyButtonTarget) return
+
+	try {
+	    await navigator.clipboard.writeText(content)
+	    if (this.copyTimeout) clearTimeout(this.copyTimeout)
+	    this.copyTimeout = flashCopiedButton(this.copyButtonTarget)
+	} catch (error) {
+	    console.error("Failed to copy comment:", error)
+	}
+    }
+
+    resetCopyState() {
+	if (this.copyTimeout) {
+	    clearTimeout(this.copyTimeout)
+	    this.copyTimeout = null
+	}
+	if (this.hasCopyButtonTarget) resetCopiedButton(this.copyButtonTarget)
+    }
+
     hide() {
 	this.flushPendingColorCycle()
+	this.resetCopyState()
 	this.exitEditMode()
 	this.popoverTarget.style.display = "none"
 	this.currentComment = null

@@ -326,11 +326,9 @@
 
 .document__comment-popover-header {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
-  gap: 8px;
-  font-size: 0.75rem;
-  color: var(--muted);
+  margin-bottom: -4px;
 }
 
 .document__comment-popover-meta {
@@ -455,7 +453,8 @@
   color: var(--full-contrast);
 }
 
-.document__comment-popover-edit {
+.document__comment-popover-edit,
+.document__comment-popover-copy {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -470,9 +469,21 @@
   transition: color 0.15s ease, background-color 0.15s ease;
 }
 
-.document__comment-popover-edit:hover {
+.document__comment-popover-edit:hover,
+.document__comment-popover-copy:hover {
   color: var(--full-contrast);
   background: var(--border-light);
+}
+
+.document__comment-popover-copy[hidden] {
+  display: none;
+}
+
+.document__comment-popover-copy--copied,
+.document__comment-popover-copy--copied:hover {
+  animation: comment-copy-pop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  background: rgba(46, 139, 74, 0.12);
+  color: var(--accent);
 }
 
 .document__comment-edit-error {
@@ -503,6 +514,23 @@
   /* As a flex item, min-width:auto would otherwise follow the widest unbreakable
      line and blow the popover open instead of letting the code block scroll */
   min-width: 0;
+}
+
+.document__comment-popover-footer,
+.document__general-comment-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--border-light);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.document__comment-popover-footer[hidden],
+.document__general-comment-footer[hidden] {
+  display: none;
 }
 
 .document__comment-popover-empty,
@@ -947,7 +975,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .document__comment-copy--copied {
+  .document__comment-copy--copied,
+  .document__comment-popover-copy--copied {
     animation: none;
   }
 }

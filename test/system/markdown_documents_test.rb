@@ -579,12 +579,11 @@ class MarkdownDocumentsSystemTest < ApplicationSystemTestCase
     assert_equal "red", page.evaluate_script("window.__colorSubmits[2].color")
     assert_equal "red", first_comment.reload.highlight_color
 
-    # 4. Cycling < / > while in edit mode keeps edit mode open, preserves unsaved text, syncs edit swatch, and does not auto-submit
+    # 4. Selecting a color swatch while in edit mode keeps edit mode open, preserves unsaved text, and does not auto-submit
     within ".document__comment-popover" do
       find("button[aria-label='Edit comment']").click
       fill_in "comment_edit_text", with: "Unsaved draft edit"
-      find("button[aria-label='Next highlight color']").click
-      assert_selector ".document__comment-popover-color--blue"
+      find("button[data-color='blue']").click
       assert_selector "button[data-color='blue'][aria-pressed='true']"
     end
     sleep 0.4
@@ -653,6 +652,79 @@ class MarkdownDocumentsSystemTest < ApplicationSystemTestCase
     assert_not dispatch_mod_key("c")
     assert_nil page.evaluate_script("window.__copiedText")
     assert_no_selector ".document__comment-highlight", text: "surrounding space"
+  end
+
+  test "copies a single inline or general comment from its footer and hides copy on highlight-only comments" do
+    page.current_window.resize_to(1440, 1000)
+    visit open_documents_path(file_path: @file.path)
+    document = Document.find_by!(file_path: File.realpath(@file.path))
+    document.create_comment!(content: "Single inline note", selected_text: "Prose remains")
+    document.create_comment!(content: "", selected_text: "Keep annotations", highlight_color: "yellow")
+    document.create_comment!(content: "Single general note", comment_type: :general)
+
+    refresh
+    assert_selector ".document__comment-highlight", text: "Prose remains"
+    assert_selector ".document__comment-highlight--yellow", text: "Keep annotations"
+
+    page.execute_script(<<~JS)
+      window.__copiedText = null
+      Object.defineProperty(navigator, "clipboard", {
+        configurable: true,
+        value: { writeText: (text) => { window.__copiedText = text; return Promise.resolve() } }
+      })
+    JS
+
+    # 1. Inline comment popover copies content from its bottom footer bar and shows copied feedback
+    find(".document__comment-highlight", text: "Prose remains").click
+    within ".document__comment-popover" do
+      assert_no_selector ".document__comment-popover-header button.document__comment-popover-copy"
+      assert_no_selector ".document__comment-popover-header .document__comment-color-cycle-form"
+      assert_selector ".document__comment-popover-footer .document__comment-color-cycle-form"
+      copy_btn = find(".document__comment-popover-footer .document__comment-popover-actions button.document__comment-popover-copy[aria-label='Copy comment']")
+      copy_btn.click
+      assert_equal "Single inline note", page.evaluate_script("window.__copiedText")
+      assert_selector "button.document__comment-popover-copy--copied[aria-label='Copied!']"
+      assert_selector "[data-role='copy-success-icon']:not(.document__comment-copy-icon--hidden)"
+
+      find("button[aria-label='Edit comment']").click
+      assert_no_selector ".document__comment-popover-footer", visible: true
+      click_button "Cancel"
+      assert_selector ".document__comment-popover-footer button.document__comment-popover-copy"
+    end
+
+    # 2. Switching to a highlight-only comment resets copied state and hides the copy button while keeping date/edit/delete
+    find(".document__comment-highlight--yellow", text: "Keep annotations").click
+    within ".document__comment-popover" do
+      assert_text "Highlight (no comment)"
+      assert_selector ".document__comment-popover-footer", visible: true
+      assert_no_selector "button.document__comment-popover-copy", visible: true
+    end
+
+    # 3. Reopening the commented highlight shows a clean (non-copied) copy button
+    find(".document__comment-highlight", text: "Prose remains").click
+    within ".document__comment-popover" do
+      assert_selector "button.document__comment-popover-copy[aria-label='Copy comment']"
+      assert_no_selector "button.document__comment-popover-copy--copied"
+      find("button[aria-label='Copy comment']").click
+      assert_selector "button.document__comment-popover-copy--copied[aria-label='Copied!']"
+      find("button[aria-label='Close']").click
+    end
+
+    find(".document__comment-highlight", text: "Prose remains").click
+    within ".document__comment-popover" do
+      assert_selector "button.document__comment-popover-copy[aria-label='Copy comment']"
+      assert_no_selector "button.document__comment-popover-copy--copied"
+    end
+
+    # 4. General comment copy button in its footer copies its content and shows copied feedback
+    page.execute_script("window.__copiedText = null")
+    find(".document__comment-general-button").click
+    assert_selector "#general_comments_panel", visible: true
+    within first(".document__general-comment") do
+      find(".document__general-comment-footer .document__general-comment-actions button.document__comment-popover-copy[aria-label='Copy comment']").click
+      assert_equal "Single general note", page.evaluate_script("window.__copiedText")
+      assert_selector "button.document__comment-popover-copy--copied[aria-label='Copied!']"
+    end
   end
 
   private

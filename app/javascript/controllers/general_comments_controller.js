@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { flashCopiedButton, resetCopiedButton } from "utils/copy_feedback"
 
 export default class extends Controller {
     static targets = [
@@ -7,12 +8,14 @@ export default class extends Controller {
     ]
 
     connect() {
+        this.copyTimeouts = new Map()
         this.boundKeydown = this.keydown.bind(this)
         document.addEventListener("keydown", this.boundKeydown)
         this.reloadFromSource()
     }
 
     disconnect() {
+        this.resetAllCopyStates()
         document.removeEventListener("keydown", this.boundKeydown)
     }
 
@@ -59,11 +62,37 @@ export default class extends Controller {
         if (!this.isOpen()) return
 
         this.cancelAllEdits()
+        this.resetAllCopyStates()
         this.panelTarget.hidden = true
         if (this.hasToggleTarget) {
             this.toggleTarget.setAttribute("aria-expanded", "false")
             this.toggleTarget.setAttribute("aria-pressed", "false")
         }
+    }
+
+    async copyComment(event) {
+        const button = event.currentTarget
+        const commentId = button.dataset.commentId
+        const comment = this.parseGeneralComments().find(entry => String(entry.id) === String(commentId))
+        const content = comment?.content || ""
+        if (!content.trim()) return
+
+        try {
+            await navigator.clipboard.writeText(content)
+            const existingTimer = this.copyTimeouts.get(button)
+            if (existingTimer) clearTimeout(existingTimer)
+            this.copyTimeouts.set(button, flashCopiedButton(button))
+        } catch (error) {
+            console.error("Failed to copy comment:", error)
+        }
+    }
+
+    resetAllCopyStates() {
+        this.copyTimeouts.forEach((timer, button) => {
+            clearTimeout(timer)
+            resetCopiedButton(button)
+        })
+        this.copyTimeouts.clear()
     }
 
     editComment(event) {
@@ -73,11 +102,13 @@ export default class extends Controller {
         this.cancelAllEdits()
 
         const body = item.querySelector('[data-role="body"]')
+        const footer = item.querySelector('[data-role="footer"]')
         const editBody = item.querySelector('[data-role="edit-body"]')
         const input = item.querySelector('[data-role="edit-input"]')
         if (!body || !editBody || !input) return
 
         body.hidden = true
+        if (footer) footer.hidden = true
         editBody.hidden = false
         input.value = input.dataset.originalContent ?? input.value
         input.focus()
@@ -142,11 +173,13 @@ export default class extends Controller {
 
     exitEditMode(item) {
         const body = item.querySelector('[data-role="body"]')
+        const footer = item.querySelector('[data-role="footer"]')
         const editBody = item.querySelector('[data-role="edit-body"]')
         const input = item.querySelector('[data-role="edit-input"]')
         const error = item.querySelector('[data-role="edit-error"]')
 
         if (body) body.hidden = false
+        if (footer) footer.hidden = false
         if (editBody) editBody.hidden = true
         if (input && input.dataset.originalContent !== undefined) {
             input.value = input.dataset.originalContent

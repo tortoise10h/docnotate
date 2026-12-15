@@ -103,4 +103,18 @@ class Documents::VersionsControllerTest < ActionDispatch::IntegrationTest
       assert_equal "v3", document.reload.current_version.version
     end
   end
+
+  test "renders save version action inside hub menu instead of top-level action bar" do
+    Dir.mktmpdir do |dir|
+      file_path = File.join(dir, "menu.md")
+      File.write(file_path, "# Menu check")
+      document = Document.open(file_path)
+
+      get open_documents_url(file_path: document.file_path)
+
+      assert_response :success
+      assert_select ".document__actions .document__save-version", count: 0
+      assert_select ".document__hub-actions .document__save-version button.document__hub-action-btn", text: /Save version v1/
+    end
+  end
 end

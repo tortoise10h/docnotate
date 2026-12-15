@@ -47,6 +47,8 @@
 
     <%= render "documents/editor_open", document: document, editor_preference: editor_pref, missing_on_disk: missing %>
 
+    <%= render "documents/save_version_button", document: document %>
+
     <% if missing %>
       <button type="button"
               class="document__hub-action-btn document__hub-action-btn--danger"

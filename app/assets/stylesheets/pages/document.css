@@ -1604,24 +1604,16 @@
   flex-shrink: 0;
 }
 
-.document__save-version {
-  display: inline-flex;
-  align-items: center;
-}
-
-.document__save-version form,
-.document__restore-form {
-  display: inline-flex;
+.document__save-version,
+.document__save-version form {
+  display: block;
+  width: 100%;
   margin: 0;
 }
 
-.document__save-version-button--saved {
-  color: var(--accent);
-  cursor: default;
-}
-
-.document__save-version-button--saved:hover {
-  color: var(--accent);
+.document__restore-form {
+  display: inline-flex;
+  margin: 0;
 }
 
 .document__saved-current {

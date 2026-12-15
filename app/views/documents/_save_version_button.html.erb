@@ -2,11 +2,11 @@
 <div id="<%= dom_id(document, :save_version_button) %>" class="document__save-version">
   <% if (version = document.current_version) %>
     <% saved = version.saved? %>
-    <% tooltip = saved ? "Version #{version.version} saved" : "Save version #{version.version}" %>
+    <% label = saved ? "Version #{version.version} saved" : "Save version #{version.version}" %>
     <%= button_to document_versions_path(document),
                   method: :post,
                   disabled: saved,
-                  class: class_names("icon-button icon-button--tooltip-end document__save-version-button", "document__save-version-button--saved": saved),
+                  class: class_names("document__hub-action-btn", "document__hub-action-btn--disabled": saved),
                   form: {
                     data: {
                       turbo_stream: true,
@@ -15,11 +15,19 @@
                       action: "turbo:submit-end->save-version#submitted"
                     }
                   },
-                  aria: { label: tooltip, pressed: saved.to_s },
-                  data: { tooltip: tooltip } do %>
-      <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="<%= saved ? 'currentColor' : 'none' %>" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>
-      </svg>
+                  aria: { pressed: saved.to_s } do %>
+      <% if saved %>
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+      <% else %>
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect width="20" height="5" x="2" y="3" rx="1"/>
+          <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/>
+          <path d="M10 12h4"/>
+        </svg>
+      <% end %>
+      <span><%= label %></span>
     <% end %>
   <% end %>
 </div>

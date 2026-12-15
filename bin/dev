@@ -1,2 +1,5 @@
 #!/usr/bin/env ruby
+require_relative "../config/boot"
+
+ENV["PORT"] ||= "3535"
 exec "./bin/rails", "server", *ARGV

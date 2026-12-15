@@ -77,7 +77,7 @@ module Documents
         elsif (db_setting = (AppSetting.get("base_url") rescue nil)).present?
           db_setting.to_s.strip.sub(%r{/+\z}, "")
         else
-          "http://localhost:#{ENV.fetch('PORT', 3000)}"
+          "http://localhost:#{ENV.fetch('PORT', 3535)}"
         end
       end
 

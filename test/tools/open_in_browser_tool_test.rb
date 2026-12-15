@@ -74,7 +74,7 @@ class OpenInBrowserToolTest < ActiveSupport::TestCase
 
     data = JSON.parse(response.content.first[:text])
     assert_equal false, data["launched"]
-    assert_includes data["url"], "http://localhost:3000/documents/open?file_path="
+    assert_includes data["url"], "http://localhost:3535/documents/open?file_path="
     assert_includes data["url"], "my%20plan.md"
     assert_equal "Browser launch skipped. Open the URL manually.", data["message"]
   ensure

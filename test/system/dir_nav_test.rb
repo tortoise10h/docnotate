@@ -34,6 +34,11 @@ class DirNavSystemTest < ApplicationSystemTestCase
     assert_selector ".file-tree__name", text: "docs"
     assert_selector ".file-tree__name", text: "notes.txt"
 
+    # Pressing Cmd+/ (or Ctrl+/ on non-Mac) focuses the directory navigation input
+    page.execute_script("document.activeElement.blur()")
+    send_dir_nav_shortcut
+    assert_equal "file-tree__nav-input", page.evaluate_script("document.activeElement.className")
+
     # Typing matches only current directory entries (not nested guide.md)
     input = find(".file-tree__nav-input")
     input.fill_in with: "guide"
@@ -66,5 +71,12 @@ class DirNavSystemTest < ApplicationSystemTestCase
     find(".file-tree__nav-input").send_keys(:enter)
 
     assert_selector ".document__title", text: "guide"
+  end
+
+  private
+
+  def send_dir_nav_shortcut
+    modifier = RbConfig::CONFIG["host_os"] =~ /darwin/ ? :meta : :control
+    find("body").send_keys([ modifier, "/" ])
   end
 end

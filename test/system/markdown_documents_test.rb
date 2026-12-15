@@ -579,12 +579,11 @@ class MarkdownDocumentsSystemTest < ApplicationSystemTestCase
     assert_equal "red", page.evaluate_script("window.__colorSubmits[2].color")
     assert_equal "red", first_comment.reload.highlight_color
 
-    # 4. Cycling < / > while in edit mode keeps edit mode open, preserves unsaved text, syncs edit swatch, and does not auto-submit
+    # 4. Selecting a color swatch while in edit mode keeps edit mode open, preserves unsaved text, and does not auto-submit
     within ".document__comment-popover" do
       find("button[aria-label='Edit comment']").click
       fill_in "comment_edit_text", with: "Unsaved draft edit"
-      find("button[aria-label='Next highlight color']").click
-      assert_selector ".document__comment-popover-color--blue"
+      find("button[data-color='blue']").click
       assert_selector "button[data-color='blue'][aria-pressed='true']"
     end
     sleep 0.4
@@ -679,6 +678,8 @@ class MarkdownDocumentsSystemTest < ApplicationSystemTestCase
     find(".document__comment-highlight", text: "Prose remains").click
     within ".document__comment-popover" do
       assert_no_selector ".document__comment-popover-header button.document__comment-popover-copy"
+      assert_no_selector ".document__comment-popover-header .document__comment-color-cycle-form"
+      assert_selector ".document__comment-popover-footer .document__comment-color-cycle-form"
       copy_btn = find(".document__comment-popover-footer .document__comment-popover-actions button.document__comment-popover-copy[aria-label='Copy comment']")
       copy_btn.click
       assert_equal "Single inline note", page.evaluate_script("window.__copiedText")

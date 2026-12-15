@@ -326,11 +326,9 @@
 
 .document__comment-popover-header {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
-  gap: 8px;
-  font-size: 0.75rem;
-  color: var(--muted);
+  margin-bottom: -4px;
 }
 
 .document__comment-popover-meta {
@@ -525,7 +523,7 @@
   justify-content: space-between;
   gap: 8px;
   padding-top: 6px;
-  border-top: 1px solid var(--border-light);
+  border-top: 1px dashed var(--border-light);
   font-size: 0.75rem;
   color: var(--muted);
 }

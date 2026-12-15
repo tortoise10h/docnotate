@@ -1,0 +1,43 @@
+<%# locals: (entries:, frame_id:, active_file_path: nil) %>
+<%
+  entries_data = entries.map do |entry|
+    url = if entry.directory?
+            filesystem_path(path: entry.path, frame_id: frame_id, active_file_path: active_file_path)
+          elsif entry.supported?
+            open_documents_path(file_path: entry.path)
+          end
+
+    {
+      name: entry.name,
+      path: entry.path,
+      is_directory: entry.directory?,
+      supported: entry.supported?,
+      file_type: entry.file_type,
+      url: url
+    }
+  end
+%>
+
+<div class="file-tree__nav"
+     data-controller="dir-nav"
+     data-dir-nav-entries-value="<%= entries_data.to_json %>"
+     data-dir-nav-frame-id-value="<%= frame_id %>">
+  <input type="text"
+         class="file-tree__nav-input"
+         placeholder="Jump to..."
+         autocomplete="off"
+         spellcheck="false"
+         role="combobox"
+         aria-label="Quick directory navigation"
+         aria-autocomplete="list"
+         aria-expanded="false"
+         aria-controls="<%= frame_id %>_nav_listbox"
+         aria-keyshortcuts="Meta+/ Control+/"
+         data-dir-nav-target="input"
+         data-action="input->dir-nav#filter keydown->dir-nav#keydown">
+  <ul id="<%= frame_id %>_nav_listbox"
+      class="file-tree__nav-dropdown"
+      role="listbox"
+      data-dir-nav-target="dropdown"
+      hidden></ul>
+</div>

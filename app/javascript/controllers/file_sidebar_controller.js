@@ -53,9 +53,30 @@ export default class extends Controller {
   }
 
   keydown(event) {
-    if (event.key === "Escape" && !this.panelTarget.hidden) {
+    if (this.panelTarget.hidden) return
+
+    if (event.key === "Escape") {
       event.preventDefault()
       this.close()
+    } else if (this.isDirNavShortcut(event)) {
+      event.preventDefault()
+      event.stopImmediatePropagation()
+      this.focusDirNavInput()
+    }
+  }
+
+  isDirNavShortcut(event) {
+    const isMac = /Mac|iPod|iPhone|iPad/i.test(navigator.platform)
+    const primaryMod = isMac ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey
+    return primaryMod && !event.altKey && !event.shiftKey && event.key === "/"
+  }
+
+  focusDirNavInput() {
+    const input = this.panelTarget.querySelector("[data-dir-nav-target='input']")
+    if (input) {
+      input.focus()
+    } else if (this.hasFrameTarget) {
+      this.frameTarget.dataset.dirNavRefocus = "true"
     }
   }
 }

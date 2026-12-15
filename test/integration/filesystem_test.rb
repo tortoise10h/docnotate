@@ -36,6 +36,15 @@ class FilesystemTest < ActionDispatch::IntegrationTest
 
       # Unsupported file is disabled with no link
       assert_select ".file-tree__item--disabled", text: /script\.py/
+
+      # Quick directory navigation input is rendered in header with current entries
+      assert_select ".file-tree__header .file-tree__nav[data-controller='dir-nav']" do |elements|
+        entries = JSON.parse(elements.first["data-dir-nav-entries-value"])
+        names = entries.map { |e| e["name"] }
+        assert_equal %w[subfolder readme.md script.py], names
+        assert_nil entries.find { |e| e["name"] == "script.py" }["url"]
+      end
+      assert_select ".file-tree__header .file-tree__nav-input"
     end
   end
 

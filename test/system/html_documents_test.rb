@@ -14,19 +14,19 @@ class HtmlDocumentsSystemTest < ApplicationSystemTestCase
     assert_selector ".document__toc-item", text: "Intro", visible: :all
     assert_no_selector "button[aria-label='Wide view']"
 
-    toggle_rect = find(".document__toc-toggle").rect
+    left_rail_rect = find(".document__left-rail").rect
     paper_rect = find("#document_paper").rect
     nav_rect = find(".document__comment-nav").rect
     viewport_width = page.evaluate_script("document.documentElement.clientWidth")
 
-    assert_operator toggle_rect.x + toggle_rect.width, :<, paper_rect.x
+    assert_operator left_rail_rect.x + left_rail_rect.width, :<, paper_rect.x
     assert_operator nav_rect.x, :>, paper_rect.x + paper_rect.width
-    assert_in_delta 24.0, toggle_rect.x, 1.0
-    assert_in_delta toggle_rect.x, viewport_width - (nav_rect.x + nav_rect.width), 1.0
+    assert_in_delta 24.0, left_rail_rect.x, 1.0
+    assert_in_delta left_rail_rect.x, viewport_width - (nav_rect.x + nav_rect.width), 1.0
 
     find(".document__toc-toggle").click
     assert_selector ".document__toc-panel"
-    assert_equal toggle_rect.x, find(".document__toc-panel").rect.x
+    assert_equal left_rail_rect.x, find(".document__toc-panel").rect.x
 
     find(".document__comment-general-button").click
     assert_selector "#general_comments_panel", visible: true

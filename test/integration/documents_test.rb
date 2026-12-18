@@ -581,6 +581,36 @@ class DocumentsTest < ActionDispatch::IntegrationTest
     file&.unlink
   end
 
+  test "groups left rail buttons together when headings exist and keeps sidebar button alone without headings" do
+    with_headings = Tempfile.new([ "with-headings", ".md" ])
+    with_headings.write("# Title\n\nParagraph text.")
+    with_headings.close
+
+    without_headings = Tempfile.new([ "without-headings", ".md" ])
+    without_headings.write("Plain paragraph without headings.")
+    without_headings.close
+
+    get open_documents_path, params: { file_path: with_headings.path }
+    assert_response :success
+    assert_select ".document__toc .document__left-rail" do
+      assert_select ".document__toc-toggle", count: 1
+      assert_select ".document__sidebar-button", count: 1
+    end
+    assert_select ".document__toc > .document__toc-panel[hidden]", count: 1
+    assert_select ".document__left-rail .document__toc-panel", count: 0
+
+    get open_documents_path, params: { file_path: without_headings.path }
+    assert_response :success
+    assert_select ".document__toc", count: 0
+    assert_select ".document__left-rail" do
+      assert_select ".document__toc-toggle", count: 0
+      assert_select ".document__sidebar-button", count: 1
+    end
+  ensure
+    with_headings&.unlink
+    without_headings&.unlink
+  end
+
   private
 
   def create_document(file_path, last_opened_at: Time.current)

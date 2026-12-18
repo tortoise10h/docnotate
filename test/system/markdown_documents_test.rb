@@ -271,12 +271,12 @@ class MarkdownDocumentsSystemTest < ApplicationSystemTestCase
     find("button[aria-label='Wide view']").click
     assert_selector ".document--markdown-wide"
 
-    wide_toggle_left = find(".document__toc-toggle").rect.x
+    wide_rail_left = find(".document__left-rail").rect.x
     find(".document__toc-toggle").click
     assert_selector ".document__toc-panel"
     wide_panel_left = find(".document__toc-panel").rect.x
 
-    assert_equal wide_toggle_left, wide_panel_left
+    assert_equal wide_rail_left, wide_panel_left
     assert_operator wide_panel_left, :<, normal_panel_left
   end
 
@@ -286,14 +286,14 @@ class MarkdownDocumentsSystemTest < ApplicationSystemTestCase
 
     viewport_width = page.evaluate_script("document.documentElement.clientWidth")
     paper = find("#document_paper").rect
-    toggle = find(".document__toc-toggle").rect
+    left_rail = find(".document__left-rail").rect
     nav = find(".document__comment-nav").rect
 
-    left_inset = toggle.x
+    left_inset = left_rail.x
     right_inset = viewport_width - (nav.x + nav.width)
     assert_in_delta 24.0, left_inset, 1.0
     assert_in_delta left_inset, right_inset, 1.0
-    assert_operator toggle.x + toggle.width, :<, paper.x
+    assert_operator left_rail.x + left_rail.width, :<, paper.x
     assert_operator nav.x, :>, paper.x + paper.width
 
     find(".document__comment-general-button").click
@@ -307,13 +307,13 @@ class MarkdownDocumentsSystemTest < ApplicationSystemTestCase
     assert_selector ".document--markdown-wide"
 
     wide_paper = find("#document_paper").rect
-    wide_toggle = find(".document__toc-toggle").rect
+    wide_left_rail = find(".document__left-rail").rect
     wide_nav = find(".document__comment-nav").rect
 
-    assert_operator wide_toggle.x + wide_toggle.width, :<, wide_paper.x
+    assert_operator wide_left_rail.x + wide_left_rail.width, :<, wide_paper.x
     assert_operator wide_nav.x, :>, wide_paper.x + wide_paper.width
 
-    left_center = wide_toggle.x + wide_toggle.width / 2.0
+    left_center = wide_left_rail.x + wide_left_rail.width / 2.0
     right_center = viewport_width - (wide_nav.x + wide_nav.width / 2.0)
     assert_in_delta left_center, right_center, 1.0
 

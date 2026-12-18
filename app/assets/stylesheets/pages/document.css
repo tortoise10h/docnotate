@@ -549,11 +549,14 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  padding: 0;
-  background: transparent;
-  border: none;
-  box-shadow: none;
+  gap: 2px;
+  padding: 4px;
+  background: var(--rail-bg);
+  border: 1px solid var(--rail-border);
+  border-radius: 999px;
+  box-shadow: var(--rail-shadow);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   z-index: 30;
 }
 
@@ -561,7 +564,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 0;
 }
 
 .document__comment-nav-group[hidden] {
@@ -580,11 +583,14 @@
   display: none;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  padding: 0;
-  background: transparent;
-  border: none;
-  box-shadow: none;
+  gap: 2px;
+  padding: 4px;
+  background: var(--rail-bg);
+  border: 1px solid var(--rail-border);
+  border-radius: 999px;
+  box-shadow: var(--rail-shadow);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   z-index: 30;
 }
 
@@ -594,15 +600,15 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   padding: 0;
   background: transparent;
   border: 1px solid transparent;
   border-radius: 999px;
   color: var(--muted);
   cursor: pointer;
-  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .document__toc-toggle[hidden],
@@ -620,20 +626,29 @@
 .document__toc-toggle[aria-pressed="true"],
 .document__sidebar-button[aria-expanded="true"],
 .document__sidebar-button[aria-pressed="true"] {
-  background: var(--rail-pill-bg);
-  border-color: var(--rail-pill-border);
-  box-shadow: var(--rail-pill-shadow);
-  color: var(--full-contrast);
+  background: var(--rail-active-bg);
+  border-color: var(--rail-active-border);
+  color: var(--accent);
+}
+
+.document__toc-toggle[aria-expanded="true"]:hover,
+.document__toc-toggle[aria-pressed="true"]:hover,
+.document__sidebar-button[aria-expanded="true"]:hover,
+.document__sidebar-button[aria-pressed="true"]:hover {
+  background: var(--rail-active-bg-hover);
+  color: var(--accent);
 }
 
 .document__toc-toggle:focus-visible,
 .document__sidebar-button:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline-offset: 1px;
 }
 
 .document__toc-toggle svg,
 .document__sidebar-button svg {
+  width: 15px;
+  height: 15px;
   flex-shrink: 0;
 }
 
@@ -641,7 +656,7 @@
 .document__sidebar-button::after {
   content: attr(data-tooltip);
   position: absolute;
-  left: calc(100% + 8px);
+  left: calc(100% + 12px);
   top: 50%;
   transform: translateY(-50%);
   padding: 4px 8px;
@@ -804,15 +819,21 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 26px;
   padding: 0;
   background: transparent;
   border: 1px solid transparent;
   border-radius: 999px;
   color: var(--muted);
   cursor: pointer;
-  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.document__comment-nav-button svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
 }
 
 .document__comment-nav-button:hover {
@@ -822,13 +843,13 @@
 
 .document__comment-nav-button:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline-offset: 1px;
 }
 
 .document__comment-nav-button::after {
   content: attr(data-tooltip);
   position: absolute;
-  right: calc(100% + 8px);
+  right: calc(100% + 12px);
   top: 50%;
   transform: translateY(-50%);
   padding: 4px 8px;
@@ -853,18 +874,20 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.6875rem;
-  font-weight: 600;
+  font-family: var(--mono-font);
+  font-size: 0.625rem;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
-  line-height: 1.2;
+  letter-spacing: -0.02em;
+  line-height: 1;
   color: var(--muted);
-  padding: 1px 0;
+  padding: 2px 0;
 }
 
 .document__comment-nav-divider {
-  width: 20px;
+  width: 16px;
   height: 1px;
-  margin: 2px 0;
+  margin: 4px 0 2px;
   background: var(--border-light);
 }
 
@@ -873,15 +896,20 @@
   display: none;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   padding: 0;
   color: var(--muted);
   background: transparent;
   border: 1px solid transparent;
   border-radius: 999px;
   cursor: pointer;
-  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.document__comment-copy svg {
+  width: 15px;
+  height: 15px;
 }
 
 .document__comment-copy:hover {
@@ -891,13 +919,13 @@
 
 .document__comment-copy:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline-offset: 1px;
 }
 
 .document__comment-copy::after {
   content: attr(data-tooltip);
   position: absolute;
-  right: calc(100% + 8px);
+  right: calc(100% + 12px);
   top: 50%;
   transform: translateY(-50%);
   padding: 4px 8px;
@@ -945,9 +973,8 @@
 
 .document__comment-copy--copied {
   animation: comment-copy-pop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  background: var(--rail-pill-bg) !important;
-  border-color: var(--rail-pill-border) !important;
-  box-shadow: var(--rail-pill-shadow) !important;
+  background: var(--rail-active-bg) !important;
+  border-color: var(--rail-active-border) !important;
   color: var(--accent) !important;
 }
 
@@ -973,9 +1000,9 @@
 }
 
 .document--markdown-wide {
-  /* Wide markdown has only a 5vw outer gutter; center both 36px rails there up to the 24px viewport inset. */
-  --document-left-rail-inset: min(24px, max(4px, calc(2.5vw - 18px)));
-  --document-right-rail-inset: min(24px, max(4px, calc(2.5vw - 18px)));
+  /* Wide markdown has only a 5vw outer gutter; center both 42px rails there up to the 24px viewport inset. */
+  --document-left-rail-inset: min(24px, max(4px, calc(2.5vw - 21px)));
+  --document-right-rail-inset: min(24px, max(4px, calc(2.5vw - 21px)));
   max-width: 90vw;
   padding-inline: 0;
 }
@@ -1005,7 +1032,7 @@
 .document--wide {
   /* Keep 24px outer viewport inset at desktop widths; pull in on narrow viewports to clear the iframe. */
   --document-left-rail-inset: 24px;
-  --document-right-rail-inset: min(24px, max(12px, calc(5vw - 18px)));
+  --document-right-rail-inset: min(24px, max(12px, calc(5vw - 22px)));
   display: flex;
   flex-direction: column;
   max-width: 90vw;
@@ -2370,15 +2397,21 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   padding: 0;
   color: var(--muted);
   background: transparent;
   border: 1px solid transparent;
   border-radius: 999px;
   cursor: pointer;
-  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.document__comment-inbox-button svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
 }
 
 .document__comment-inbox-button:hover {
@@ -2387,15 +2420,19 @@
 }
 
 .document__comment-inbox-button[aria-pressed="true"] {
-  color: var(--full-contrast);
-  background: var(--rail-pill-bg);
-  border-color: var(--rail-pill-border);
-  box-shadow: var(--rail-pill-shadow);
+  color: var(--accent);
+  background: var(--rail-active-bg);
+  border-color: var(--rail-active-border);
+}
+
+.document__comment-inbox-button[aria-pressed="true"]:hover {
+  color: var(--accent);
+  background: var(--rail-active-bg-hover);
 }
 
 .document__comment-inbox-button:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline-offset: 1px;
 }
 
 /* While the archived list is open, the same button shows a document icon to switch back */
@@ -2414,7 +2451,7 @@
 .document__comment-inbox-button::after {
   content: attr(data-tooltip);
   position: absolute;
-  right: calc(100% + 8px);
+  right: calc(100% + 12px);
   top: 50%;
   transform: translateY(-50%);
   padding: 4px 8px;
@@ -2437,16 +2474,20 @@
 
 .document__comment-inbox-badge {
   position: absolute;
-  top: -2px;
-  right: -2px;
-  min-width: 16px;
-  height: 16px;
-  padding: 0 4px;
-  background: var(--muted);
-  color: #ffffff;
-  font-size: 0.65rem;
+  top: 0;
+  right: 0;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 3.5px;
+  background: var(--rail-badge-muted-bg);
+  border: 1px solid var(--rail-badge-muted-border);
+  box-shadow: 0 0 0 1.5px var(--rail-bg-solid);
+  color: var(--fg);
+  font-family: var(--mono-font);
+  font-size: 0.5625rem;
   font-weight: 600;
-  border-radius: 8px;
+  line-height: 1;
+  border-radius: 999px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2466,15 +2507,21 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   padding: 0;
   color: var(--muted);
   background: transparent;
   border: 1px solid transparent;
   border-radius: 999px;
   cursor: pointer;
-  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.document__comment-general-button svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
 }
 
 .document__comment-general-button:hover {
@@ -2484,21 +2531,26 @@
 
 .document__comment-general-button[aria-pressed="true"],
 .document__comment-general-button[aria-expanded="true"] {
-  color: var(--full-contrast);
-  background: var(--rail-pill-bg);
-  border-color: var(--rail-pill-border);
-  box-shadow: var(--rail-pill-shadow);
+  color: var(--accent);
+  background: var(--rail-active-bg);
+  border-color: var(--rail-active-border);
+}
+
+.document__comment-general-button[aria-pressed="true"]:hover,
+.document__comment-general-button[aria-expanded="true"]:hover {
+  color: var(--accent);
+  background: var(--rail-active-bg-hover);
 }
 
 .document__comment-general-button:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline-offset: 1px;
 }
 
 .document__comment-general-button::after {
   content: attr(data-tooltip);
   position: absolute;
-  right: calc(100% + 8px);
+  right: calc(100% + 12px);
   top: 50%;
   transform: translateY(-50%);
   padding: 4px 8px;
@@ -2525,16 +2577,20 @@
 
 .document__comment-general-badge {
   position: absolute;
-  top: -2px;
-  right: -2px;
-  min-width: 16px;
-  height: 16px;
-  padding: 0 4px;
-  background: var(--accent);
-  color: #ffffff;
-  font-size: 0.65rem;
+  top: 0;
+  right: 0;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 3.5px;
+  background: var(--rail-badge-accent-bg);
+  border: 1px solid var(--rail-badge-accent-border);
+  box-shadow: 0 0 0 1.5px var(--rail-bg-solid);
+  color: var(--accent);
+  font-family: var(--mono-font);
+  font-size: 0.5625rem;
   font-weight: 600;
-  border-radius: 8px;
+  line-height: 1;
+  border-radius: 999px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2546,10 +2602,10 @@
 
 .document__general-comments-panel {
   position: fixed;
-  right: calc(var(--document-right-rail-inset) + 48px);
+  right: calc(var(--document-right-rail-inset) + 54px);
   top: 50%;
   transform: translateY(-50%);
-  width: min(360px, calc(100vw - var(--document-right-rail-inset) - 64px));
+  width: min(360px, calc(100vw - var(--document-right-rail-inset) - 70px));
   max-height: min(72vh, calc(100vh - 112px));
   display: flex;
   flex-direction: column;
@@ -2789,11 +2845,14 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  padding: 0;
-  background: transparent;
-  border: none;
-  box-shadow: none;
+  gap: 2px;
+  padding: 4px;
+  background: var(--rail-bg);
+  border: 1px solid var(--rail-border);
+  border-radius: 999px;
+  box-shadow: var(--rail-shadow);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   z-index: 40;
 }
 
@@ -2802,15 +2861,21 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   padding: 0;
   background: transparent;
   border: 1px solid transparent;
   border-radius: 999px;
   color: var(--muted);
   cursor: pointer;
-  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.document__markdown-editor-floating-btn svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
 }
 
 .document__markdown-editor-floating-btn:hover {
@@ -2824,9 +2889,8 @@
 
 .document__markdown-editor-floating-btn--save {
   color: var(--accent);
-  background: var(--rail-pill-bg);
-  border-color: var(--rail-pill-border);
-  box-shadow: var(--rail-pill-shadow);
+  background: var(--rail-active-bg);
+  border-color: var(--rail-active-border);
 }
 
 .document__markdown-editor-floating-btn--save:hover {
@@ -2857,7 +2921,7 @@
 .document__markdown-editor-floating-btn::after {
   content: attr(data-tooltip);
   position: absolute;
-  right: calc(100% + 8px);
+  right: calc(100% + 12px);
   top: 50%;
   transform: translateY(-50%);
   padding: 4px 8px;
@@ -2881,9 +2945,9 @@
 }
 
 .document__markdown-editor-floating-divider {
-  width: 20px;
+  width: 16px;
   height: 1px;
-  margin: 2px 0;
+  margin: 3px 0;
   background: var(--border-light);
 }
 

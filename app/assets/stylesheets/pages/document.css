@@ -553,7 +553,7 @@
   padding: 4px;
   background: var(--rail-bg);
   border: 1px solid var(--rail-border);
-  border-radius: 999px;
+  border-radius: 12px;
   box-shadow: var(--rail-shadow);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -587,7 +587,7 @@
   padding: 4px;
   background: var(--rail-bg);
   border: 1px solid var(--rail-border);
-  border-radius: 999px;
+  border-radius: 12px;
   box-shadow: var(--rail-shadow);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -605,7 +605,7 @@
   padding: 0;
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: 8px;
   color: var(--muted);
   cursor: pointer;
   transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
@@ -824,7 +824,7 @@
   padding: 0;
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: 8px;
   color: var(--muted);
   cursor: pointer;
   transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
@@ -902,7 +902,7 @@
   color: var(--muted);
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: 8px;
   cursor: pointer;
   transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
 }
@@ -2403,7 +2403,7 @@
   color: var(--muted);
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: 8px;
   cursor: pointer;
   transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
 }
@@ -2487,7 +2487,7 @@
   font-size: 0.5625rem;
   font-weight: 600;
   line-height: 1;
-  border-radius: 999px;
+  border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2513,7 +2513,7 @@
   color: var(--muted);
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: 8px;
   cursor: pointer;
   transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
 }
@@ -2590,7 +2590,7 @@
   font-size: 0.5625rem;
   font-weight: 600;
   line-height: 1;
-  border-radius: 999px;
+  border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2849,7 +2849,7 @@
   padding: 4px;
   background: var(--rail-bg);
   border: 1px solid var(--rail-border);
-  border-radius: 999px;
+  border-radius: 12px;
   box-shadow: var(--rail-shadow);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -2866,7 +2866,7 @@
   padding: 0;
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: 8px;
   color: var(--muted);
   cursor: pointer;
   transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;

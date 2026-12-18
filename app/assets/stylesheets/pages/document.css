@@ -549,12 +549,11 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  padding: 4px;
-  background: var(--rail-track-bg);
-  border: 1px solid var(--rail-track-border);
-  border-radius: 999px;
-  box-shadow: var(--rail-track-shadow);
+  gap: 6px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
   z-index: 30;
 }
 
@@ -581,12 +580,11 @@
   display: none;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  padding: 4px;
-  background: var(--rail-track-bg);
-  border: 1px solid var(--rail-track-border);
-  border-radius: 999px;
-  box-shadow: var(--rail-track-shadow);
+  gap: 6px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
   z-index: 30;
 }
 
@@ -596,13 +594,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   padding: 0;
   background: transparent;
   border: 1px solid transparent;
   border-radius: 999px;
-  color: var(--fg);
+  color: var(--muted);
   cursor: pointer;
   transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
@@ -614,7 +612,7 @@
 
 .document__toc-toggle:hover,
 .document__sidebar-button:hover {
-  background: var(--rail-button-hover);
+  background: var(--surface-hover);
   color: var(--full-contrast);
 }
 
@@ -631,7 +629,7 @@
 .document__toc-toggle:focus-visible,
 .document__sidebar-button:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 1px;
+  outline-offset: 2px;
 }
 
 .document__toc-toggle svg,
@@ -643,7 +641,7 @@
 .document__sidebar-button::after {
   content: attr(data-tooltip);
   position: absolute;
-  left: calc(100% + 12px);
+  left: calc(100% + 8px);
   top: 50%;
   transform: translateY(-50%);
   padding: 4px 8px;
@@ -806,31 +804,31 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   padding: 0;
   background: transparent;
   border: 1px solid transparent;
   border-radius: 999px;
-  color: var(--fg);
+  color: var(--muted);
   cursor: pointer;
   transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .document__comment-nav-button:hover {
   color: var(--full-contrast);
-  background: var(--rail-button-hover);
+  background: var(--surface-hover);
 }
 
 .document__comment-nav-button:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 1px;
+  outline-offset: 2px;
 }
 
 .document__comment-nav-button::after {
   content: attr(data-tooltip);
   position: absolute;
-  right: calc(100% + 12px);
+  right: calc(100% + 8px);
   top: 50%;
   transform: translateY(-50%);
   padding: 4px 8px;
@@ -864,10 +862,10 @@
 }
 
 .document__comment-nav-divider {
-  width: 18px;
+  width: 20px;
   height: 1px;
   margin: 2px 0;
-  background: var(--rail-track-border);
+  background: var(--border-light);
 }
 
 .document__comment-copy {
@@ -875,10 +873,10 @@
   display: none;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   padding: 0;
-  color: var(--fg);
+  color: var(--muted);
   background: transparent;
   border: 1px solid transparent;
   border-radius: 999px;
@@ -888,18 +886,18 @@
 
 .document__comment-copy:hover {
   color: var(--full-contrast);
-  background: var(--rail-button-hover);
+  background: var(--surface-hover);
 }
 
 .document__comment-copy:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 1px;
+  outline-offset: 2px;
 }
 
 .document__comment-copy::after {
   content: attr(data-tooltip);
   position: absolute;
-  right: calc(100% + 12px);
+  right: calc(100% + 8px);
   top: 50%;
   transform: translateY(-50%);
   padding: 4px 8px;
@@ -975,9 +973,9 @@
 }
 
 .document--markdown-wide {
-  /* Wide markdown has only a 5vw outer gutter; center both 42px rails there up to the 24px viewport inset. */
-  --document-left-rail-inset: min(24px, max(4px, calc(2.5vw - 21px)));
-  --document-right-rail-inset: min(24px, max(4px, calc(2.5vw - 21px)));
+  /* Wide markdown has only a 5vw outer gutter; center both 36px rails there up to the 24px viewport inset. */
+  --document-left-rail-inset: min(24px, max(4px, calc(2.5vw - 18px)));
+  --document-right-rail-inset: min(24px, max(4px, calc(2.5vw - 18px)));
   max-width: 90vw;
   padding-inline: 0;
 }
@@ -1007,7 +1005,7 @@
 .document--wide {
   /* Keep 24px outer viewport inset at desktop widths; pull in on narrow viewports to clear the iframe. */
   --document-left-rail-inset: 24px;
-  --document-right-rail-inset: min(24px, max(12px, calc(5vw - 22px)));
+  --document-right-rail-inset: min(24px, max(12px, calc(5vw - 18px)));
   display: flex;
   flex-direction: column;
   max-width: 90vw;
@@ -2372,10 +2370,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   padding: 0;
-  color: var(--fg);
+  color: var(--muted);
   background: transparent;
   border: 1px solid transparent;
   border-radius: 999px;
@@ -2385,7 +2383,7 @@
 
 .document__comment-inbox-button:hover {
   color: var(--full-contrast);
-  background: var(--rail-button-hover);
+  background: var(--surface-hover);
 }
 
 .document__comment-inbox-button[aria-pressed="true"] {
@@ -2397,7 +2395,7 @@
 
 .document__comment-inbox-button:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 1px;
+  outline-offset: 2px;
 }
 
 /* While the archived list is open, the same button shows a document icon to switch back */
@@ -2416,7 +2414,7 @@
 .document__comment-inbox-button::after {
   content: attr(data-tooltip);
   position: absolute;
-  right: calc(100% + 12px);
+  right: calc(100% + 8px);
   top: 50%;
   transform: translateY(-50%);
   padding: 4px 8px;
@@ -2439,8 +2437,8 @@
 
 .document__comment-inbox-badge {
   position: absolute;
-  top: -3px;
-  right: -3px;
+  top: -2px;
+  right: -2px;
   min-width: 16px;
   height: 16px;
   padding: 0 4px;
@@ -2449,7 +2447,6 @@
   font-size: 0.65rem;
   font-weight: 600;
   border-radius: 8px;
-  box-shadow: 0 0 0 1.5px var(--rail-track-bg);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2469,10 +2466,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   padding: 0;
-  color: var(--fg);
+  color: var(--muted);
   background: transparent;
   border: 1px solid transparent;
   border-radius: 999px;
@@ -2482,7 +2479,7 @@
 
 .document__comment-general-button:hover {
   color: var(--full-contrast);
-  background: var(--rail-button-hover);
+  background: var(--surface-hover);
 }
 
 .document__comment-general-button[aria-pressed="true"],
@@ -2495,13 +2492,13 @@
 
 .document__comment-general-button:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 1px;
+  outline-offset: 2px;
 }
 
 .document__comment-general-button::after {
   content: attr(data-tooltip);
   position: absolute;
-  right: calc(100% + 12px);
+  right: calc(100% + 8px);
   top: 50%;
   transform: translateY(-50%);
   padding: 4px 8px;
@@ -2528,8 +2525,8 @@
 
 .document__comment-general-badge {
   position: absolute;
-  top: -3px;
-  right: -3px;
+  top: -2px;
+  right: -2px;
   min-width: 16px;
   height: 16px;
   padding: 0 4px;
@@ -2538,7 +2535,6 @@
   font-size: 0.65rem;
   font-weight: 600;
   border-radius: 8px;
-  box-shadow: 0 0 0 1.5px var(--rail-track-bg);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2550,10 +2546,10 @@
 
 .document__general-comments-panel {
   position: fixed;
-  right: calc(var(--document-right-rail-inset) + 54px);
+  right: calc(var(--document-right-rail-inset) + 48px);
   top: 50%;
   transform: translateY(-50%);
-  width: min(360px, calc(100vw - var(--document-right-rail-inset) - 70px));
+  width: min(360px, calc(100vw - var(--document-right-rail-inset) - 64px));
   max-height: min(72vh, calc(100vh - 112px));
   display: flex;
   flex-direction: column;
@@ -2793,12 +2789,11 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  padding: 4px;
-  background: var(--rail-track-bg);
-  border: 1px solid var(--rail-track-border);
-  border-radius: 999px;
-  box-shadow: var(--rail-track-shadow);
+  gap: 6px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
   z-index: 40;
 }
 
@@ -2807,19 +2802,19 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   padding: 0;
   background: transparent;
   border: 1px solid transparent;
   border-radius: 999px;
-  color: var(--fg);
+  color: var(--muted);
   cursor: pointer;
   transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
 }
 
 .document__markdown-editor-floating-btn:hover {
-  background: var(--rail-button-hover);
+  background: var(--surface-hover);
   color: var(--full-contrast);
 }
 
@@ -2862,7 +2857,7 @@
 .document__markdown-editor-floating-btn::after {
   content: attr(data-tooltip);
   position: absolute;
-  right: calc(100% + 12px);
+  right: calc(100% + 8px);
   top: 50%;
   transform: translateY(-50%);
   padding: 4px 8px;
@@ -2886,10 +2881,10 @@
 }
 
 .document__markdown-editor-floating-divider {
-  width: 18px;
+  width: 20px;
   height: 1px;
   margin: 2px 0;
-  background: var(--rail-track-border);
+  background: var(--border-light);
 }
 
 .visually-hidden {

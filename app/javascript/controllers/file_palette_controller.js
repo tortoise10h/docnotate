@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 const DEBOUNCE_MS = 130
-const BADGE_LABELS = { markdown: "md", html: "html", org: "org" }
+const BADGE_LABELS = { markdown: "md", html: "html", org: "org", pdf: "pdf" }
 const SEPARATOR_PATTERN = /[\s\-_./\\]+/
 
 export default class extends Controller {

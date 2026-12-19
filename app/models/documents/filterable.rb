@@ -21,7 +21,7 @@ module Documents
       }
 
       scope :with_file_type, ->(file_type) {
-        if file_type.in?(%w[markdown html org])
+        if file_type.in?(%w[markdown html org pdf])
           where(file_type: file_type)
         else
           all

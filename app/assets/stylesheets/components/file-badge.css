@@ -30,6 +30,11 @@
   background: rgba(24, 133, 84, 0.05);
 }
 
+.file-badge--pdf {
+  color: var(--red);
+  background: rgba(194, 42, 30, 0.08);
+}
+
 .file-badge--other {
   color: var(--muted);
   background: var(--surface-hover);

@@ -21,6 +21,7 @@ module Documents
       MARKDOWN_EXTENSIONS = %w[.md .markdown .mdx].freeze
       HTML_EXTENSIONS = %w[.html .htm].freeze
       ORG_EXTENSIONS = %w[.org].freeze
+      PDF_EXTENSIONS = %w[.pdf].freeze
 
       def file_type_from_path(file_path)
         file_path = normalize_file_path(file_path) if respond_to?(:normalize_file_path)
@@ -32,6 +33,8 @@ module Documents
           "html"
         when *ORG_EXTENSIONS
           "org"
+        when *PDF_EXTENSIONS
+          "pdf"
         when ".txt"
           "text"
         else
@@ -40,7 +43,7 @@ module Documents
       end
 
       def supported_file?(file_path)
-        markdown_file?(file_path) || html_file?(file_path) || org_file?(file_path)
+        markdown_file?(file_path) || html_file?(file_path) || org_file?(file_path) || pdf_file?(file_path)
       end
 
       def markdown_file?(file_path)
@@ -56,6 +59,11 @@ module Documents
       def org_file?(file_path)
         file_path = normalize_file_path(file_path) if respond_to?(:normalize_file_path)
         ORG_EXTENSIONS.include?(File.extname(file_path).downcase)
+      end
+
+      def pdf_file?(file_path)
+        file_path = normalize_file_path(file_path) if respond_to?(:normalize_file_path)
+        PDF_EXTENSIONS.include?(File.extname(file_path).downcase)
       end
     end
   end

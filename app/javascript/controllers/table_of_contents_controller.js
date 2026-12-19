@@ -1,12 +1,21 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-    static targets = ["link", "toggle", "panel"]
-    static values = { html: Boolean }
+    static targets = ["link", "toggle", "panel", "list"]
+    static values = { html: Boolean, pdf: Boolean }
 
     connect() {
         this.onKeydown = (event) => {
             if (event.key === "Escape") this.close()
+        }
+
+        if (this.pdfValue) {
+            this.boundPdfOutline = (event) => this.renderPdfOutline(event.detail?.entries || [])
+            this.boundPdfPage = (event) => this.updatePdfActive(event.detail?.page)
+            document.addEventListener("pdf-viewer:outline", this.boundPdfOutline)
+            document.addEventListener("pdf-viewer:pageChange", this.boundPdfPage)
+            document.addEventListener("keydown", this.onKeydown)
+            return
         }
 
         // HTML files keep their headings inside the frame; positions arrive via updateFromFrame
@@ -34,6 +43,8 @@ export default class extends Controller {
     disconnect() {
         this.observer?.disconnect()
         document.removeEventListener("keydown", this.onKeydown)
+        if (this.boundPdfOutline) document.removeEventListener("pdf-viewer:outline", this.boundPdfOutline)
+        if (this.boundPdfPage) document.removeEventListener("pdf-viewer:pageChange", this.boundPdfPage)
     }
 
     open() {
@@ -55,6 +66,12 @@ export default class extends Controller {
 
     select(event) {
         event.preventDefault()
+
+        if (this.pdfValue) {
+            const page = Number(event.currentTarget.dataset.outlinePage)
+            if (Number.isFinite(page)) this.dispatch("navigate", { detail: { page } })
+            return
+        }
 
         if (this.htmlValue) {
             this.dispatch("navigate", { detail: { blockId: event.currentTarget.dataset.tableOfContentsHeadingId } })
@@ -82,6 +99,41 @@ export default class extends Controller {
         })
 
         this.setActiveLink(activeItem.link)
+    }
+
+    renderPdfOutline(entries) {
+        if (!this.hasListTarget || entries.length === 0) return
+
+        this.listTarget.replaceChildren()
+        entries.forEach(entry => {
+            const item = document.createElement("li")
+            const link = document.createElement("a")
+            link.href = `#pdf-page-${entry.page}`
+            link.className = `document__toc-item document__toc-item--level-${Math.min(entry.level || 1, 4)}`
+            link.dataset.action = "click->table-of-contents#select"
+            link.dataset.outlinePage = String(entry.page)
+            link.textContent = entry.title
+            item.append(link)
+            this.listTarget.append(item)
+        })
+        this.toggleTarget.hidden = false
+    }
+
+    updatePdfActive(page) {
+        if (!this.hasListTarget) return
+        const links = Array.from(this.listTarget.querySelectorAll("[data-outline-page]"))
+        let activeLink = null
+        links.forEach(link => {
+            const isActive = Number(link.dataset.outlinePage) === page
+            link.classList.toggle("document__toc-item--active", isActive)
+            if (isActive) {
+                link.setAttribute("aria-current", "location")
+                activeLink = link
+            } else {
+                link.removeAttribute("aria-current")
+            }
+        })
+        if (activeLink && !this.panelTarget.hidden) activeLink.scrollIntoView({ block: "nearest" })
     }
 
     updateActiveLink() {

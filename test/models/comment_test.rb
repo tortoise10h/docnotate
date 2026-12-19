@@ -103,6 +103,25 @@ class CommentTest < ActiveSupport::TestCase
     assert_includes invalid.errors[:highlight_color], "is not included in the list"
   end
 
+  test "normalizes anchor_data from a JSON string and rejects malformed JSON" do
+    document = Document.create!(file_path: "/tmp/pdf-anchor.pdf", content: nil, file_type: "pdf")
+    document.parse_ast_and_save!(metadata: Documents::AstParseable::ParseMetadata.new(size: 10, last_modified_at: Time.current, sha256: "abc"))
+
+    payload = { kind: "text", rects: [ { page: 1, x: 0.1, y: 0.2, w: 0.3, h: 0.02 } ] }
+    comment = document.comments.create!(
+      content: "PDF note", start_block_id: "page-1", end_block_id: "page-1",
+      start_offset: 0, end_offset: 4, selected_text: "Note", anchor_data: payload.to_json
+    )
+    assert_equal payload.deep_stringify_keys, comment.reload.anchor_data
+
+    serialized = document.comment_payload[:current].find { |entry| entry[:id] == comment.id }
+    assert_equal payload.deep_stringify_keys, serialized[:anchor_data]
+
+    invalid = document.comments.build(content: "Bad", start_block_id: "page-1", anchor_data: "{bad")
+    assert_not invalid.valid?
+    assert_includes invalid.errors[:anchor_data], "must be valid JSON"
+  end
+
   test "allows blank content for inline highlights but requires content for general comments" do
     document = Document.create!(file_path: "/tmp/doc.md", content: "# Hello", file_type: "markdown")
     document.parse_ast_and_save!(metadata: Documents::AstParseable::ParseMetadata.new(size: 100, last_modified_at: Time.current))

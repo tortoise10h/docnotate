@@ -1,0 +1,45 @@
+<div class="pdf-toolbar" data-controller="pdf-toolbar">
+  <div class="pdf-toolbar__page">
+    <label class="pdf-toolbar__page-label" for="pdf_page_input">Page</label>
+    <input class="pdf-toolbar__page-input"
+           id="pdf_page_input"
+           type="text"
+           inputmode="numeric"
+           value="1"
+           autocomplete="off"
+           aria-label="Page number"
+           data-pdf-toolbar-target="pageInput"
+           data-action="change->pdf-toolbar#jumpToPage keydown.enter->pdf-toolbar#jumpToPage">
+    <span class="pdf-toolbar__page-total">/ <span data-pdf-toolbar-target="pageTotal">—</span></span>
+  </div>
+  <span class="pdf-toolbar__sep" aria-hidden="true"></span>
+  <div class="pdf-toolbar__zoom">
+    <button type="button"
+            class="icon-button icon-button--sm"
+            data-action="click->pdf-toolbar#zoomOut"
+            data-tooltip="Zoom out"
+            aria-label="Zoom out">
+      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>
+    </button>
+    <span class="pdf-toolbar__zoom-label" data-pdf-toolbar-target="zoomLabel">100%</span>
+    <button type="button"
+            class="icon-button icon-button--sm"
+            data-action="click->pdf-toolbar#zoomIn"
+            data-tooltip="Zoom in"
+            aria-label="Zoom in">
+      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+  </div>
+  <span class="pdf-toolbar__sep pdf-toolbar__sep--fit" aria-hidden="true"></span>
+  <span class="pdf-toolbar__fit">
+    <select class="pdf-toolbar__fit-select"
+            data-pdf-toolbar-target="fitSelect"
+            data-action="change->pdf-toolbar#selectFitMode"
+            aria-label="Page fit">
+      <option value="fit-width">Fit width</option>
+      <option value="fit-page">Fit page</option>
+      <option value="custom" hidden>Custom</option>
+    </select>
+    <svg class="pdf-toolbar__fit-chevron" xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+  </span>
+</div>

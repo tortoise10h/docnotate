@@ -1,6 +1,8 @@
 <% content_for :body_class, "html-document-page" if @document.html? %>
-<div class="<%= class_names("document", "document--wide": @document.html?, "document--markdown": !@document.html?) %>"
-     data-controller="<%= class_names("scroll-to-top", "document-width": !@document.html?) %>">
+<% content_for :body_class, "pdf-document-page" if @document.pdf? %>
+<% pdf_snapshot = @version.content.is_a?(PdfContent) %>
+<div class="<%= class_names("document", "document--wide": @document.html?, "document--pdf": @document.pdf?, "document--markdown": !@document.html? && !@document.pdf?) %>"
+     data-controller="<%= class_names("scroll-to-top", "document-width": !@document.html? && !@document.pdf?) %>">
   <header class="document__header" data-scroll-to-top-target="header">
     <div class="document__leading">
       <%= link_to open_documents_path(file_path: @document.file_path),
@@ -21,8 +23,9 @@
     </div>
 
     <div class="document__actions">
+      <%= render "documents/pdf_toolbar" if pdf_snapshot %>
       <%= render "application/topbar_feedback" %>
-      <%= render "documents/width_toggle" unless @document.html? %>
+      <%= render "documents/width_toggle" unless @document.html? || @document.pdf? %>
 
       <% if @version.raw_content.present? %>
         <button class="icon-button icon-button--tooltip-end"
@@ -51,6 +54,23 @@
                 src="<%= document_content_path(@document, version_id: @version.id) %>/"
                 sandbox="allow-scripts"
                 title="<%= @document.display_name %> (<%= @version.version %>)"></iframe>
+      </div>
+    </div>
+  <% elsif pdf_snapshot %>
+    <div class="document__paper document__paper--pdf" id="document_paper"
+         data-controller="pdf-viewer"
+         data-pdf-viewer-readonly-value="true"
+         data-pdf-viewer-url-value="<%= document_content_path(@document, version_id: @version.id) %>"
+         data-pdf-viewer-worker-src-value="<%= Documents::PdfAssets::WORKER_SRC %>"
+         data-pdf-viewer-c-map-url-value="<%= Documents::PdfAssets::CMAP_URL %>"
+         data-pdf-viewer-standard-font-data-url-value="<%= Documents::PdfAssets::STANDARD_FONT_DATA_URL %>"
+         data-pdf-viewer-wasm-url-value="<%= Documents::PdfAssets::WASM_URL %>"
+         data-pdf-viewer-icc-url-value="<%= Documents::PdfAssets::ICC_URL %>">
+      <div class="pdf-viewer" data-view="document">
+        <div class="pdf-viewer__status" data-pdf-viewer-target="status" hidden></div>
+        <div class="pdf-viewer__scroll" data-pdf-viewer-target="scroller">
+          <div class="pdf-viewer__pages" data-pdf-viewer-target="pages"></div>
+        </div>
       </div>
     </div>
   <% else %>

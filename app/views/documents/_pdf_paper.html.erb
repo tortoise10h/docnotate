@@ -1,0 +1,67 @@
+<div class="document__paper document__paper--pdf" id="document_paper"
+     data-controller="text-selection pdf-viewer comment-highlight comment-copy comment-popover general-comments document-view"
+     data-document-id="<%= @document.id %>"
+     data-comment-highlight-remote-value="true"
+     data-comment-copy-remote-value="true"
+     data-comment-popover-remote-value="true"
+     data-pdf-viewer-document-id-value="<%= @document.id %>"
+     data-pdf-viewer-url-value="<%= document_content_path(@document) %>"
+     data-pdf-viewer-metadata-url-value="<%= document_pdf_metadata_path(@document) %>"
+     data-pdf-viewer-worker-src-value="<%= Documents::PdfAssets::WORKER_SRC %>"
+     data-pdf-viewer-c-map-url-value="<%= Documents::PdfAssets::CMAP_URL %>"
+     data-pdf-viewer-standard-font-data-url-value="<%= Documents::PdfAssets::STANDARD_FONT_DATA_URL %>"
+     data-pdf-viewer-wasm-url-value="<%= Documents::PdfAssets::WASM_URL %>"
+     data-pdf-viewer-icc-url-value="<%= Documents::PdfAssets::ICC_URL %>"
+     data-action="comment-create:reset->text-selection#hideButton
+                 general-comment-create:reset->general-comments#resetCreateForm
+                 comment-highlight:reload->comment-highlight#reloadFromSource
+                 comment-highlight:reload->comment-copy#loadComments
+                 comment-highlight:reload->comment-popover#reload
+                 comment-highlight:reload->general-comments#reloadFromSource
+                 comment-highlight:reload->pdf-viewer#reloadFromSource
+                 comment-highlight:show->comment-popover#show
+                 comment-highlight:scrollTo->pdf-viewer#scrollToComment
+                 comment-highlight:showArchived->document-view#showArchived
+                 comment-highlight:showArchived->general-comments#close
+                 document-view:show-document->document-view#showDocument
+                 comment-popover:hide->comment-popover#hide
+                 comment-popover:colorPreview->pdf-viewer#previewCommentColor
+                 comment-popover:closed->pdf-viewer#unfocusComment
+                 comment-popover:closed->comment-highlight#clearActiveMarks
+                 pdf-viewer:selection->text-selection#showFromFrame
+                 pdf-viewer:selectionMoved->text-selection#moveFromFrame
+                 pdf-viewer:pointerdown->text-selection#hideButton
+                 pdf-viewer:marksApplied->comment-highlight#receiveMarks
+                 pdf-viewer:marksApplied->comment-copy#receiveAnchors
+                 pdf-viewer:markClick->comment-highlight#openFromFrame
+                 pdf-viewer:markRect->comment-popover#reposition
+                 table-of-contents:navigate@window->pdf-viewer#scrollToPage
+                 text-selection:colorChanged->pdf-viewer#setSelectionColor
+                 text-selection:hidden->pdf-viewer#clearSelection">
+  <div data-text-selection-target="content" hidden></div>
+
+  <%= render "documents/selection_form", document: @document %>
+
+  <%= render "comments/popover", document: @document %>
+
+  <%= render "comments/general_panel", document: @document, general_comments: @general_comments %>
+
+  <%= render "documents/comment_nav",
+             archived_comments_by_version: @archived_comments_by_version,
+             unresolved_archived_count: @unresolved_archived_count,
+             general_comments_count: @general_comments.size,
+             show_inbox: true %>
+
+  <%= render "comments/payload_source", comment_payload: @comment_payload %>
+
+  <div class="pdf-viewer" data-document-view-target="panel" data-view="document" data-comment-popover-target="content">
+    <div class="pdf-viewer__status" data-pdf-viewer-target="status" hidden></div>
+    <div class="pdf-viewer__scroll" data-pdf-viewer-target="scroller">
+      <div class="pdf-viewer__pages" data-pdf-viewer-target="pages"></div>
+    </div>
+  </div>
+
+  <div class="document__archived-panel pdf-archived-panel" data-document-view-target="panel" data-view="archived" hidden>
+    <%= render "comments/archived", document: @document, archived_comments_by_version: @archived_comments_by_version %>
+  </div>
+</div>

@@ -136,8 +136,9 @@ module Documents
         raise ArgumentError, "File does not exist" unless File.exist?(file_path)
 
         file_path = File.realpath(file_path)
-        content = File.read(file_path)
         file_type = file_type_from_path(file_path)
+        pdf = file_type == "pdf"
+        content = pdf ? nil : File.read(file_path)
         file_stats = File.stat(file_path)
         file_mtime = file_stats.mtime.change(nsec: file_stats.mtime.usec * 1000)
 
@@ -153,9 +154,15 @@ module Documents
         )
         document.last_opened_at = Time.current if touch_last_opened
 
-        if document.save
-          metadata = AstParseable::ParseMetadata.new(size: file_stats.size, last_modified_at: file_mtime)
-          document.parse_ast_and_save!(metadata: metadata) if need_parse
+        if document.save && need_parse
+          sha256 = pdf ? Digest::SHA256.file(file_path).hexdigest : nil
+          metadata = AstParseable::ParseMetadata.new(size: file_stats.size, last_modified_at: file_mtime, sha256: sha256)
+
+          if pdf && current_version&.content.is_a?(PdfContent) && current_version.content.sha256 == sha256
+            current_version.update_columns(last_modified_at: file_mtime, size: file_stats.size)
+          else
+            document.parse_ast_and_save!(metadata: metadata)
+          end
         end
 
         document

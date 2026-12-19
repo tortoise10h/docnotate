@@ -713,18 +713,18 @@
   position: fixed;
   top: 50%;
   left: var(--document-left-rail-inset);
+  display: flex;
+  flex-direction: column;
   width: 244px;
   max-height: calc(100vh - 112px);
-  padding: 12px;
-  overflow-y: auto;
+  padding: 0;
+  overflow: hidden;
   z-index: 35;
   background: var(--bg);
   border: 1px solid var(--border-light);
   border-radius: 12px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
   transform: translateY(-50%);
-  scrollbar-color: var(--border) transparent;
-  scrollbar-width: thin;
 }
 
 .document__toc-panel[hidden] {
@@ -732,14 +732,21 @@
 }
 
 .document__toc-header {
-  position: sticky;
-  top: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 8px;
-  padding: 0 8px;
+  flex-shrink: 0;
+  padding: 12px 20px 8px;
   background: var(--bg);
+}
+
+.document__toc-panel > nav {
+  min-height: 0;
+  padding: 0 12px 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--border) transparent;
+  scrollbar-width: thin;
 }
 
 .document__toc-heading {
@@ -1016,6 +1023,51 @@
 .document--markdown .document__comment-card,
 .document--markdown .document__comment-popover {
   z-index: 40;
+}
+
+/* PDF files use a reading canvas sized to the page with the shared comment chrome beside it. */
+.document--pdf {
+  max-width: 1080px;
+}
+
+.document__paper.document__paper--pdf {
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.document__paper--pdf .pdf-archived-panel {
+  min-height: 480px;
+}
+
+/* The PDF page scrolls under the header, so the header mask must span the full viewport. */
+html:has(.pdf-document-page) {
+  overflow-x: clip;
+}
+
+.pdf-document-page {
+  overflow-x: clip;
+}
+
+.pdf-document-page .document__header {
+  background: transparent;
+  border-bottom-color: transparent;
+}
+
+.pdf-document-page .document__header::before {
+  left: 50%;
+  right: auto;
+  width: 100vw;
+  box-sizing: border-box;
+  border-bottom: 1px solid transparent;
+  transform: translateX(-50%);
+}
+
+.pdf-document-page .document__header--scrolled::before {
+  border-bottom-color: var(--border-light);
 }
 
 /* HTML files get a wider canvas so their own layouts (dashboards, charts) fit */

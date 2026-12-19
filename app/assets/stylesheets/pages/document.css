@@ -1018,6 +1018,19 @@
   z-index: 40;
 }
 
+/* PDF files get a wide reading canvas with margin notes beside the pages */
+.document--pdf {
+  max-width: 1320px;
+}
+
+.document__paper--pdf {
+  padding: 20px 24px 28px;
+}
+
+.document__paper--pdf .pdf-archived-panel {
+  min-height: 480px;
+}
+
 /* HTML files get a wider canvas so their own layouts (dashboards, charts) fit */
 .document--wide {
   /* Keep 24px outer viewport inset at desktop widths; pull in on narrow viewports to clear the iframe. */

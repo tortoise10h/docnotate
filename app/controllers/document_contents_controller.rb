@@ -44,10 +44,10 @@ class DocumentContentsController < ApplicationController
   end
 
   def pdf_path_for(version)
-    if version.id == @document.current_version_id
-      @document.file_path if Document.pdf_file?(@document.file_path)
-    elsif version.pdf_snapshot?
+    if version.saved? && version.pdf_snapshot?
       version.pdf_snapshot_path
+    elsif version.id == @document.current_version_id
+      @document.file_path if Document.pdf_file?(@document.file_path)
     end
   end
 

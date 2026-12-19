@@ -14,8 +14,16 @@ class DocumentVersion < ApplicationRecord
     comments.update_all(is_resolved: resolved)
   end
 
+  def self.pdf_snapshot_root
+    if Rails.env.test?
+      Rails.root.join("storage", "pdf_versions_test", Process.pid.to_s)
+    else
+      Rails.root.join("storage", "pdf_versions")
+    end
+  end
+
   def pdf_snapshot_path
-    Rails.root.join("storage", "pdf_versions", document_id.to_s, "#{id}.pdf")
+    self.class.pdf_snapshot_root.join(document_id.to_s, "#{id}.pdf")
   end
 
   def pdf_snapshot?

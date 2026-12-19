@@ -37,7 +37,7 @@ module Documents
       end
       HtmlContent.where(id: html_content_ids).delete_all if html_content_ids.any?
       PdfContent.where(id: pdf_content_ids).delete_all if pdf_content_ids.any?
-      FileUtils.rm_rf(Rails.root.join("storage", "pdf_versions", id.to_s))
+      FileUtils.rm_rf(DocumentVersion.pdf_snapshot_root.join(id.to_s))
     end
   end
 end

@@ -49,6 +49,7 @@ Rails.application.routes.draw do
     resources :versions, only: [ :create, :show ], module: :documents
     resources :comments, only: [ :create, :destroy, :update ] do
       resource :resolver, only: [ :update ], controller: "resolver", module: :comments
+      resource :reanchor, only: [ :update ], controller: "reanchor", module: :comments
     end
     resource :version_resolver, only: [ :update ], controller: "version_resolver", module: :comments
   end

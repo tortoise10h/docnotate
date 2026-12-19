@@ -1,0 +1,23 @@
+<div class="pdf-viewer__toolbar">
+  <div class="pdf-viewer__page-control">
+    <label class="pdf-viewer__page-label" for="pdf_page_input">Page</label>
+    <input class="pdf-viewer__page-input"
+           id="pdf_page_input"
+           type="text"
+           inputmode="numeric"
+           value="1"
+           autocomplete="off"
+           aria-label="Page number"
+           data-pdf-viewer-target="pageInput"
+           data-action="change->pdf-viewer#jumpToPage keydown.enter->pdf-viewer#jumpToPage">
+    <span class="pdf-viewer__page-total">/ <span data-pdf-viewer-target="pageTotal">0</span></span>
+  </div>
+  <span class="pdf-viewer__toolbar-sep" aria-hidden="true"></span>
+  <div class="pdf-viewer__zoom-controls">
+    <button type="button" class="pdf-viewer__tool-btn" data-action="click->pdf-viewer#zoomOut" aria-label="Zoom out" title="Zoom out">−</button>
+    <span class="pdf-viewer__zoom-label" data-pdf-viewer-target="zoomLabel">100%</span>
+    <button type="button" class="pdf-viewer__tool-btn" data-action="click->pdf-viewer#zoomIn" aria-label="Zoom in" title="Zoom in">+</button>
+    <button type="button" class="pdf-viewer__tool-btn pdf-viewer__tool-btn--labeled" data-action="click->pdf-viewer#fitWidth">Fit width</button>
+    <button type="button" class="pdf-viewer__tool-btn pdf-viewer__tool-btn--labeled" data-action="click->pdf-viewer#fitPage">Fit page</button>
+  </div>
+</div>

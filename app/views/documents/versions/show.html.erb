@@ -1,3 +1,4 @@
+<% content_for :title, @document.display_name %>
 <% content_for :body_class, "html-document-page" if @document.html? %>
 <% content_for :body_class, "pdf-document-page" if @document.pdf? %>
 <% pdf_snapshot = @version.content.is_a?(PdfContent) %>

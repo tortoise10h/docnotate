@@ -121,10 +121,54 @@ class DocumentsTest < ActionDispatch::IntegrationTest
     assert document.present?
     assert_response :success
     assert_select ".document__title", File.basename(file.path)
+    assert_select "title", "#{document.display_name} · Docnotate"
     assert_select ".document__editor [data-editor-open-target='button']"
     assert_select "[data-editor-open-configured='false']"
   ensure
     file.unlink
+  end
+
+  test "uses the document display name in the page title on direct show and defaults to app name elsewhere" do
+    document = create_document("original.md")
+
+    get document_path(document)
+
+    assert_redirected_to open_documents_path(file_path: document.file_path)
+    follow_redirect!
+    assert_select "title", "#{document.display_name} · Docnotate"
+
+    patch document_path(document), params: { document: { name: "Renamed doc" } }, as: :turbo_stream
+
+    assert_response :ok
+    assert_match %r{action="update" target="document_title"}, response.body
+    assert_match "Renamed doc · Docnotate", response.body
+
+    get root_path
+    assert_select "title", "Docnotate"
+
+    get documents_path
+    assert_select "title", "Docnotate"
+  end
+
+  test "uses each document's own display name in the page title" do
+    alpha = Tempfile.new([ "alpha-tab-title", ".md" ])
+    alpha.write("# Alpha")
+    alpha.close
+    beta = Tempfile.new([ "beta-tab-title", ".md" ])
+    beta.write("# Beta")
+    beta.close
+
+    get open_documents_path, params: { file_path: alpha.path }
+    alpha_document = Document.find_by!(file_path: File.realpath(alpha.path))
+    assert_select "title", "#{alpha_document.display_name} · Docnotate"
+
+    get open_documents_path, params: { file_path: beta.path }
+    beta_document = Document.find_by!(file_path: File.realpath(beta.path))
+    assert_select "title", "#{beta_document.display_name} · Docnotate"
+    assert_not_equal alpha_document.display_name, beta_document.display_name
+  ensure
+    alpha&.unlink
+    beta&.unlink
   end
 
   test "wires document-view panels for document content and previous comments in markdown" do

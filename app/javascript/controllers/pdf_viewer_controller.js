@@ -3,7 +3,6 @@ import {
     PDF_HIGHLIGHT_COLORS,
     anchorRects,
     collapseWhitespace,
-    commentPageNumber,
     compactText,
     computePageOffsets,
     extractContext,
@@ -25,7 +24,7 @@ const PAGE_TOP_OFFSET = 116
 const DEFAULT_COLOR = "green"
 
 export default class extends Controller {
-    static targets = ["status", "pages", "scroller", "notes", "pageInput", "pageTotal", "zoomLabel"]
+    static targets = ["status", "pages", "scroller", "pageInput", "pageTotal", "zoomLabel"]
     static values = {
         url: String,
         workerSrc: String,
@@ -65,7 +64,6 @@ export default class extends Controller {
         this.numPages = 0
         this.scrollTick = false
         this.resizeTimer = null
-        this.marginFrame = null
 
         this.loadCommentsFromPayload()
         this.bindEvents()
@@ -77,7 +75,6 @@ export default class extends Controller {
         this.aborted = true
         this.abortController?.abort()
         clearTimeout(this.resizeTimer)
-        if (this.marginFrame) cancelAnimationFrame(this.marginFrame)
         this.observer?.disconnect()
         this.pageViews.forEach(view => {
             try { view.renderTask?.cancel() } catch {}
@@ -374,7 +371,6 @@ export default class extends Controller {
         this.updateZoomLabel()
         this.renderNearbyPages()
         this.updatePageCounter()
-        this.renderMarginNotes()
     }
 
     zoomIn() {
@@ -545,7 +541,6 @@ export default class extends Controller {
                 view.textLayer = textLayer
                 this.rememberRendered(num)
                 this.renderPageHighlights(num)
-                this.positionMarginNotes()
                 await this.resolveCommentsOnPage(num)
                 if (this.focusedCommentId != null) this.reportFocusedRect()
             } catch (error) {
@@ -677,14 +672,12 @@ export default class extends Controller {
         const ordered = readingOrder(this.placeableComments())
         const ids = ordered.map(comment => comment.id)
         this.dispatch("marksApplied", { detail: { markedIds: ids, anchoredIds: ids } })
-        this.renderMarginNotes()
     }
 
     reloadFromSource() {
         if (this.readonlyValue) return
         this.loadCommentsFromPayload()
         this.renderAllHighlights()
-        this.renderMarginNotes()
         this.resolvePendingAnchors()
         this.dispatchMarksApplied()
         if (this.focusedCommentId != null && !this.comments.some(comment => comment.id === this.focusedCommentId)) {
@@ -714,7 +707,6 @@ export default class extends Controller {
             this.activeId = null
             this.focusedCommentId = null
             this.renderAllHighlights()
-            this.renderMarginNotes()
         }
     }
 
@@ -872,7 +864,6 @@ export default class extends Controller {
         this.activeId = comment.id
         this.focusedCommentId = comment.id
         this.renderAllHighlights()
-        this.renderMarginNotes()
         const viewportRect = this.viewportRectFor(rect.page, rect)
         this.dispatch("markClick", { detail: { commentId: comment.id, rect: viewportRect } })
     }
@@ -881,7 +872,6 @@ export default class extends Controller {
         this.focusedCommentId = null
         this.activeId = null
         this.renderAllHighlights()
-        this.renderMarginNotes()
     }
 
     previewCommentColor(event) {
@@ -891,7 +881,6 @@ export default class extends Controller {
         if (!comment) return
         comment.highlight_color = color
         this.renderAllHighlights()
-        this.renderMarginNotes()
     }
 
     scrollToComment(event) {
@@ -902,7 +891,6 @@ export default class extends Controller {
         this.activeId = commentId
         this.focusedCommentId = commentId
         this.renderAllHighlights()
-        this.renderMarginNotes()
 
         const first = (comment.rects || [])[0]
         if (!first) return
@@ -1077,7 +1065,6 @@ export default class extends Controller {
 
         this.renderPageHighlights(pageNumber)
         this.renderAllHighlights()
-        this.renderMarginNotes()
         this.dispatchMarksApplied()
         this.reportFocusedRect()
 
@@ -1129,97 +1116,7 @@ export default class extends Controller {
             this.dispatch("markRect", { detail: { commentId: comment.id, rect: null } })
         }
         this.renderAllHighlights()
-        this.renderMarginNotes()
         this.dispatchMarksApplied()
-    }
-
-    // ---------- margin notes ----------
-    renderMarginNotes() {
-        if (!this.hasNotesTarget) return
-        const notes = this.notesTarget
-        notes.replaceChildren()
-
-        if (this.readonlyValue) return
-        const comments = readingOrder(this.placeableComments())
-        if (comments.length === 0) {
-            const empty = document.createElement("p")
-            empty.className = "pdf-notes__empty"
-            empty.textContent = "Select text on a page to add a highlight or note."
-            notes.append(empty)
-            return
-        }
-
-        for (const comment of comments) {
-            const color = highlightColorFor(comment)
-            const card = document.createElement("button")
-            card.type = "button"
-            card.className = `pdf-notes__card pdf-notes__card--${color}${this.activeId === comment.id ? " pdf-notes__card--active" : ""}`
-            card.dataset.commentId = String(comment.id)
-
-            const meta = document.createElement("span")
-            meta.className = "pdf-notes__meta"
-            const pageBadge = document.createElement("span")
-            pageBadge.className = "pdf-notes__page"
-            pageBadge.textContent = `p. ${comment.rects[0]?.page ?? commentPageNumber(comment) ?? 1}`
-            const dot = document.createElement("span")
-            dot.className = "pdf-notes__dot"
-            dot.setAttribute("aria-hidden", "true")
-            meta.append(pageBadge, dot)
-
-            const quote = document.createElement("span")
-            quote.className = "pdf-notes__quote"
-            quote.textContent = `“${comment.selected_text || ""}”`
-
-            const body = document.createElement("span")
-            const trimmed = (comment.content || "").trim()
-            body.className = `pdf-notes__body${trimmed ? "" : " pdf-notes__body--empty"}`
-            body.textContent = trimmed || "Highlight only"
-
-            card.append(meta, quote, body)
-            card.addEventListener("click", () => this.openFromMargin(comment))
-            notes.append(card)
-        }
-        this.positionMarginNotes()
-    }
-
-    positionMarginNotes() {
-        if (!this.hasNotesTarget || this.readonlyValue) return
-        if (this.marginFrame) cancelAnimationFrame(this.marginFrame)
-        this.marginFrame = requestAnimationFrame(() => {
-            this.marginFrame = null
-            const notes = this.notesTarget
-            if (!notes.isConnected || notes.hidden) return
-            const notesRect = notes.getBoundingClientRect()
-            if (notesRect.width === 0) return
-            const cards = Array.from(notes.querySelectorAll(".pdf-notes__card"))
-            let lastBottom = 0
-            for (const card of cards) {
-                const id = Number(card.dataset.commentId)
-                const comment = this.comments.find(entry => entry.id === id)
-                const first = (comment?.rects || [])[0]
-                if (!first) continue
-                const pageEl = this.pageElements.get(first.page)
-                if (!pageEl) continue
-                const pageRect = pageEl.getBoundingClientRect()
-                let top = pageRect.top - notesRect.top + first.y * pageRect.height - 4
-                top = Math.max(0, top)
-                if (top < lastBottom + 12) top = lastBottom + 12
-                card.style.top = `${Math.round(top)}px`
-                lastBottom = top + card.offsetHeight
-            }
-        })
-    }
-
-    openFromMargin(comment) {
-        if (!comment || (comment.rects || []).length === 0) return
-        const first = comment.rects[0]
-        this.scrollToRect(first)
-        this.renderPage(first.page)
-        this.openComment(comment, first)
-        requestAnimationFrame(() => {
-            this.reportFocusedRect()
-            setTimeout(() => this.reportFocusedRect(), 320)
-        })
     }
 
     // ---------- outline ----------
@@ -1301,11 +1198,7 @@ export default class extends Controller {
                 if (Math.abs(next - this.zoom) > 0.002) {
                     this.zoom = next
                     this.rerenderAtNewZoom(anchor)
-                } else {
-                    this.renderMarginNotes()
                 }
-            } else {
-                this.renderMarginNotes()
             }
         }, 120)
     }

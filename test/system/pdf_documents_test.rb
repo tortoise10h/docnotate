@@ -32,7 +32,8 @@ class PdfDocumentsSystemTest < ApplicationSystemTestCase
     refresh
 
     assert_selector ".pdf-viewer__highlight-rect", wait: 15
-    assert_selector ".pdf-notes__card", text: "Saved PDF note"
+    assert_selector "[data-comment-highlight-target='navTotal']", text: "1", wait: 10
+    assert_selector ".document__comment-copy", visible: true
 
     page.execute_script(<<~JS)
       const rect = document.querySelector(".pdf-viewer__highlight-rect--green")
@@ -125,6 +126,6 @@ class PdfDocumentsSystemTest < ApplicationSystemTestCase
 
     refresh
     assert_selector ".pdf-viewer__highlight-rect--yellow", wait: 15
-    assert_selector ".pdf-notes__card", text: "Highlight only"
+    assert_selector "[data-comment-highlight-target='navTotal']", text: "1", wait: 10
   end
 end

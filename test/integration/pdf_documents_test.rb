@@ -13,7 +13,8 @@ class PdfDocumentsTest < ActionDispatch::IntegrationTest
       assert_select ".document--pdf"
       assert_select "#document_paper[data-pdf-viewer-url-value=?]", document_content_path(document)
       assert_select "#document_paper .pdf-viewer__toolbar"
-      assert_select "#document_paper .pdf-notes"
+      assert_select "#document_paper .pdf-notes", count: 0
+      assert_select "#document_paper .document__comment-nav"
       assert_select "#document_paper[data-comment-highlight-remote-value='true'][data-comment-popover-remote-value='true']"
       assert_select "button[aria-label='Wide view']", count: 0
       assert_select ".document__toc[data-table-of-contents-pdf-value='true']"

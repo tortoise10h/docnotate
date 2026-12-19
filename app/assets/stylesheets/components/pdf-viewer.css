@@ -154,14 +154,7 @@
   min-width: 0;
 }
 
-.pdf-viewer__layout {
-  display: flex;
-  align-items: stretch;
-  gap: 24px;
-}
-
 .pdf-viewer__scroll {
-  flex: 1 1 auto;
   min-width: 0;
   padding: 18px 12px 32px;
   background: var(--bg);
@@ -319,123 +312,6 @@
 
 .pdf-viewer__text-layer br::selection {
   background: transparent;
-}
-
-.pdf-notes {
-  position: relative;
-  flex: 0 0 280px;
-  width: 280px;
-  min-height: 120px;
-}
-
-.pdf-notes__empty {
-  margin: 0;
-  padding: 12px 13px;
-  color: var(--muted);
-  font-size: 0.75rem;
-  line-height: 1.5;
-  background: var(--surface-subtle);
-  border: 1px dashed var(--border);
-  border-radius: 10px;
-}
-
-.pdf-notes__card {
-  position: absolute;
-  top: 0;
-  left: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  width: 100%;
-  padding: 10px 11px;
-  color: var(--fg);
-  font: inherit;
-  text-align: left;
-  background: var(--pre-bg);
-  border: 1px solid var(--border-light);
-  border-left: 3px solid var(--pdf-note-color, var(--highlight-green-border));
-  border-radius: 9px;
-  box-shadow: 0 2px 8px rgba(25, 29, 38, 0.05);
-  cursor: pointer;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-}
-
-.pdf-notes__card:hover {
-  border-color: var(--border);
-  box-shadow: 0 6px 18px rgba(25, 29, 38, 0.08);
-}
-
-.pdf-notes__card--active {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 16%, transparent), 0 8px 22px rgba(25, 29, 38, 0.1);
-}
-
-.pdf-notes__card--green {
-  --pdf-note-color: var(--highlight-green-border);
-}
-
-.pdf-notes__card--yellow {
-  --pdf-note-color: var(--highlight-yellow-border);
-}
-
-.pdf-notes__card--blue {
-  --pdf-note-color: var(--highlight-blue-border);
-}
-
-.pdf-notes__card--red {
-  --pdf-note-color: var(--highlight-red-border);
-}
-
-.pdf-notes__card--violet {
-  --pdf-note-color: var(--highlight-violet-border);
-}
-
-.pdf-notes__meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.pdf-notes__page {
-  color: var(--muted);
-  font-family: var(--mono-font);
-  font-size: 0.6875rem;
-}
-
-.pdf-notes__dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  background: var(--pdf-note-color);
-}
-
-.pdf-notes__quote {
-  padding-left: 8px;
-  color: var(--fg);
-  font-family: var(--title-font);
-  font-size: 0.8125rem;
-  font-style: italic;
-  line-height: 1.4;
-  border-left: 2px solid var(--pdf-note-color);
-}
-
-.pdf-notes__body {
-  color: var(--full-contrast);
-  font-size: 0.8125rem;
-  line-height: 1.45;
-  white-space: pre-wrap;
-}
-
-.pdf-notes__body--empty {
-  color: var(--muted);
-  font-style: italic;
-}
-
-@media (max-width: 1080px) {
-  .pdf-notes {
-    display: none;
-  }
 }
 
 @media (max-width: 640px) {

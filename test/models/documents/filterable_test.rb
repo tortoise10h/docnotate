@@ -21,11 +21,14 @@ class Documents::FilterableTest < ActiveSupport::TestCase
   end
 
   test "with_file_type filters by type and ignores unknown values" do
+    pdf = Document.create!(file_path: "/notes/report.pdf", content: nil, file_type: "pdf")
+
     assert_equal [@markdown, @renamed].map(&:id).sort, Document.with_file_type("markdown").ids.sort
     assert_equal [@html.id], Document.with_file_type("html").ids
     assert_equal [@org.id], Document.with_file_type("org").ids
-    assert_equal 4, Document.with_file_type("pdf").count
-    assert_equal 4, Document.with_file_type(nil).count
+    assert_equal [pdf.id], Document.with_file_type("pdf").ids
+    assert_equal 5, Document.with_file_type("unknown").count
+    assert_equal 5, Document.with_file_type(nil).count
   end
 
   test "matching_title treats space, hyphen, underscore, dot, and slash as equivalent separators" do

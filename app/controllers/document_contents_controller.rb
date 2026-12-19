@@ -12,6 +12,8 @@ class DocumentContentsController < ApplicationController
     case version&.content
     when HtmlContent
       render html: HtmlFrameDocument.new(version.content.annotated_html).to_html.html_safe, layout: false
+    when PdfContent
+      serve_pdf(version)
     else
       head :not_found
     end
@@ -28,6 +30,26 @@ class DocumentContentsController < ApplicationController
   end
 
   private
+
+  def serve_pdf(version)
+    path = pdf_path_for(version)
+    return head :not_found unless path && File.file?(path)
+
+    response.headers["Content-Security-Policy"] = "sandbox"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+
+    if stale?(etag: version.content.sha256, last_modified: version.last_modified_at, public: false)
+      send_file path, type: "application/pdf", disposition: "inline"
+    end
+  end
+
+  def pdf_path_for(version)
+    if version.id == @document.current_version_id
+      @document.file_path if Document.pdf_file?(@document.file_path)
+    elsif version.pdf_snapshot?
+      version.pdf_snapshot_path
+    end
+  end
 
   def set_document
     @document = Document.find(params[:document_id])

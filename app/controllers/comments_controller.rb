@@ -58,7 +58,8 @@ class CommentsController < ApplicationController
       :end_offset,
       :selected_text,
       :prefix_text,
-      :postfix_text
+      :postfix_text,
+      :anchor_data
     )
   end
 end

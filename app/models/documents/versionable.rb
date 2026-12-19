@@ -1,3 +1,5 @@
+require "fileutils"
+
 module Documents
   module Versionable
     extend ActiveSupport::Concern
@@ -10,10 +12,16 @@ module Documents
       raise ArgumentError, "No active version to save" unless current_version
       return false if current_version.saved?
 
-      current_version.update!(
-        saved_at: Time.current,
-        raw_content: content
-      )
+      if pdf?
+        raise ArgumentError, "File no longer exists on disk" unless exists_on_disk?
+
+        snapshot_path = current_version.pdf_snapshot_path
+        FileUtils.mkdir_p(snapshot_path.dirname)
+        FileUtils.cp(file_path, snapshot_path)
+        current_version.update!(saved_at: Time.current, raw_content: nil)
+      else
+        current_version.update!(saved_at: Time.current, raw_content: content)
+      end
       true
     end
   end

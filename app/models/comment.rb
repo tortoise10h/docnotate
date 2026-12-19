@@ -18,8 +18,20 @@ class Comment < ApplicationRecord
   validates :highlight_color, inclusion: { in: HIGHLIGHT_COLORS }
 
   validate :document_version_matches_document
+  validate :anchor_data_must_be_valid
 
   before_validation :ensure_version_and_document_consistency, on: :create
+
+  def anchor_data=(value)
+    if value.is_a?(String)
+      value = value.strip.presence
+      value = JSON.parse(value) if value
+    end
+    super(value)
+  rescue JSON::ParserError
+    @invalid_anchor_data = true
+    super(nil)
+  end
 
   def general? = start_block_id.blank?
 
@@ -41,5 +53,13 @@ class Comment < ApplicationRecord
     return unless document_version && document
 
     errors.add(:document_version_id, "must belong to the same document") if document_version.document_id != document_id
+  end
+
+  def anchor_data_must_be_valid
+    if @invalid_anchor_data
+      errors.add(:anchor_data, "must be valid JSON")
+    elsif !anchor_data.nil? && !anchor_data.is_a?(Hash)
+      errors.add(:anchor_data, "must be an object")
+    end
   end
 end

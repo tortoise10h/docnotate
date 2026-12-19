@@ -44,6 +44,7 @@ class Documents::VersionsControllerTest < ActionDispatch::IntegrationTest
       get document_version_url(document, v1)
 
       assert_response :success
+      assert_select "title", "#{document.display_name} · Docnotate"
       assert_match "Snapshot Title", response.body
       assert_match "Preserved paragraph.", response.body
       assert_no_match "Changed Title", response.body

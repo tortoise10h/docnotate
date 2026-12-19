@@ -1,3 +1,4 @@
+<% content_for :title, @document.display_name %>
 <% content_for :body_class, "html-document-page" if @document.html? %>
 <div class="<%= class_names("document", "document--wide": @document.html?, "document--markdown": !@document.html?) %>"
      data-controller="<%= class_names("scroll-to-top", "document-width": !@document.html?) %>">

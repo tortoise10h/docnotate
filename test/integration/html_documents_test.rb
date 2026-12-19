@@ -124,6 +124,8 @@ class HtmlDocumentsTest < ActionDispatch::IntegrationTest
     File.binwrite(File.join(dir, "diagram.png"), "PNG")
     File.write(File.join(dir, "secret.html"), "<p>secret</p>")
     File.write(File.join(root, "outside.css"), "body {}")
+    File.binwrite(File.join(dir, ".secret.png"), "SECRET")
+    File.symlink(File.join(root, "outside.css"), File.join(dir, "linked.png"))
 
     get open_documents_path, params: { file_path: File.join(dir, "report.html") }
     document = Document.find_by!(file_path: File.realpath(File.join(dir, "report.html")))
@@ -131,12 +133,30 @@ class HtmlDocumentsTest < ActionDispatch::IntegrationTest
     get document_content_asset_path(document, "diagram.png")
     assert_response :success
     assert_equal "PNG", response.body
-    assert_equal "sandbox allow-scripts", response.headers["Content-Security-Policy"]
+    assert_equal "image/png", response.headers["Content-Type"]
+    assert_includes response.headers["Content-Disposition"], "inline"
+    assert_equal "default-src 'none'; sandbox", response.headers["Content-Security-Policy"]
+    assert_equal "nosniff", response.headers["X-Content-Type-Options"]
+    assert_includes response.headers["Cache-Control"], "no-cache"
+    etag = response.headers["ETag"]
+    assert etag.present?
+
+    get document_content_asset_path(document, "diagram.png"), headers: { "If-None-Match" => etag }
+    assert_response :not_modified
 
     get document_content_asset_path(document, "../outside.css")
     assert_response :not_found
 
     get document_content_asset_path(document, "secret.html")
+    assert_response :not_found
+
+    get document_content_asset_path(document, ".secret.png")
+    assert_response :not_found
+
+    get document_content_asset_path(document, "linked.png")
+    assert_response :not_found
+
+    get document_content_asset_path(document, "missing.png")
     assert_response :not_found
   ensure
     FileUtils.remove_entry(root) if root

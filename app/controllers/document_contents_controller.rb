@@ -1,6 +1,18 @@
 class DocumentContentsController < ApplicationController
+  IMAGE_CONTENT_TYPES = {
+    ".png" => "image/png",
+    ".jpg" => "image/jpeg",
+    ".jpeg" => "image/jpeg",
+    ".gif" => "image/gif",
+    ".webp" => "image/webp",
+    ".avif" => "image/avif",
+    ".svg" => "image/svg+xml",
+    ".ico" => "image/x-icon"
+  }.freeze
+
   before_action :set_document
-  before_action :sandbox_response
+  before_action :set_document_headers, only: :show
+  before_action :set_asset_headers, only: :asset
 
   def show
     version = if params[:version_id].present?
@@ -19,12 +31,19 @@ class DocumentContentsController < ApplicationController
 
   def asset
     file = @document.asset_file(params[:path])
+    return head :not_found unless file
 
-    if file
-      send_file file, disposition: "inline"
-    else
-      head :not_found
-    end
+    stat = File.stat(file)
+    fresh = stale?(
+      strong_etag: [ file, stat.ino, stat.size, stat.mtime.to_i, stat.mtime.nsec ],
+      last_modified: stat.mtime,
+      public: false,
+      cache_control: { no_cache: true }
+    )
+
+    send_file file, asset_send_options(file) if fresh
+  rescue Errno::EACCES, Errno::ENOENT
+    head :not_found
   end
 
   private
@@ -33,9 +52,21 @@ class DocumentContentsController < ApplicationController
     @document = Document.find(params[:document_id])
   end
 
-  # Served from the app origin, so a sibling script or SVG must not run with the app's privileges.
-  def sandbox_response
+  def set_document_headers
     response.headers["Content-Security-Policy"] = "sandbox allow-scripts"
     response.headers["X-Content-Type-Options"] = "nosniff"
+  end
+
+  # Assets have no reason to run scripts, even if an SVG is opened directly in a new tab.
+  def set_asset_headers
+    response.headers["Content-Security-Policy"] = "default-src 'none'; sandbox"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+  end
+
+  def asset_send_options(file)
+    options = { disposition: "inline" }
+    content_type = IMAGE_CONTENT_TYPES[File.extname(file).downcase]
+    options[:type] = content_type if content_type
+    options
   end
 end

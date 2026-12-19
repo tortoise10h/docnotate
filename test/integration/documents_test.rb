@@ -121,10 +121,30 @@ class DocumentsTest < ActionDispatch::IntegrationTest
     assert document.present?
     assert_response :success
     assert_select ".document__title", File.basename(file.path)
+    assert_select "title", "#{document.display_name} · Docnotate"
     assert_select ".document__editor [data-editor-open-target='button']"
     assert_select "[data-editor-open-configured='false']"
   ensure
     file.unlink
+  end
+
+  test "uses the document display name in the page title on direct show and defaults to app name elsewhere" do
+    document = create_document("original.md")
+
+    get document_path(document)
+
+    assert_redirected_to open_documents_path(file_path: document.file_path)
+    follow_redirect!
+    assert_select "title", "#{document.display_name} · Docnotate"
+
+    patch document_path(document), params: { document: { name: "Renamed doc" } }, as: :turbo_stream
+
+    assert_response :ok
+    assert_match %r{action="update" target="document_title"}, response.body
+    assert_match "Renamed doc · Docnotate", response.body
+
+    get documents_path
+    assert_select "title", "Docnotate"
   end
 
   test "wires document-view panels for document content and previous comments in markdown" do

@@ -210,6 +210,29 @@ class DocumentsSystemTest < ApplicationSystemTestCase
     file&.unlink if file && File.exist?(file.path)
   end
 
+  test "keeps the document title in the browser tab after adding a comment via turbo stream" do
+    file = Tempfile.new([ "tab-title", ".md" ])
+    file.write("# Tab Title\n\nA paragraph.")
+    file.close
+
+    visit open_documents_path(file_path: file.path)
+    document = Document.find_by!(file_path: File.realpath(file.path))
+    expected_title = "#{document.display_name} · Docnotate"
+
+    assert_equal expected_title, page.title
+
+    find(".document__comment-general-button").click
+    fill_in "general_comment_create_text", with: "Keep the tab title"
+    within "#general_comments_panel .document__general-comments-form" do
+      click_button "Comment"
+    end
+
+    assert_selector ".document__general-comment", text: "Keep the tab title"
+    assert_equal expected_title, page.title
+  ensure
+    file&.unlink
+  end
+
   test "shows flash alert when trying to open a nonexistent path with no database record" do
     visit root_path
     fill_in "file_path", with: "/non/existent/missing-record.md"

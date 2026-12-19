@@ -1,3 +1,4 @@
+<% content_for :title, @document.display_name %>
 <% content_for :body_class, "html-document-page" if @document.html? %>
 <% editable_on_disk = @document.editable? && !@missing_on_disk %>
 <div class="<%= class_names("document", "document--wide": @document.html?, "document--markdown": !@document.html?) %>"

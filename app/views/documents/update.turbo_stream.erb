@@ -1,2 +1,3 @@
 <%= turbo_stream.replace @document, partial: "document_row", locals: { document: @document } %>
 <%= turbo_stream.replace dom_id(@document, :title), partial: "title", locals: { document: @document } %>
+<%= turbo_stream.update "document_title", page_title(@document.display_name) %>

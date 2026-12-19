@@ -14,7 +14,7 @@
         } catch (_) {}
       })();
     </script>
-    <title><%= content_for(:title) || "Docnotate" %></title>
+    <title id="document_title"><%= page_title(content_for(:title)) %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="DocNotate">

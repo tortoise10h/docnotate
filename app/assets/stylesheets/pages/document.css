@@ -1036,6 +1036,33 @@
   min-height: 480px;
 }
 
+/* The PDF page scrolls under the header, so the header mask must span the full viewport. */
+html:has(.pdf-document-page) {
+  overflow-x: clip;
+}
+
+.pdf-document-page {
+  overflow-x: clip;
+}
+
+.pdf-document-page .document__header {
+  background: transparent;
+  border-bottom-color: transparent;
+}
+
+.pdf-document-page .document__header::before {
+  left: 50%;
+  right: auto;
+  width: 100vw;
+  box-sizing: border-box;
+  border-bottom: 1px solid transparent;
+  transform: translateX(-50%);
+}
+
+.pdf-document-page .document__header--scrolled::before {
+  border-bottom-color: var(--border-light);
+}
+
 /* HTML files get a wider canvas so their own layouts (dashboards, charts) fit */
 .document--wide {
   /* Keep 24px outer viewport inset at desktop widths; pull in on narrow viewports to clear the iframe. */

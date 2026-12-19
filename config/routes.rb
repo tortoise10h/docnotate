@@ -45,6 +45,7 @@ Rails.application.routes.draw do
     get "content/*path", to: "document_contents#asset", as: :content_asset, format: false
     resource :pin, only: [ :create ], module: :documents
     resource :source_files, only: [ :update ], module: :documents
+    resources :versions, only: [ :create, :show ], module: :documents
     resources :comments, only: [ :create, :destroy, :update ] do
       resource :resolver, only: [ :update ], controller: "resolver", module: :comments
     end

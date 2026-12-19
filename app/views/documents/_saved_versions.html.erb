@@ -1,0 +1,25 @@
+<%# locals: (document:, saved_versions: nil) %>
+<% versions = saved_versions || document.saved_versions %>
+<div id="<%= dom_id(document, :saved_versions) %>">
+  <% if versions.any? %>
+    <div class="document__hub-divider"></div>
+    <div class="document__switcher-header">
+      <span class="document__switcher-heading">Saved versions</span>
+    </div>
+    <ul class="document__switcher-list">
+      <% versions.each do |version| %>
+        <li>
+          <%= link_to document_version_path(document, version), class: "document__switcher-item", data: { turbo_prefetch: false } do %>
+            <span class="document__switcher-name">
+              <span class="document__version"><%= version.version %></span>
+              <% if version.id == document.current_version_id %>
+                <span class="document__saved-current">current</span>
+              <% end %>
+            </span>
+            <span class="document__switcher-time"><%= time_ago_in_words(version.saved_at) %> ago</span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</div>

@@ -1633,6 +1633,31 @@
   flex-shrink: 0;
 }
 
+.document__save-version,
+.document__save-version form {
+  display: block;
+  width: 100%;
+  margin: 0;
+}
+
+.document__saved-current {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--accent);
+  margin-left: 6px;
+}
+
+.document__snapshot-badge {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  padding: 2px 8px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 .document__missing-badge {
   position: relative;
   flex-shrink: 0;

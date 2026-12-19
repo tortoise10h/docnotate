@@ -17,4 +17,52 @@ class DocumentVersionTest < ActiveSupport::TestCase
     assert_equal second_version, document.current_version
     assert_equal first_version, document.document_versions.order(:created_at).first
   end
+
+  test "save_current_version! preserves raw_content and document_nodes across subsequent file updates" do
+    Dir.mktmpdir do |dir|
+      file_path = File.join(dir, "notes.md")
+      File.write(file_path, "# First version\n\nOriginal body.")
+      document = Document.open(file_path)
+      v1 = document.current_version
+
+      assert document.save_current_version!
+      assert_not document.save_current_version!
+      assert v1.reload.saved?
+      assert_equal "# First version\n\nOriginal body.", v1.raw_content
+      v1_node_count = v1.document_nodes.count
+      assert v1_node_count > 0
+
+      document.save_source_file!("# Second version\n\nUpdated body.")
+      v2 = document.reload.current_version
+
+      assert_equal "v2", v2.version
+      assert_equal "# First version\n\nOriginal body.", v1.reload.raw_content
+      assert_equal v1_node_count, v1.document_nodes.count
+
+      # Unsaved v2 still drops its nodes when v3 is parsed.
+      document.save_source_file!("# Third version\n\nNewest body.")
+      assert_equal 0, v2.reload.document_nodes.count
+      assert_equal v1_node_count, v1.reload.document_nodes.count
+    end
+  end
+
+  test "save_current_version! preserves HtmlContent across subsequent HTML updates" do
+    Dir.mktmpdir do |dir|
+      file_path = File.join(dir, "page.html")
+      File.write(file_path, "<h1>Original HTML</h1>")
+      document = Document.open(file_path)
+      v1 = document.current_version
+
+      assert document.save_current_version!
+
+      File.write(file_path, "<h1>Updated HTML</h1>")
+      File.utime(Time.now + 2, Time.now + 2, file_path)
+      document = Document.open(file_path)
+
+      assert_equal "v2", document.current_version.version
+      assert_equal "<h1>Original HTML</h1>", v1.reload.raw_content
+      assert_match(/Original HTML/, v1.content.annotated_html)
+      assert_match(/Updated HTML/, document.current_version.content.annotated_html)
+    end
+  end
 end

@@ -1,18 +1,16 @@
 <dialog class="image-lightbox" data-document-image-target="dialog"
         data-action="click->document-image#backdropClick close->document-image#closed"
         aria-label="Image preview">
-  <div class="image-lightbox__panel">
-    <div class="image-lightbox__header">
-      <span class="image-lightbox__title">Image</span>
-      <button class="icon-button icon-button--sm" data-action="click->document-image#close"
-              data-tooltip="Close" type="button" aria-label="Close image preview">
-        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-      </button>
-    </div>
-    <div class="image-lightbox__canvas">
-      <img class="image-lightbox__image" data-document-image-target="image" alt="">
-    </div>
-    <p class="image-lightbox__caption" data-document-image-target="caption" hidden></p>
-    <a class="image-lightbox__original" data-document-image-target="original" href="#" target="_blank" rel="noopener noreferrer">Open original</a>
+  <img class="image-lightbox__image" data-document-image-target="image" alt="">
+  <div class="image-lightbox__actions">
+    <a class="image-lightbox__action image-lightbox__original" data-document-image-target="original"
+       href="#" target="_blank" rel="noopener noreferrer"
+       aria-label="Open original image" title="Open original">
+      <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+    </a>
+    <button class="image-lightbox__action image-lightbox__close" data-action="click->document-image#close"
+            type="button" aria-label="Close image preview" title="Close">
+      <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
   </div>
 </dialog>

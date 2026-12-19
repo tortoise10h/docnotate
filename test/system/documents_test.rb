@@ -239,9 +239,25 @@ class DocumentsSystemTest < ApplicationSystemTestCase
       trigger = find("a.document-image__trigger")
       trigger.click
       assert_selector "dialog.image-lightbox[open]"
-      assert_selector "dialog.image-lightbox img.image-lightbox__image[alt='Sample diagram']"
+      assert_selector "dialog.image-lightbox > img.image-lightbox__image[alt='Sample diagram']"
+      assert_selector "dialog.image-lightbox .image-lightbox__actions a.image-lightbox__original[href$='/content/diagram.svg'][target='_blank'][rel='noopener noreferrer'][aria-label='Open original image']"
+      assert_selector "dialog.image-lightbox .image-lightbox__actions button.image-lightbox__close[aria-label='Close image preview']"
+      assert_selector "dialog.image-lightbox .image-lightbox__panel, dialog.image-lightbox .image-lightbox__header, dialog.image-lightbox .image-lightbox__canvas, dialog.image-lightbox .image-lightbox__caption", count: 0
 
       find("dialog.image-lightbox").send_keys(:escape)
+      assert_no_selector "dialog.image-lightbox[open]"
+      assert_equal "a", page.evaluate_script("document.activeElement.tagName.toLowerCase()")
+
+      trigger.click
+      assert_selector "dialog.image-lightbox[open]"
+      backdrop_target = page.evaluate_script(<<~JS)
+        (() => {
+          const element = document.elementFromPoint(2, 2)
+          element.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }))
+          return element.tagName.toLowerCase()
+        })()
+      JS
+      assert_equal "dialog", backdrop_target
       assert_no_selector "dialog.image-lightbox[open]"
       assert_equal "a", page.evaluate_script("document.activeElement.tagName.toLowerCase()")
 

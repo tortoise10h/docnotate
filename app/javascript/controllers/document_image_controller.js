@@ -3,7 +3,7 @@ import { Controller } from "@hotwired/stimulus"
 const SVG_NAMESPACE = "http://www.w3.org/2000/svg"
 
 export default class extends Controller {
-    static targets = ["dialog", "image", "caption", "original"]
+    static targets = ["dialog", "image", "original"]
 
     connect() {
         this.lastTrigger = null
@@ -32,9 +32,8 @@ export default class extends Controller {
 
         this.imageTarget.src = src
         this.imageTarget.alt = img.alt || ""
-        this.captionTarget.textContent = caption
-        this.captionTarget.hidden = !caption
         this.originalTarget.href = src
+        this.dialogTarget.setAttribute("aria-label", caption || img.alt || "Image preview")
         this.dialogTarget.showModal()
     }
 

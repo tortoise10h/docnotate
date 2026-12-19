@@ -1023,8 +1023,13 @@
   max-width: 1080px;
 }
 
-.document__paper--pdf {
-  padding: 20px 24px 28px;
+.document__paper.document__paper--pdf {
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .document__paper--pdf .pdf-archived-panel {

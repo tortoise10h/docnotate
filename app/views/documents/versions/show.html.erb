@@ -23,6 +23,7 @@
     </div>
 
     <div class="document__actions">
+      <%= render "documents/pdf_toolbar" if pdf_snapshot %>
       <%= render "application/topbar_feedback" %>
       <%= render "documents/width_toggle" unless @document.html? || @document.pdf? %>
 
@@ -66,7 +67,6 @@
          data-pdf-viewer-wasm-url-value="<%= Documents::PdfAssets::WASM_URL %>"
          data-pdf-viewer-icc-url-value="<%= Documents::PdfAssets::ICC_URL %>">
       <div class="pdf-viewer" data-view="document">
-        <%= render "documents/pdf_toolbar" %>
         <div class="pdf-viewer__status" data-pdf-viewer-target="status" hidden></div>
         <div class="pdf-viewer__scroll" data-pdf-viewer-target="scroller">
           <div class="pdf-viewer__pages" data-pdf-viewer-target="pages"></div>

@@ -12,7 +12,8 @@ class PdfDocumentsTest < ActionDispatch::IntegrationTest
       assert_response :success
       assert_select ".document--pdf"
       assert_select "#document_paper[data-pdf-viewer-url-value=?]", document_content_path(document)
-      assert_select "#document_paper .pdf-viewer__toolbar"
+      assert_select ".document__actions .pdf-toolbar"
+      assert_select "#document_paper .pdf-toolbar", count: 0
       assert_select "#document_paper .pdf-notes", count: 0
       assert_select "#document_paper .document__comment-nav"
       assert_select "#document_paper[data-comment-highlight-remote-value='true'][data-comment-popover-remote-value='true']"
@@ -102,7 +103,7 @@ class PdfDocumentsTest < ActionDispatch::IntegrationTest
       get document_version_path(document, v1)
       assert_response :success
       assert_select "#document_paper[data-pdf-viewer-readonly-value='true'][data-pdf-viewer-url-value=?]", document_content_path(document, version_id: v1.id)
-      assert_select ".pdf-viewer__toolbar"
+      assert_select ".document__actions .pdf-toolbar"
     ensure
       FileUtils.rm_rf(DocumentVersion.pdf_snapshot_root.join(document.id.to_s)) if document
     end

@@ -24,7 +24,7 @@ const PAGE_TOP_OFFSET = 116
 const DEFAULT_COLOR = "green"
 
 export default class extends Controller {
-    static targets = ["status", "pages", "scroller", "pageInput", "pageTotal", "zoomLabel"]
+    static targets = ["status", "pages", "scroller"]
     static values = {
         url: String,
         workerSrc: String,
@@ -98,6 +98,15 @@ export default class extends Controller {
         window.addEventListener("scroll", () => this.onScroll(), { passive: true, signal })
         window.addEventListener("resize", () => this.onResize(), { signal })
         document.addEventListener("keydown", event => this.handleKeydown(event), { signal })
+        document.addEventListener("pdf-viewer:toolbar-ready", () => this.notifyToolbarState(), { signal })
+        document.addEventListener("pdf-viewer:zoom-in", () => this.zoomIn(), { signal })
+        document.addEventListener("pdf-viewer:zoom-out", () => this.zoomOut(), { signal })
+        document.addEventListener("pdf-viewer:fit-width", () => this.fitWidth(), { signal })
+        document.addEventListener("pdf-viewer:fit-page", () => this.fitPage(), { signal })
+        document.addEventListener("pdf-viewer:jump-to-page", event => {
+            const page = Number(event.detail?.page)
+            if (Number.isFinite(page)) this.scrollToPageNumber(page)
+        }, { signal })
     }
 
     csrfToken() {
@@ -145,15 +154,13 @@ export default class extends Controller {
             this.basePageSize = { width: baseViewport.width, height: baseViewport.height }
             this.pageSizes.set(1, { ...this.basePageSize })
 
-            this.pageTotalTarget.textContent = String(this.numPages)
-            this.pageInputTarget.max = String(this.numPages)
             this.zoom = this.scaleForMode()
-            this.updateZoomLabel()
             this.buildPageElements()
             this.showStatus(null)
             this.observePages()
             this.renderNearbyPages()
             this.updatePageCounter()
+            this.notifyToolbarState()
             this.persistPageCount()
             this.loadOutline()
             this.resolvePendingAnchors()
@@ -300,9 +307,10 @@ export default class extends Controller {
         pageEl.style.setProperty("--scale-round-y", "1px")
     }
 
-    updateZoomLabel() {
-        if (!this.hasZoomLabelTarget) return
-        this.zoomLabelTarget.textContent = `${Math.round(this.zoom * 100)}%`
+    notifyToolbarState() {
+        document.dispatchEvent(new CustomEvent("pdf-viewer:state", {
+            detail: { page: this.currentPage, total: this.numPages, zoom: this.zoom }
+        }))
     }
 
     captureScrollAnchor() {
@@ -368,9 +376,9 @@ export default class extends Controller {
             this.applyPageGeometry(pageEl, num)
         }
         this.restoreScrollAnchor(anchor)
-        this.updateZoomLabel()
         this.renderNearbyPages()
         this.updatePageCounter()
+        this.notifyToolbarState()
     }
 
     zoomIn() {
@@ -389,13 +397,6 @@ export default class extends Controller {
         this.setZoomMode("fit-page")
     }
 
-    jumpToPage(event) {
-        const page = parseInt(event.currentTarget.value, 10)
-        if (!Number.isFinite(page)) return
-        this.scrollToPageNumber(page)
-        event.currentTarget.blur()
-    }
-
     scrollToPage(event) {
         const page = event?.detail?.page ?? event
         if (!Number.isFinite(Number(page))) return
@@ -408,8 +409,8 @@ export default class extends Controller {
         if (!pageEl) return
         const rect = pageEl.getBoundingClientRect()
         window.scrollTo({ top: Math.max(0, window.scrollY + rect.top - PAGE_TOP_OFFSET + 12), behavior })
-        this.pageInputTarget.value = String(clamped)
         this.currentPage = clamped
+        this.notifyToolbarState()
     }
 
     // ---------- page virtualization & rendering ----------
@@ -713,7 +714,6 @@ export default class extends Controller {
     handleMouseUp(event) {
         if (this.readonlyValue) return
         if (!(event.target instanceof Element) || !this.pagesTarget.contains(event.target)) return
-        if (event.target.closest(".pdf-viewer__toolbar")) return
 
         const selection = window.getSelection()
         if (!selection || selection.rangeCount === 0) return
@@ -1182,9 +1182,7 @@ export default class extends Controller {
         if (current !== this.currentPage) {
             this.currentPage = current
             document.dispatchEvent(new CustomEvent("pdf-viewer:pageChange", { detail: { page: current } }))
-        }
-        if (this.hasPageInputTarget && document.activeElement !== this.pageInputTarget) {
-            this.pageInputTarget.value = String(current)
+            this.notifyToolbarState()
         }
     }
 

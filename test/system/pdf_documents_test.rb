@@ -17,7 +17,7 @@ class PdfDocumentsSystemTest < ApplicationSystemTestCase
 
     assert_selector ".pdf-viewer__page[data-page-number='1'] canvas.pdf-viewer__canvas", wait: 15
     assert_selector ".pdf-viewer__text-layer span", text: "Hello PDF world", wait: 15
-    assert_selector "[data-pdf-viewer-target='pageTotal']", text: "2"
+    assert_selector "[data-pdf-toolbar-target='pageTotal']", text: "2"
     assert_no_selector "button[aria-label='Wide view']"
 
     document.create_comment!(
@@ -43,6 +43,11 @@ class PdfDocumentsSystemTest < ApplicationSystemTestCase
     JS
 
     assert_selector ".document__comment-popover", text: "Saved PDF note", visible: true
+
+    find("[data-pdf-toolbar-target='pageInput']").set("2")
+    find("[data-pdf-toolbar-target='pageInput']").send_keys(:enter)
+    assert_selector ".pdf-viewer__page[data-page-number='2'] canvas.pdf-viewer__canvas", wait: 15
+    assert_selector ".pdf-viewer__page[data-page-number='2'] .pdf-viewer__text-layer span", text: "Second page", wait: 15
   end
 
   test "re-anchors notes after a pdf update and moves missing text to previous comments" do

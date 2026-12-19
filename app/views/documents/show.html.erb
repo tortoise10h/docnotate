@@ -22,6 +22,7 @@
       <%= render "documents/title", document: @document, recent_documents: @recent_documents, editor_preference: @editor_preference, missing_on_disk: @missing_on_disk %>
     </div>
     <div class="document__actions">
+      <%= render "documents/pdf_toolbar" if @document.pdf? %>
       <%= render "application/topbar_feedback" %>
       <%= render "width_toggle" unless @document.html? || @document.pdf? %>
       <%= render "edit_button", document: @document if editable_on_disk %>

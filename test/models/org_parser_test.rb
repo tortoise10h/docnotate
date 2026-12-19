@@ -209,6 +209,44 @@ class OrgParserTest < ActiveSupport::TestCase
     assert_equal "Visible text.", text_node[:content]
   end
 
+  test "parses unlabeled image links and attaches caption and width directives" do
+    content = <<~ORG
+      #+TITLE: Flow notes
+      #+CAPTION: Figure 1. Request flow
+      #+ATTR_ORG: :width 420
+      [[file:images/flow.png]]
+
+      See [[./images/icon.png]] and [[file:images/flow.png][Open flow]].
+    ORG
+
+    nodes = OrgParser.new(document_version_id: 1, content:).parse
+    images = nodes.select { |n| n[:node_type] == "image" }
+    links = nodes.select { |n| n[:node_type] == "link" }
+
+    assert_equal 2, images.size
+    assert_equal 1, links.size
+    assert_equal "file:images/flow.png", images[0][:meta]["url"]
+    assert_equal "Figure 1. Request flow", images[0][:meta]["caption"]
+    assert_equal "Figure 1. Request flow", images[0][:meta]["alt"]
+    assert_equal 420, images[0][:meta]["width"]
+    assert_nil images[0][:node_id]
+    assert_nil images[1][:meta]["caption"]
+
+    assert_equal "file:images/flow.png", links[0][:meta]["url"]
+    assert_equal "Open flow", nodes.find { |n| n[:parent_id] == links[0][:id] }[:content]
+
+    doc_node = nodes.find { |n| n[:node_type] == "document" }
+    assert_nil doc_node[:meta]["keywords"]
+    assert_equal "Flow notes", doc_node[:meta]["title"]
+  end
+
+  test "keeps caption directives in frontmatter when they do not precede an image" do
+    nodes = OrgParser.new(document_version_id: 1, content: "#+CAPTION: Just a keyword\nBody text.\n").parse
+    doc_node = nodes.find { |n| n[:node_type] == "document" }
+
+    assert_equal [ { "key" => "CAPTION", "value" => "Just a keyword" } ], doc_node[:meta]["keywords"]
+  end
+
   test "parses links with and without labels" do
     content = "[[https://example.com][Example Site]] and [[https://openai.com]]"
     nodes = OrgParser.new(document_version_id: 1, content:).parse

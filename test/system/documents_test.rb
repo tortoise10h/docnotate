@@ -219,6 +219,39 @@ class DocumentsSystemTest < ApplicationSystemTestCase
     assert_selector ".flash__message--alert", text: "File not found"
   end
 
+  test "opens the image zoom dialog and shows a placeholder for a missing image" do
+    Dir.mktmpdir do |dir|
+      directory = File.realpath(dir)
+      doc_path = File.join(directory, "images.md")
+      File.write(File.join(directory, "diagram.svg"), <<~SVG)
+        <svg xmlns="http://www.w3.org/2000/svg" width="240" height="120" viewBox="0 0 240 120">
+          <rect width="240" height="120" fill="#094eCE"/>
+        </svg>
+      SVG
+      File.write(doc_path, "# Images\n\n![Sample diagram](diagram.svg)\n\n![Missing diagram](missing.png)\n")
+
+      visit open_documents_path(file_path: doc_path)
+
+      assert_selector "figure.document-image--block img.document-image__img[alt='Sample diagram']"
+      assert_selector "figure.document-image--missing", text: "Image not found"
+      assert_selector "figure.document-image--missing", text: "Missing diagram"
+
+      trigger = find("a.document-image__trigger")
+      trigger.click
+      assert_selector "dialog.image-lightbox[open]"
+      assert_selector "dialog.image-lightbox img.image-lightbox__image[alt='Sample diagram']"
+
+      find("dialog.image-lightbox").send_keys(:escape)
+      assert_no_selector "dialog.image-lightbox[open]"
+      assert_equal "a", page.evaluate_script("document.activeElement.tagName.toLowerCase()")
+
+      File.delete(File.join(directory, "diagram.svg"))
+      page.execute_script("const img = document.querySelector('figure.document-image--block img'); img.src = img.src + '?retry=1'")
+      assert_selector "figure.document-image--failed .document-image__placeholder", text: "Image cannot be shown"
+      assert_selector "figure.document-image--failed img", count: 0
+    end
+  end
+
   test "shows transient topbar check feedback on copy file path hotkey and supports generic events" do
     file = Tempfile.new([ "hotkey-copy", ".md" ])
     file.write("# Hotkey Copy")

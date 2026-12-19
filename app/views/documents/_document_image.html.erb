@@ -1,0 +1,42 @@
+<% element = block ? :figure : :span %>
+<% classes = class_names(
+     "document-image",
+     "document-node document-node--figure": block,
+     "document-node--image-inline": !block,
+     "document-image--block": block,
+     "document-image--inline": !block,
+     "document-image--missing": reference.missing?,
+     "document-image--blocked": reference.blocked?
+   ) %>
+<%= content_tag element, id: (block ? block_id : nil), class: classes, data: { document_image: true } do %>
+  <% if reference.showable? %>
+    <% image_attrs = {
+         src: src,
+         alt: alt,
+         class: "document-node--image document-image__img",
+         loading: "lazy",
+         decoding: "async",
+         data: { document_image_label: label }
+       } %>
+    <% image_attrs[:title] = title if title.present? %>
+    <% image_attrs[:referrerpolicy] = "no-referrer" if reference.remote? %>
+    <% image_attrs[:style] = "--document-image-width: #{width}px;" if width %>
+    <% if zoomable %>
+      <%= link_to src, class: "document-image__trigger", data: { document_image_trigger: true }, aria: { label: "Open image: #{alt.presence || label}" } do %>
+        <%= tag.img **image_attrs %>
+      <% end %>
+    <% else %>
+      <%= tag.img **image_attrs %>
+    <% end %>
+    <% if block && caption.present? %>
+      <figcaption class="document-image__caption"><%= caption %></figcaption>
+    <% end %>
+  <% else %>
+    <% message = reference.missing? ? "Image not found" : "Image cannot be shown" %>
+    <span class="document-image__placeholder" role="img" aria-label="<%= message %>: <%= label %>">
+      <svg class="document-image__placeholder-icon" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+      <span class="document-image__placeholder-message"><%= message %></span>
+      <span class="document-image__placeholder-label"><%= label %></span>
+    </span>
+  <% end %>
+<% end %>

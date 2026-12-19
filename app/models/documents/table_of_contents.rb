@@ -23,6 +23,7 @@ module Documents
     end
 
     def heading_text(node)
+      return "" if node.node_type == "image"
       return node.content.to_s if node.children.empty?
 
       node.children.map { |child| heading_text(child) }.join

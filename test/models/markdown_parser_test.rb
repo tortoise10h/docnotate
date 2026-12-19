@@ -20,6 +20,23 @@ class MarkdownParserTest < ActiveSupport::TestCase
     assert cells.all? { |cell| cell[:node_id].start_with?("block-") }
   end
 
+  test "stores image url, title, and plain alt text without a block id" do
+    nodes = MarkdownParser.new(
+      document_version_id: 1,
+      content: "![System diagram](images/flow.png \"Architecture\")\n"
+    ).parse
+
+    paragraph = nodes.find { |node| node[:node_type] == "paragraph" }
+    image = nodes.find { |node| node[:node_type] == "image" }
+
+    assert paragraph[:node_id].start_with?("block-")
+    assert_equal paragraph[:id], image[:parent_id]
+    assert_nil image[:node_id]
+    assert_equal "images/flow.png", image[:meta]["url"]
+    assert_equal "Architecture", image[:meta]["title"]
+    assert_equal "System diagram", image[:meta]["alt"]
+  end
+
   test "captures the fence language on code blocks" do
     nodes = MarkdownParser.new(
       document_version_id: 1,

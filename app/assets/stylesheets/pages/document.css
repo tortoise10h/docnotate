@@ -2161,12 +2161,9 @@
   background: var(--table-alternate-bg);
 }
 
-.document-node--image {
-  max-width: 100%;
-  height: auto;
-  border-radius: 8px;
-  margin-bottom: 16px;
-  border: 1px solid var(--border-light);
+/* Image figures and placeholders stay in the reading track; sizing lives in components/document-image.css. */
+.document__content > .document-node--figure {
+  justify-self: stretch;
 }
 
 .document-node--softbreak,

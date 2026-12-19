@@ -153,4 +153,30 @@ class OrgDocumentsTest < ActionDispatch::IntegrationTest
   ensure
     file&.unlink
   end
+
+  test "renders org image links with caption and width metadata" do
+    Dir.mktmpdir do |dir|
+      directory = File.realpath(dir)
+      doc_path = File.join(directory, "notes.org")
+      File.binwrite(File.join(directory, "flow.png"), "PNG")
+      File.write(doc_path, <<~ORG)
+        #+TITLE: Flow notes
+        #+CAPTION: Figure 1. Request flow
+        #+ATTR_ORG: :width 420
+        [[file:flow.png]]
+      ORG
+
+      get open_documents_path, params: { file_path: doc_path }
+      assert_response :success
+      document = Document.find_by!(file_path: doc_path)
+      src = document_content_asset_path(document, "flow.png")
+
+      assert_select "figure.document-node--figure figcaption.document-image__caption", text: "Figure 1. Request flow"
+      img = css_select("figure.document-image--block img.document-image__img").first
+      assert_equal src, img["src"]
+      assert_equal "Figure 1. Request flow", img["alt"]
+      assert_includes img["style"], "--document-image-width: 420px"
+      assert_select ".document-node--org-frontmatter", count: 0
+    end
+  end
 end

@@ -1611,11 +1611,6 @@
   margin: 0;
 }
 
-.document__restore-form {
-  display: inline-flex;
-  margin: 0;
-}
-
 .document__saved-current {
   font-size: 0.6875rem;
   font-weight: 500;

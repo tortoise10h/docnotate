@@ -38,15 +38,6 @@
         </button>
       <% end %>
 
-      <% if @document.editable_on_disk? && @version.id != @document.current_version_id && @version.raw_content.present? %>
-        <%= button_to "Restore",
-                      restore_document_version_path(@document, @version),
-                      method: :post,
-                      class: "button button--primary button--sm",
-                      form: { class: "document__restore-form" },
-                      data: { turbo_confirm: "Restore #{@version.version} to #{@document.display_name}? This will overwrite the current file on disk." } %>
-      <% end %>
-
       <button class="icon-button document__scroll-top-button" data-scroll-to-top-target="button" data-action="click->scroll-to-top#scrollToTop" type="button" aria-label="Scroll to top">
         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
       </button>

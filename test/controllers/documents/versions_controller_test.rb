@@ -47,6 +47,7 @@ class Documents::VersionsControllerTest < ActionDispatch::IntegrationTest
       assert_match "Snapshot Title", response.body
       assert_match "Preserved paragraph.", response.body
       assert_no_match "Changed Title", response.body
+      assert_select "form[action*=restore]", count: 0
     end
   end
 
@@ -82,25 +83,6 @@ class Documents::VersionsControllerTest < ActionDispatch::IntegrationTest
       get document_version_url(document, document.current_version)
 
       assert_response :not_found
-    end
-  end
-
-  test "restores saved version to disk and redirects to document" do
-    Dir.mktmpdir do |dir|
-      file_path = File.join(dir, "restore.md")
-      File.write(file_path, "# Original")
-      document = Document.open(file_path)
-      v1 = document.current_version
-      document.save_current_version!
-
-      document.save_source_file!("# Modified")
-
-      post restore_document_version_url(document, v1)
-
-      assert_response :see_other
-      assert_redirected_to open_documents_path(file_path: document.file_path)
-      assert_equal "# Original", File.read(file_path)
-      assert_equal "v3", document.reload.current_version.version
     end
   end
 

@@ -1,7 +1,7 @@
 module Documents
   class VersionsController < ApplicationController
     before_action :set_document
-    before_action :set_version, only: %i[show restore]
+    before_action :set_version, only: :show
 
     def create
       @newly_saved = @document.save_current_version!
@@ -23,17 +23,6 @@ module Documents
 
     def show
       @root_nodes = @version.root_node_tree unless @document.html?
-    end
-
-    def restore
-      @document.restore_version!(@version)
-      redirect_to open_documents_path(file_path: @document.file_path),
-                  status: :see_other,
-                  notice: "Restored #{@version.version} to disk"
-    rescue ArgumentError, ActiveRecord::RecordInvalid, Errno::EACCES, Errno::ENOENT => e
-      redirect_to document_version_path(@document, @version),
-                  status: :see_other,
-                  alert: e.message
     end
 
     private

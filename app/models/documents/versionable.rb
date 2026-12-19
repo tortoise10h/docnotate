@@ -16,13 +16,5 @@ module Documents
       )
       true
     end
-
-    def restore_version!(version)
-      raise ArgumentError, "Version does not belong to this document" unless version.document_id == id
-      raise ArgumentError, "Version is not a saved snapshot" unless version.saved?
-      raise ArgumentError, "Saved version has no content" if version.raw_content.blank?
-
-      save_source_file!(version.raw_content)
-    end
   end
 end

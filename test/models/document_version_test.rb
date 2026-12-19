@@ -65,22 +65,4 @@ class DocumentVersionTest < ActiveSupport::TestCase
       assert_match(/Updated HTML/, document.current_version.content.annotated_html)
     end
   end
-
-  test "restore_version! writes saved snapshot back to disk and creates a new version" do
-    Dir.mktmpdir do |dir|
-      file_path = File.join(dir, "restore.md")
-      File.write(file_path, "# V1 content")
-      document = Document.open(file_path)
-      v1 = document.current_version
-      document.save_current_version!
-
-      document.save_source_file!("# V2 content")
-      assert_equal "# V2 content", File.read(file_path)
-
-      assert document.restore_version!(v1)
-      assert_equal "# V1 content", File.read(file_path)
-      assert_equal "# V1 content", document.reload.content
-      assert_equal "v3", document.current_version.version
-    end
-  end
 end

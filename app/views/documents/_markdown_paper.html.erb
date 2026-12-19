@@ -1,7 +1,8 @@
 <div class="document__paper" id="document_paper"
-     data-controller="text-selection comment-highlight comment-copy comment-popover general-comments mermaid-modal document-view"
+     data-controller="text-selection comment-highlight comment-copy comment-popover general-comments mermaid-modal document-view document-image"
      data-document-id="<%= @document.id %>"
-     data-action="comment-highlight:reload->comment-highlight#reloadFromSource
+     data-action="click->document-image#open
+                 comment-highlight:reload->comment-highlight#reloadFromSource
                  comment-highlight:reload->comment-copy#loadComments
                  comment-highlight:reload->comment-popover#reload
                  comment-highlight:reload->general-comments#reloadFromSource
@@ -32,7 +33,7 @@
   <%= render "comments/payload_source", comment_payload: @comment_payload %>
 
   <div class="document__content" data-controller="syntax-highlight mermaid" data-document-view-target="panel" data-view="document" data-text-selection-target="content" data-comment-popover-target="content" data-markdown-editor-target="readOnlyContent">
-    <%= render_document_nodes(@root_nodes) %>
+    <%= render_document_nodes(@root_nodes, document: @document) %>
   </div>
 
   <% if @document.editable? && !@missing_on_disk %>
@@ -42,6 +43,7 @@
   <% end %>
 
   <%= render "documents/mermaid_modal" %>
+  <%= render "documents/image_lightbox" %>
 
   <div class="document__archived-panel" data-document-view-target="panel" data-view="archived" hidden>
     <%= render "comments/archived", document: @document, archived_comments_by_version: @archived_comments_by_version %>

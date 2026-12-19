@@ -30,6 +30,8 @@ class OrgParser
   HEADING_TAGS_REGEX = /\s+:([a-zA-Z0-9_@#%]+(?::[a-zA-Z0-9_@#%]+)*):\s*\z/
   HEADING_TODO_REGEX = /\A([A-Z][A-Z0-9_-]*)(?:\s+(.*)|\z)/
   TABLE_SEPARATOR_REGEX = /\A\|[-+ ]+\|\z/
+  IMAGE_EXTENSIONS = %w[.png .jpg .jpeg .gif .webp .avif .svg .ico].freeze
+  IMAGE_ATTRIBUTE_WIDTH_REGEX = /(?:\A|\s):width\s+(\d+)(?:px)?(?:\s|\z)/i
   ORDERED_LIST_REGEX = /\A(\d+[.)])\s+(.*)\z/
   FORCED_LINEBREAK_REGEX = /\\{1,2}\s*\z/
 
@@ -98,6 +100,7 @@ class OrgParser
 
   def parse_blocks(lines, top_level: false)
     nodes = []
+    pending_image = new_pending_image_directives
     i = 0
     total = lines.length
 
@@ -115,6 +118,7 @@ class OrgParser
 
       # 1. Headings (* at column 0 followed by whitespace or EOL)
       if indent.zero? && first_byte == STAR_BYTE && (star_count = heading_star_count(line))
+        flush_image_directives(pending_image, top_level)
         nodes << parse_heading(line, star_count)
         i += 1
         next
@@ -122,6 +126,7 @@ class OrgParser
 
       # 2. Drawers (:NAME: ... :END:)
       if first_byte == COLON_BYTE && trimmed.match?(DRAWER_OPEN_REGEX)
+        flush_image_directives(pending_image, top_level)
         i = skip_drawer(lines, i + 1)
         next
       end
@@ -130,15 +135,20 @@ class OrgParser
       if first_byte == HASH_BYTE
         if trimmed.start_with?("#+")
           if (block_match = match_begin_block(trimmed))
+            flush_image_directives(pending_image, top_level)
             node, i = parse_delimited_block(lines, i, block_match, indent)
             nodes << node
             next
           elsif !trimmed.match?(/\A#\+END_/i) && (kw_match = trimmed.match(FILE_KEYWORD_REGEX))
-            record_file_keyword(kw_match[1], kw_match[2].strip) if top_level
+            unless collect_image_directive(trimmed, pending_image)
+              flush_image_directives(pending_image, top_level)
+              record_file_keyword(kw_match[1], kw_match[2].strip) if top_level
+            end
             i += 1
             next
           end
         elsif comment_line?(trimmed)
+          flush_image_directives(pending_image, top_level)
           i += 1
           next
         end
@@ -146,6 +156,7 @@ class OrgParser
 
       # 4. Thematic breaks (5+ dashes)
       if first_byte == DASH_BYTE && thematic_break?(trimmed)
+        flush_image_directives(pending_image, top_level)
         nodes << InternalNode.new(type: "thematic_break")
         i += 1
         next
@@ -153,6 +164,7 @@ class OrgParser
 
       # 5. Tables
       if first_byte == PIPE_BYTE
+        flush_image_directives(pending_image, top_level)
         table_node, i = parse_table_block(lines, i)
         nodes << table_node if table_node
         next
@@ -160,6 +172,7 @@ class OrgParser
 
       # 6. Lists
       if list_bullet_match(line, trimmed:, indent:)
+        flush_image_directives(pending_image, top_level)
         list_node, i = parse_list_block(lines, i)
         nodes << list_node if list_node
         next
@@ -177,9 +190,14 @@ class OrgParser
         i += 1
       end
 
-      nodes << build_paragraph_node(para_lines) if para_lines.any?
+      if para_lines.any?
+        para_node = build_paragraph_node(para_lines)
+        attach_image_directives(para_node, pending_image, top_level)
+        nodes << para_node
+      end
     end
 
+    flush_image_directives(pending_image, top_level)
     nodes
   end
 
@@ -300,6 +318,76 @@ class OrgParser
     else
       @file_keywords << { "key" => key, "value" => value }
     end
+  end
+
+  def new_pending_image_directives
+    { caption: nil, width: nil, keywords: [] }
+  end
+
+  def collect_image_directive(trimmed, pending)
+    match = trimmed.match(FILE_KEYWORD_REGEX)
+    return false unless match
+
+    key = match[1]
+    value = match[2].strip
+    case key.upcase
+    when "CAPTION"
+      return false if value.empty?
+
+      pending[:caption] = value
+    when "ATTR_ORG", "ATTR_HTML"
+      width = value.match(IMAGE_ATTRIBUTE_WIDTH_REGEX)&.[](1)&.to_i
+      return false unless width&.positive?
+
+      pending[:width] = width
+    else
+      return false
+    end
+
+    pending[:keywords] << [ key, value ]
+    true
+  end
+
+  def attach_image_directives(para_node, pending, top_level)
+    return if pending[:keywords].empty?
+
+    image = standalone_image_node(para_node)
+    if image
+      caption = pending[:caption]
+      if caption
+        image.meta["caption"] = caption
+        image.meta["alt"] = caption
+      end
+      image.meta["width"] = pending[:width] if pending[:width]
+      reset_image_directives(pending)
+    else
+      flush_image_directives(pending, top_level)
+    end
+  end
+
+  def flush_image_directives(pending, top_level)
+    return if pending[:keywords].empty?
+
+    if top_level
+      pending[:keywords].each { |key, value| record_file_keyword(key, value) }
+    end
+    reset_image_directives(pending)
+  end
+
+  def reset_image_directives(pending)
+    pending[:caption] = nil
+    pending[:width] = nil
+    pending[:keywords].clear
+  end
+
+  def standalone_image_node(para_node)
+    images = para_node.children.select { |child| child.type == "image" }
+    return unless images.size == 1
+
+    others = para_node.children.reject { |child| child.equal?(images.first) }
+    return unless others.all? { |child| child.type == "text" && child.content.to_s.strip.empty? }
+
+    images.first
   end
 
   def parse_table_block(lines, start_idx)
@@ -555,8 +643,20 @@ class OrgParser
 
     url = match[1]
     label = match[2]
+    if label.blank? && image_target?(url)
+      return [ InternalNode.new(type: "image", meta: { "url" => url, "title" => "", "alt" => "" }), match.end(0) ]
+    end
+
     children = label.present? ? parse_inlines(label) : [ InternalNode.new(type: "text", content: url) ]
     [ InternalNode.new(type: "link", meta: { "url" => url, "title" => "" }, children:), match.end(0) ]
+  end
+
+  def image_target?(url)
+    target = url.to_s.strip
+    return false if target.empty?
+
+    path = target.sub(/\Afile:/i, "").split(/[?#]/, 2).first.to_s
+    IMAGE_EXTENSIONS.include?(File.extname(path).downcase)
   end
 
   def match_delimited_at(text, pos, delim, node_type)

@@ -163,6 +163,26 @@ class DocumentTest < ActiveSupport::TestCase
     assert_empty document.table_of_contents
   end
 
+  test "content_outline keeps image alt text out of block text and includes visible captions" do
+    markdown = Document.create!(
+      file_path: "/tmp/image-outline.md",
+      content: "Before ![Alt words](diagram.png) after",
+      file_type: "markdown"
+    )
+    markdown.parse_ast_and_save!(metadata: Documents::AstParseable::ParseMetadata.new(size: 100, last_modified_at: Time.current))
+    markdown_entry = markdown.content_outline.first
+    assert_equal "Before  after", markdown_entry[:text]
+
+    org = Document.create!(
+      file_path: "/tmp/image-outline.org",
+      content: "#+CAPTION: Visible caption\n[[file:diagram.png]]\n",
+      file_type: "org"
+    )
+    org.parse_ast_and_save!(metadata: Documents::AstParseable::ParseMetadata.new(size: 100, last_modified_at: Time.current))
+    org_entry = org.content_outline.find { |entry| entry[:type] == "paragraph" }
+    assert_equal "Visible caption", org_entry[:text]
+  end
+
   test "recently_opened orders opened documents by last_opened_at and excludes never-opened documents" do
     oldest = Document.create!(file_path: "/tmp/old.md", content: "old", file_type: "markdown", last_opened_at: 1.hour.ago)
     newest = Document.create!(file_path: "/tmp/new.md", content: "new", file_type: "markdown", last_opened_at: Time.current)

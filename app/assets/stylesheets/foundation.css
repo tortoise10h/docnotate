@@ -84,6 +84,9 @@
   --table-border: rgba(9, 78, 206, 0.15);
   --table-header-bg: #d9e1f2;
   --table-alternate-bg: rgba(9, 78, 206, 0.035);
+  --image-mat: #ffffff;
+  --image-border: var(--border-light);
+  --image-placeholder-bg: var(--surface-subtle);
   --highlight-bg: #5fd47e;
   --highlight-border: #2e8b4a;
   --highlight-hover: #4dbb6a;
@@ -151,6 +154,9 @@
   --table-border: rgba(91, 149, 255, 0.2);
   --table-header-bg: #222936;
   --table-alternate-bg: rgba(255, 255, 255, 0.02);
+  --image-mat: #ffffff;
+  --image-border: var(--border);
+  --image-placeholder-bg: var(--surface-subtle);
   --highlight-bg: rgba(46, 139, 74, 0.45);
   --highlight-border: #34d399;
   --highlight-hover: rgba(46, 139, 74, 0.65);
@@ -216,6 +222,9 @@
     --table-border: rgba(91, 149, 255, 0.2);
     --table-header-bg: #222936;
     --table-alternate-bg: rgba(255, 255, 255, 0.02);
+    --image-mat: #ffffff;
+    --image-border: var(--border);
+    --image-placeholder-bg: var(--surface-subtle);
     --highlight-bg: rgba(46, 139, 74, 0.45);
     --highlight-border: #34d399;
     --highlight-hover: rgba(46, 139, 74, 0.65);

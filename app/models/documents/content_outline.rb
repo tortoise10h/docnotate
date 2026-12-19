@@ -45,6 +45,9 @@ module Documents
     end
 
     def collect_text(node)
+      # Alt text is an attribute, not selectable page text. A visible caption is page text.
+      return node.meta&.dig("caption").to_s if node.node_type == "image"
+
       own = node.content.to_s
       child_text = node.children.filter_map { |child| collect_text(child) unless child.node_id }.join
       own + child_text

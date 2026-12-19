@@ -581,6 +581,78 @@ class DocumentsTest < ActionDispatch::IntegrationTest
     file&.unlink
   end
 
+  test "renders markdown images from the document folder with placeholders for missing and blocked paths" do
+    Dir.mktmpdir do |dir|
+      directory = File.realpath(dir)
+      doc_path = File.join(directory, "guide.md")
+      File.binwrite(File.join(directory, "diagram.png"), "PNG")
+      File.write(doc_path, <<~MARKDOWN)
+        # Guide
+
+        ![System diagram](diagram.png "Diagram title")
+
+        ![Missing chart](missing.png)
+
+        ![Outside image](../outside.png)
+
+        ![Remote picture](https://example.com/remote.png)
+      MARKDOWN
+
+      get open_documents_path, params: { file_path: doc_path }
+      assert_response :success
+      document = Document.find_by!(file_path: doc_path)
+      local_src = document_content_asset_path(document, "diagram.png")
+
+      assert_select "figure.document-node--figure[id^='block-'] a.document-image__trigger[href=?]", local_src do
+        assert_select "img.document-image__img[src=?][alt='System diagram'][title='Diagram title'][loading='lazy']", local_src
+      end
+      assert_select "figure.document-image--missing", text: /Image not found/
+      assert_select "figure.document-image--missing", text: /Missing chart/
+      assert_select "figure.document-image--missing img", count: 0
+      assert_select "figure.document-image--blocked", text: /Image cannot be shown/
+      assert_select "figure.document-image--blocked img", count: 0
+      assert_select "figure img.document-image__img[src='https://example.com/remote.png'][referrerpolicy='no-referrer']"
+    end
+  end
+
+  test "image changes stay on the current version and saved versions resolve live image files" do
+    Dir.mktmpdir do |dir|
+      directory = File.realpath(dir)
+      doc_path = File.join(directory, "guide.md")
+      image_path = File.join(directory, "diagram.png")
+      File.binwrite(image_path, "ONE")
+      File.write(doc_path, "# Guide\n\n![Diagram](diagram.png)\n")
+
+      get open_documents_path, params: { file_path: doc_path }
+      assert_response :success
+      document = Document.find_by!(file_path: doc_path)
+      document.save_current_version!
+      version = document.current_version
+      src = document_content_asset_path(document, "diagram.png")
+
+      File.binwrite(image_path, "TWO")
+      get open_documents_path, params: { file_path: doc_path }
+      assert_response :success
+      document.reload
+      assert_equal 1, document.document_versions.count
+      assert_equal version.id, document.current_version_id
+
+      get src
+      assert_response :success
+      assert_equal "TWO", response.body
+
+      get document_version_path(document, version)
+      assert_response :success
+      assert_select "figure.document-image--block img.document-image__img[src=?]", src
+
+      File.delete(image_path)
+      get document_version_path(document, version)
+      assert_response :success
+      assert_select "figure.document-image--missing", text: /Image not found/
+      assert_select "figure.document-image--block img", count: 0
+    end
+  end
+
   private
 
   def create_document(file_path, last_opened_at: Time.current)

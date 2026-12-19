@@ -81,7 +81,8 @@ class MarkdownParser
     when :image
       {
         "url" => node.url.to_s,
-        "title" => node.title.to_s
+        "title" => node.title.to_s,
+        "alt" => node_text(node)
       }
     when :table_row
       { "row_index" => position }
@@ -103,6 +104,16 @@ class MarkdownParser
       sibling = sibling.previous_sibling
     end
     position
+  end
+
+  def node_text(node)
+    parts = []
+    child = node.first_child
+    while child
+      parts << (child.first_child ? node_text(child) : (child.string_content.to_s rescue ""))
+      child = child.next_sibling
+    end
+    parts.join
   end
 
   def unique_block_id

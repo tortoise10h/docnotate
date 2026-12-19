@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-    static targets = ["pageInput", "pageTotal", "zoomLabel"]
+    static targets = ["pageInput", "pageTotal", "zoomLabel", "fitSelect"]
 
     connect() {
         this.boundState = event => this.applyState(event.detail || {})
@@ -24,7 +24,18 @@ export default class extends Controller {
         if (Number.isFinite(state.zoom)) {
             this.zoomLabelTarget.textContent = `${Math.round(state.zoom * 100)}%`
         }
+        if (state.zoomMode) this.updateFitMode(state.zoomMode)
         if (Number.isFinite(state.page)) this.applyPage(state.page)
+    }
+
+    updateFitMode(mode) {
+        if (!this.hasFitSelectTarget) return
+        this.fitSelectTarget.value = ["fit-width", "fit-page"].includes(mode) ? mode : "custom"
+    }
+
+    selectFitMode(event) {
+        if (event.currentTarget.value === "fit-width") this.fitWidth()
+        if (event.currentTarget.value === "fit-page") this.fitPage()
     }
 
     applyPage(page) {

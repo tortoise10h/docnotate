@@ -309,7 +309,7 @@ export default class extends Controller {
 
     notifyToolbarState() {
         document.dispatchEvent(new CustomEvent("pdf-viewer:state", {
-            detail: { page: this.currentPage, total: this.numPages, zoom: this.zoom }
+            detail: { page: this.currentPage, total: this.numPages, zoom: this.zoom, zoomMode: this.zoomMode }
         }))
     }
 

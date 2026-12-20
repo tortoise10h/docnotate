@@ -15,14 +15,18 @@ module Documents
       if pdf?
         raise ArgumentError, "File no longer exists on disk" unless exists_on_disk?
 
-        snapshot_path = current_version.pdf_snapshot_path
-        FileUtils.mkdir_p(snapshot_path.dirname)
-        FileUtils.cp(file_path, snapshot_path)
-        current_version.update!(saved_at: Time.current, raw_content: nil)
+        snapshot_path = nil
+        transaction do
+          snapshot_path = current_version.content.write_snapshot_from!(file_path)
+          current_version.update!(saved_at: Time.current, raw_content: nil)
+        end
       else
         current_version.update!(saved_at: Time.current, raw_content: content)
       end
       true
+    rescue StandardError
+      FileUtils.rm_f(snapshot_path) if snapshot_path
+      raise
     end
   end
 end

@@ -58,22 +58,14 @@
       </div>
     </div>
   <% elsif pdf_snapshot %>
-    <div class="document__paper document__paper--pdf" id="document_paper"
-         data-controller="pdf-viewer"
-         data-pdf-viewer-readonly-value="true"
-         data-pdf-viewer-url-value="<%= document_content_path(@document, version_id: @version.id) %>"
-         data-pdf-viewer-worker-src-value="<%= Documents::PdfAssets::WORKER_SRC %>"
-         data-pdf-viewer-c-map-url-value="<%= Documents::PdfAssets::CMAP_URL %>"
-         data-pdf-viewer-standard-font-data-url-value="<%= Documents::PdfAssets::STANDARD_FONT_DATA_URL %>"
-         data-pdf-viewer-wasm-url-value="<%= Documents::PdfAssets::WASM_URL %>"
-         data-pdf-viewer-icc-url-value="<%= Documents::PdfAssets::ICC_URL %>">
-      <div class="pdf-viewer" data-view="document">
-        <div class="pdf-viewer__status" data-pdf-viewer-target="status" hidden></div>
-        <div class="pdf-viewer__scroll" data-pdf-viewer-target="scroller">
-          <div class="pdf-viewer__pages" data-pdf-viewer-target="pages"></div>
-        </div>
-      </div>
-    </div>
+    <%= tag.div class: "document__paper document__paper--pdf",
+                id: "document_paper",
+                data: pdf_viewer_data_attributes(
+                  url: document_content_path(@document, version_id: @version.id),
+                  readonly: true
+                ).merge(controller: "pdf-viewer") do %>
+      <%= render "documents/pdf_canvas", interactive: false %>
+    <% end %>
   <% else %>
     <div class="document__paper" id="document_paper">
       <div class="document__content" data-controller="syntax-highlight mermaid">

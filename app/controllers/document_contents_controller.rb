@@ -20,6 +20,8 @@ class DocumentContentsController < ApplicationController
   end
 
   def asset
+    return head :not_found if @document.pdf?
+
     file = @document.asset_file(params[:path])
 
     if file
@@ -44,8 +46,8 @@ class DocumentContentsController < ApplicationController
   end
 
   def pdf_path_for(version)
-    if version.saved? && version.pdf_snapshot?
-      version.pdf_snapshot_path
+    if version.saved? && version.content.snapshot?
+      version.content.snapshot_path
     elsif version.id == @document.current_version_id
       @document.file_path if Document.pdf_file?(@document.file_path)
     end

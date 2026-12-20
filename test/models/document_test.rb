@@ -220,8 +220,8 @@ class DocumentTest < ActiveSupport::TestCase
 
       assert document.save_current_version!
       assert version.reload.saved?
-      assert version.pdf_snapshot?
-      snapshot_path = version.pdf_snapshot_path
+      assert version.content.snapshot?
+      snapshot_path = version.content.snapshot_path
       assert_equal "%PDF-1.4 snapshot bytes", File.binread(snapshot_path)
 
       pdf_content_id = version.content_id

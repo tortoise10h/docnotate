@@ -22,7 +22,7 @@ module Documents
     end
 
     def show
-      @root_nodes = @version.root_node_tree unless @document.html?
+      @root_nodes = @version.root_node_tree unless @document.html? || @document.pdf?
     end
 
     private

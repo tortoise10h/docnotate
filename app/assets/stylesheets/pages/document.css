@@ -792,6 +792,7 @@
 }
 
 .document__toc-item {
+  position: relative;
   display: block;
   padding: 6px 8px;
   overflow: hidden;
@@ -806,13 +807,44 @@
 }
 
 .document__toc-item:hover {
-  background: rgba(31, 41, 55, 0.045);
+  background: var(--surface-hover);
   color: var(--full-contrast);
 }
 
 .document__toc-item:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+.document__toc-item--pdf {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.document__toc-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.document__toc-page {
+  flex-shrink: 0;
+  font-family: var(--mono-font);
+  font-size: 0.6875rem;
+  color: var(--muted);
+  opacity: 0.8;
+}
+
+.document__toc-item--pdf.document__toc-item--level-1 {
+  color: var(--full-contrast);
+  font-weight: 500;
+}
+
+.document__toc-list > li + li > .document__toc-item--pdf.document__toc-item--level-1 {
+  margin-top: 4px;
 }
 
 .document__toc-item--level-2 {
@@ -823,11 +855,36 @@
   padding-left: 32px;
 }
 
+.document__toc-item--level-4 {
+  padding-left: 42px;
+}
+
+.document__toc-item--pdf.document__toc-item--level-3,
+.document__toc-item--pdf.document__toc-item--level-4 {
+  color: var(--muted);
+  font-size: 0.78125rem;
+}
+
 .document__toc-item--active {
-  background: rgba(55, 105, 72, 0.09);
-  box-shadow: inset 2px 0 var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
   color: var(--full-contrast);
   font-weight: 500;
+}
+
+.document__toc-item--active::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 2px;
+  width: 2.5px;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+.document__toc-item--active .document__toc-page {
+  color: var(--accent);
+  opacity: 1;
 }
 
 /* Toggle needs ~100px of left gutter (36px button + 28px gap + page margin),
@@ -1053,6 +1110,7 @@ html:has(.pdf-document-page) {
 }
 
 .pdf-document-page .document__header {
+  padding: 6px 0;
   background: transparent;
   border-bottom-color: transparent;
 }
@@ -1064,10 +1122,15 @@ html:has(.pdf-document-page) {
   box-sizing: border-box;
   border-bottom: 1px solid transparent;
   transform: translateX(-50%);
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .pdf-document-page .document__header--scrolled::before {
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border-bottom-color: var(--border-light);
+  box-shadow: 0 1px 8px rgba(25, 29, 38, 0.04);
 }
 
 /* HTML files get a wider canvas so their own layouts (dashboards, charts) fit */

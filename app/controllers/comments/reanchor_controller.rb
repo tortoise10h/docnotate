@@ -1,26 +1,28 @@
 class Comments::ReanchorController < ApplicationController
+  include CommentPayloadable
+
   before_action :set_document
   before_action :set_comment
 
   def update
-    unless ActiveModel::Type::Boolean.new.cast(params[:failed])
-      head :unprocessable_entity
-      return
-    end
+    if ActiveModel::Type::Boolean.new.cast(params[:failed])
+      @document.fail_comment_reanchor!(@comment.id)
 
-    previous_version_id = @comment.anchor_data&.dig("reanchor_version_id")
-    version = previous_version_id && @document.document_versions.find_by(id: previous_version_id)
-    unless version
+      respond_to do |format|
+        format.turbo_stream do
+          set_comment_payload
+          render :update
+        end
+        format.any { head :no_content }
+      end
+    elsif params[:anchor_data].present?
+      @document.reanchor_comment!(@comment.id, **reanchor_params.to_h.symbolize_keys)
+      head :no_content
+    else
       head :unprocessable_entity
-      return
     end
-
-    @comment.update_columns(
-      document_version_id: version.id,
-      anchor_data: nil,
-      updated_at: Time.current
-    )
-    head :no_content
+  rescue Documents::PdfReanchorable::InvalidReanchor, ActiveRecord::RecordInvalid
+    head :unprocessable_entity
   end
 
   private
@@ -31,5 +33,9 @@ class Comments::ReanchorController < ApplicationController
 
   def set_comment
     @comment = @document.comments.find(params[:comment_id])
+  end
+
+  def reanchor_params
+    params.permit(:anchor_data, :start_block_id, :end_block_id, :start_offset, :end_offset)
   end
 end

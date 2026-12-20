@@ -109,10 +109,20 @@ export default class extends Controller {
             const item = document.createElement("li")
             const link = document.createElement("a")
             link.href = `#pdf-page-${entry.page}`
-            link.className = `document__toc-item document__toc-item--level-${Math.min(entry.level || 1, 4)}`
+            link.className = `document__toc-item document__toc-item--pdf document__toc-item--level-${Math.min(entry.level || 1, 4)}`
             link.dataset.action = "click->table-of-contents#select"
             link.dataset.outlinePage = String(entry.page)
-            link.textContent = entry.title
+            link.title = entry.title
+
+            const title = document.createElement("span")
+            title.className = "document__toc-title"
+            title.textContent = entry.title
+
+            const page = document.createElement("span")
+            page.className = "document__toc-page"
+            page.textContent = String(entry.page)
+
+            link.append(title, page)
             item.append(link)
             this.listTarget.append(item)
         })
@@ -120,15 +130,17 @@ export default class extends Controller {
     }
 
     updatePdfActive(page) {
-        if (!this.hasListTarget) return
+        if (!this.hasListTarget || !Number.isFinite(page)) return
         const links = Array.from(this.listTarget.querySelectorAll("[data-outline-page]"))
         let activeLink = null
         links.forEach(link => {
-            const isActive = Number(link.dataset.outlinePage) === page
+            if (Number(link.dataset.outlinePage) <= page) activeLink = link
+        })
+        links.forEach(link => {
+            const isActive = link === activeLink
             link.classList.toggle("document__toc-item--active", isActive)
             if (isActive) {
                 link.setAttribute("aria-current", "location")
-                activeLink = link
             } else {
                 link.removeAttribute("aria-current")
             }

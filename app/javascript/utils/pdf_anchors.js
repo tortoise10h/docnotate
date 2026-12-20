@@ -224,17 +224,66 @@ export function computePageOffsets(range, startPageEl, endPageEl) {
   }
 }
 
-export function extractContext(range, length = 50) {
+function collectAdjacentText(root, targetNode, offset, length, direction) {
+  if (!root || !targetNode) return ""
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false)
+  const nodes = []
+  let node
+  while ((node = walker.nextNode()) !== null) {
+    if (node.parentElement?.closest(".endOfContent")) continue
+    nodes.push(node)
+  }
+
+  const index = nodes.indexOf(targetNode)
+  if (index === -1) return ""
+
+  if (direction === "before") {
+    let acc = (targetNode.textContent || "").slice(0, offset)
+    for (let i = index - 1; i >= 0 && acc.length < length; i--) {
+      acc = (nodes[i].textContent || "") + acc
+    }
+    return acc.slice(-length).trimStart()
+  }
+
+  let acc = (targetNode.textContent || "").slice(offset)
+  for (let i = index + 1; i < nodes.length && acc.length < length; i++) {
+    acc += nodes[i].textContent || ""
+  }
+  return acc.slice(0, length).trimEnd()
+}
+
+export function extractContext(range, startPageEl = null, endPageEl = null, length = 50) {
+  if (typeof startPageEl === "number") {
+    length = startPageEl
+    startPageEl = null
+    endPageEl = null
+  }
+
+  const startResolved = resolveTextNode(range.startContainer, range.startOffset, true)
+  const endResolved = resolveTextNode(range.endContainer, range.endOffset, false)
+
   let prefixText = ""
+  if (startResolved) {
+    const startRoot = startPageEl ? pageTextRoot(startPageEl) : null
+    if (startRoot && startRoot.contains(startResolved.node)) {
+      prefixText = collectAdjacentText(startRoot, startResolved.node, startResolved.offset, length, "before")
+    } else {
+      const text = startResolved.node.textContent || ""
+      prefixText = text.slice(Math.max(0, startResolved.offset - length), startResolved.offset).trimStart()
+    }
+  }
+
   let postfixText = ""
-  if (range.startContainer.nodeType === Node.TEXT_NODE) {
-    const text = range.startContainer.textContent || ""
-    prefixText = text.slice(Math.max(0, range.startOffset - length), range.startOffset).trimStart()
+  if (endResolved) {
+    const endRoot = endPageEl ? pageTextRoot(endPageEl) : null
+    if (endRoot && endRoot.contains(endResolved.node)) {
+      postfixText = collectAdjacentText(endRoot, endResolved.node, endResolved.offset, length, "after")
+    } else {
+      const text = endResolved.node.textContent || ""
+      postfixText = text.slice(endResolved.offset, endResolved.offset + length).trimEnd()
+    }
   }
-  if (range.endContainer.nodeType === Node.TEXT_NODE) {
-    const text = range.endContainer.textContent || ""
-    postfixText = text.slice(range.endOffset, range.endOffset + length).trimEnd()
-  }
+
   return { prefixText, postfixText }
 }
 

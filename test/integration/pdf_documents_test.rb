@@ -105,7 +105,7 @@ class PdfDocumentsTest < ActionDispatch::IntegrationTest
       assert_select "#document_paper[data-pdf-viewer-readonly-value='true'][data-pdf-viewer-url-value=?]", document_content_path(document, version_id: v1.id)
       assert_select ".document__actions .pdf-toolbar"
     ensure
-      FileUtils.rm_rf(DocumentVersion.pdf_snapshot_root.join(document.id.to_s)) if document
+      PdfContent.purge_snapshots_for(document.id) if document
     end
   end
 
@@ -154,7 +154,7 @@ class PdfDocumentsTest < ActionDispatch::IntegrationTest
       assert_response :success
       assert_includes response.body, "second version bytes"
     ensure
-      FileUtils.rm_rf(DocumentVersion.pdf_snapshot_root.join(document.id.to_s)) if document
+      PdfContent.purge_snapshots_for(document.id) if document
     end
   end
 

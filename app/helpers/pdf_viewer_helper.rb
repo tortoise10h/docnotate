@@ -9,7 +9,6 @@ module PdfViewerHelper
       pdf_viewer_url_value: url,
       pdf_viewer_worker_src_value: "#{PDFJS_BASE_PATH}/pdf.worker.min.mjs",
       pdf_viewer_c_map_url_value: "#{PDFJS_BASE_PATH}/cmaps/",
-      pdf_viewer_standard_font_data_url_value: "#{PDFJS_BASE_PATH}/standard_fonts/",
       pdf_viewer_wasm_url_value: "#{PDFJS_BASE_PATH}/wasm/",
       pdf_viewer_icc_url_value: "#{PDFJS_BASE_PATH}/iccs/"
     }

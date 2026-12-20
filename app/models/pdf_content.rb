@@ -6,7 +6,7 @@ class PdfContent < ApplicationRecord
   has_one :document_version, as: :content
 
   validates :sha256, presence: true
-  validates :page_count, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
+  validates :page_count, numericality: { only_integer: true, greater_than: 0, less_than_or_equal_to: 100_000 }, allow_nil: true
 
   class << self
     def snapshot_root
@@ -16,7 +16,7 @@ class PdfContent < ApplicationRecord
     attr_writer :snapshot_root
 
     def purge_snapshots_for(document_id)
-      return if document_id.blank?
+      return unless document_id.to_s.match?(/\A\d+\z/)
 
       FileUtils.rm_rf(snapshot_root.join(document_id.to_s))
     end

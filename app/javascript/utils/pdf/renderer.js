@@ -1,4 +1,5 @@
 const MAX_RENDERED_PAGES = 12
+const MAX_CANVAS_PIXELS = 16_777_216
 const MIN_ZOOM = 0.4
 const MAX_ZOOM = 3
 const ZOOM_FACTOR = 1.1
@@ -324,11 +325,13 @@ export class PdfPageRenderer {
         pageEl.style.width = `${viewport.width}px`
         pageEl.style.height = `${viewport.height}px`
 
-        const outputScale = window.devicePixelRatio || 1
+        const rawOutputScale = window.devicePixelRatio || 1
+        const basePixels = Math.max(1, viewport.width * viewport.height)
+        const outputScale = Math.min(rawOutputScale, Math.sqrt(MAX_CANVAS_PIXELS / basePixels))
         const canvas = document.createElement("canvas")
         canvas.className = "pdf-viewer__canvas"
-        canvas.width = Math.floor(viewport.width * outputScale)
-        canvas.height = Math.floor(viewport.height * outputScale)
+        canvas.width = Math.max(1, Math.floor(viewport.width * outputScale))
+        canvas.height = Math.max(1, Math.floor(viewport.height * outputScale))
         canvas.style.width = `${viewport.width}px`
         canvas.style.height = `${viewport.height}px`
 

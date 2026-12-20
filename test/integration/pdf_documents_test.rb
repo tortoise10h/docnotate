@@ -120,7 +120,8 @@ class PdfDocumentsTest < ActionDispatch::IntegrationTest
       assert_response :success
       assert_equal "application/pdf", response.media_type
       assert_match(/inline/, response.headers["Content-Disposition"])
-      assert_equal "sandbox", response.headers["Content-Security-Policy"]
+      assert_equal "default-src 'none'; sandbox; frame-ancestors 'none'", response.headers["Content-Security-Policy"]
+      assert_equal "same-origin", response.headers["Cross-Origin-Resource-Policy"]
       assert_equal "nosniff", response.headers["X-Content-Type-Options"]
       etag = response.headers["ETag"]
       assert etag.present?

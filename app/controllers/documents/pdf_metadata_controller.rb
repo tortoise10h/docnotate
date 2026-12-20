@@ -8,7 +8,7 @@ module Documents
       else
         head :not_found
       end
-    rescue ActiveRecord::RecordInvalid
+    rescue ActiveRecord::RecordInvalid, ActiveModel::RangeError
       head :unprocessable_entity
     end
 

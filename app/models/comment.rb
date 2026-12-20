@@ -4,6 +4,7 @@ class Comment < ApplicationRecord
   HIGHLIGHT_COLORS = %w[green yellow blue red violet].freeze
   ANCHOR_DATA_MAX_BYTES = 64.kilobytes
   ANCHOR_DATA_KEYS = %w[kind rects reanchor_version_id].freeze
+  ANCHOR_DATA_KINDS = %w[text].freeze
   ANCHOR_RECT_KEYS = %w[page x y w h].freeze
 
   belongs_to :document
@@ -27,8 +28,13 @@ class Comment < ApplicationRecord
 
   def anchor_data=(value)
     @invalid_anchor_data = false
+    @anchor_data_too_large = false
     if value.is_a?(String)
       value = value.strip.presence
+      if value && value.bytesize > ANCHOR_DATA_MAX_BYTES
+        @anchor_data_too_large = true
+        return super(nil)
+      end
       value = JSON.parse(value) if value
     end
     super(value)
@@ -60,6 +66,10 @@ class Comment < ApplicationRecord
   end
 
   def anchor_data_must_be_valid
+    if @anchor_data_too_large
+      errors.add(:anchor_data, "is too large")
+      return
+    end
     if @invalid_anchor_data
       errors.add(:anchor_data, "must be valid JSON")
       return
@@ -79,6 +89,10 @@ class Comment < ApplicationRecord
     if (anchor_data.keys.map(&:to_s) - ANCHOR_DATA_KEYS).any?
       errors.add(:anchor_data, "contains unsupported keys")
       return
+    end
+
+    if anchor_data.key?("kind") && !ANCHOR_DATA_KINDS.include?(anchor_data["kind"])
+      errors.add(:anchor_data, "has invalid kind")
     end
 
     if anchor_data.key?("rects") && !valid_anchor_rects?(anchor_data["rects"])
@@ -106,7 +120,7 @@ class Comment < ApplicationRecord
       w = rect["w"]
       h = rect["h"]
 
-      page.is_a?(Numeric) && page.finite? && page >= 1 &&
+      page.is_a?(Integer) && page >= 1 &&
         [ x, y, w, h ].all? { |value| value.is_a?(Numeric) && value.finite? } &&
         x >= 0 && x <= 1 && y >= 0 && y <= 1 && w.positive? && w <= 1 && h.positive? && h <= 1
     end

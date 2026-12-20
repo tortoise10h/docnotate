@@ -10,6 +10,10 @@ class PdfDocumentsTest < ActionDispatch::IntegrationTest
       get open_documents_path, params: { file_path: file_path }
 
       assert_response :success
+      csp = response.headers["Content-Security-Policy"]
+      assert_includes csp, "script-src 'self' 'wasm-unsafe-eval' 'nonce-"
+      assert_includes csp, "connect-src 'self'"
+      assert_includes csp, "object-src 'none'"
       assert_select ".document--pdf"
       assert_select "#document_paper[data-pdf-viewer-url-value=?]", document_content_path(document)
       assert_select ".document__actions .pdf-toolbar"

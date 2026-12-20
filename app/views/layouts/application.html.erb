@@ -2,7 +2,7 @@
 <html data-theme-preference="<%= theme_preference %>">
   <head>
     <meta name="theme-color" content="#f7f6f2">
-    <script>
+    <script nonce="<%= content_security_policy_nonce %>">
       (function() {
         try {
           const preference = localStorage.getItem("docnotate-theme") || "<%= theme_preference %>" || "system";

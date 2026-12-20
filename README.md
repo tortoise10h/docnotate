@@ -23,7 +23,7 @@ When you're using AI agents to build features day by day, efficiency is everythi
 
 Normally, you'd have to stop reading, copy the problematic section, paste it into the AI console, and tell the agent to fix it. This constant back-and-forth causes massive context switching. But if you wait until the end, you'll probably forget half of your feedback.
 
-That's where DocNotate comes in. It lets you open local **Markdown** (`.md`, `.markdown`, `.mdx`), **Org-mode** (`.org`), **HTML** (`.html`, `.htm`, rendered as a web page), and **plain text** (`.txt`) files in a clean reading view (with inline editing for Markdown and Org-mode). As you read, if you spot something you want to change or clarify, just highlight the text, add an inline comment, and keep reading. Once you're done, hit the copy button to grab all your comments and their corresponding snippets at once — or let your agent read them directly over MCP.
+That's where DocNotate comes in. It lets you open local **Markdown** (`.md`, `.markdown`, `.mdx`), **Org-mode** (`.org`), **HTML** (`.html`, `.htm`, rendered as a web page), **PDF** (`.pdf`), and **plain text** (`.txt`) files in a clean reading view (with inline editing for Markdown and Org-mode). As you read, if you spot something you want to change or clarify, just highlight the text, add an inline comment, and keep reading. Once you're done, hit the copy button to grab all your comments and their corresponding snippets at once — or let your agent read them directly over MCP.
 
 It works the other way around, too: AI agents can generate anchored inline comments, highlights, and general feedback directly in DocNotate via the MCP server's `create_comment` tool, turning DocNotate into a shared review surface for both human-to-agent and agent-to-human feedback.
 
@@ -41,7 +41,8 @@ It works the other way around, too: AI agents can generate anchored inline comme
 
 ## Features
 
-- Open local documents across multiple formats — Markdown (`.md`, `.markdown`, `.mdx`), Org-mode (`.org`), HTML (`.html`, `.htm`, rendered as a web page), and plain text (`.txt`) — in a clean reading view, with inline editing for Markdown and Org-mode
+- Open local documents across multiple formats — Markdown (`.md`, `.markdown`, `.mdx`), Org-mode (`.org`), HTML (`.html`, `.htm`, rendered as a web page), PDF (`.pdf`), and plain text (`.txt`) — in a clean reading view, with inline editing for Markdown and Org-mode
+- Offline PDF reader with text selection, multi-color highlights, inline/general comments with automatic re-anchoring across file updates, outline navigation, page jump, zoom/fit controls, password-protected PDF unlocking, and saved version snapshots
 - Highlight text and leave inline or general comments that stay anchored to the content
 - Generate comments from AI agents via the MCP server's `create_comment` tool (anchored inline comments, highlights, or document-level notes)
 - Copy all comments with their surrounding snippets in one click
@@ -75,6 +76,8 @@ Keyboard shortcuts available across DocNotate:
 | ⇧⌘" / ⇧⌘' / ⌘" | In document view: view previous comments |
 | ⌥⌘S | In previous comments: toggle resolve all |
 | ⇧⌘X | In markdown view: toggle wide view |
+| ⌘+ / ⌘- | In PDF view: zoom in / zoom out |
+| ⌘0 | In PDF view: fit page to width |
 | ⇧⌘L | In document view: copy file path |
 | ⌘E | In document view: open in editor |
 | ⇧⌘U | Return to Home page |

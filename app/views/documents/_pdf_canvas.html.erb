@@ -1,0 +1,12 @@
+<%# locals: (interactive: false) %>
+<div class="pdf-viewer"
+     data-view="document"
+     <% if interactive %>
+       data-document-view-target="panel"
+       data-comment-popover-target="content"
+     <% end %>>
+  <div class="pdf-viewer__status" data-pdf-viewer-target="status" hidden></div>
+  <div class="pdf-viewer__scroll" data-pdf-viewer-target="scroller">
+    <div class="pdf-viewer__pages" data-pdf-viewer-target="pages"></div>
+  </div>
+</div>

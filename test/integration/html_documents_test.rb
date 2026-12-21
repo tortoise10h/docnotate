@@ -104,8 +104,8 @@ class HtmlDocumentsTest < ActionDispatch::IntegrationTest
   end
 
   test "rejects unsupported file types" do
-    file = Tempfile.new([ "doc", ".pdf" ])
-    file.write("%PDF")
+    file = Tempfile.new([ "doc", ".bin" ])
+    file.write("binary")
     file.close
 
     get open_documents_path, params: { file_path: file.path }

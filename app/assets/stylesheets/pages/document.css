@@ -713,18 +713,18 @@
   position: fixed;
   top: 50%;
   left: var(--document-left-rail-inset);
+  display: flex;
+  flex-direction: column;
   width: 244px;
   max-height: calc(100vh - 112px);
-  padding: 12px;
-  overflow-y: auto;
+  padding: 0;
+  overflow: hidden;
   z-index: 35;
   background: var(--bg);
   border: 1px solid var(--border-light);
   border-radius: 12px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
   transform: translateY(-50%);
-  scrollbar-color: var(--border) transparent;
-  scrollbar-width: thin;
 }
 
 .document__toc-panel[hidden] {
@@ -732,14 +732,21 @@
 }
 
 .document__toc-header {
-  position: sticky;
-  top: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 8px;
-  padding: 0 8px;
+  flex-shrink: 0;
+  padding: 12px 20px 8px;
   background: var(--bg);
+}
+
+.document__toc-panel > nav {
+  min-height: 0;
+  padding: 0 12px 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--border) transparent;
+  scrollbar-width: thin;
 }
 
 .document__toc-heading {
@@ -785,6 +792,7 @@
 }
 
 .document__toc-item {
+  position: relative;
   display: block;
   padding: 6px 8px;
   overflow: hidden;
@@ -799,13 +807,44 @@
 }
 
 .document__toc-item:hover {
-  background: rgba(31, 41, 55, 0.045);
+  background: var(--surface-hover);
   color: var(--full-contrast);
 }
 
 .document__toc-item:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+.document__toc-item--pdf {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.document__toc-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.document__toc-page {
+  flex-shrink: 0;
+  font-family: var(--mono-font);
+  font-size: 0.6875rem;
+  color: var(--muted);
+  opacity: 0.8;
+}
+
+.document__toc-item--pdf.document__toc-item--level-1 {
+  color: var(--full-contrast);
+  font-weight: 500;
+}
+
+.document__toc-list > li + li > .document__toc-item--pdf.document__toc-item--level-1 {
+  margin-top: 4px;
 }
 
 .document__toc-item--level-2 {
@@ -816,11 +855,36 @@
   padding-left: 32px;
 }
 
+.document__toc-item--level-4 {
+  padding-left: 42px;
+}
+
+.document__toc-item--pdf.document__toc-item--level-3,
+.document__toc-item--pdf.document__toc-item--level-4 {
+  color: var(--muted);
+  font-size: 0.78125rem;
+}
+
 .document__toc-item--active {
-  background: rgba(55, 105, 72, 0.09);
-  box-shadow: inset 2px 0 var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
   color: var(--full-contrast);
   font-weight: 500;
+}
+
+.document__toc-item--active::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 2px;
+  width: 2.5px;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+.document__toc-item--active .document__toc-page {
+  color: var(--accent);
+  opacity: 1;
 }
 
 /* Toggle needs ~100px of left gutter (36px button + 28px gap + page margin),
@@ -1016,6 +1080,57 @@
 .document--markdown .document__comment-card,
 .document--markdown .document__comment-popover {
   z-index: 40;
+}
+
+/* PDF files use a reading canvas sized to the page with the shared comment chrome beside it. */
+.document--pdf {
+  max-width: 1080px;
+}
+
+.document__paper.document__paper--pdf {
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.document__paper--pdf .pdf-archived-panel {
+  min-height: 480px;
+}
+
+/* The PDF page scrolls under the header, so the header mask must span the full viewport. */
+html:has(.pdf-document-page) {
+  overflow-x: clip;
+}
+
+.pdf-document-page {
+  overflow-x: clip;
+}
+
+.pdf-document-page .document__header {
+  padding: 6px 0;
+  background: transparent;
+  border-bottom-color: transparent;
+}
+
+.pdf-document-page .document__header::before {
+  left: 50%;
+  right: auto;
+  width: 100vw;
+  box-sizing: border-box;
+  border-bottom: 1px solid transparent;
+  transform: translateX(-50%);
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.pdf-document-page .document__header--scrolled::before {
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom-color: var(--border-light);
+  box-shadow: 0 1px 8px rgba(25, 29, 38, 0.04);
 }
 
 /* HTML files get a wider canvas so their own layouts (dashboards, charts) fit */

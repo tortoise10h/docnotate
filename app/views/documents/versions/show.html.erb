@@ -1,7 +1,9 @@
 <% content_for :title, @document.display_name %>
 <% content_for :body_class, "html-document-page" if @document.html? %>
-<div class="<%= class_names("document", "document--wide": @document.html?, "document--markdown": !@document.html?) %>"
-     data-controller="<%= class_names("scroll-to-top", "document-width": !@document.html?) %>">
+<% content_for :body_class, "pdf-document-page" if @document.pdf? %>
+<% pdf_snapshot = @version.content.is_a?(PdfContent) %>
+<div class="<%= class_names("document", "document--wide": @document.html?, "document--pdf": @document.pdf?, "document--markdown": !@document.html? && !@document.pdf?) %>"
+     data-controller="<%= class_names("scroll-to-top", "document-width": !@document.html? && !@document.pdf?) %>">
   <header class="document__header" data-scroll-to-top-target="header">
     <div class="document__leading">
       <%= link_to open_documents_path(file_path: @document.file_path),
@@ -22,8 +24,9 @@
     </div>
 
     <div class="document__actions">
+      <%= render "documents/pdf_toolbar" if pdf_snapshot %>
       <%= render "application/topbar_feedback" %>
-      <%= render "documents/width_toggle" unless @document.html? %>
+      <%= render "documents/width_toggle" unless @document.html? || @document.pdf? %>
 
       <% if @version.raw_content.present? %>
         <button class="icon-button icon-button--tooltip-end"
@@ -54,6 +57,15 @@
                 title="<%= @document.display_name %> (<%= @version.version %>)"></iframe>
       </div>
     </div>
+  <% elsif pdf_snapshot %>
+    <%= tag.div class: "document__paper document__paper--pdf",
+                id: "document_paper",
+                data: pdf_viewer_data_attributes(
+                  url: document_content_path(@document, version_id: @version.id),
+                  readonly: true
+                ).merge(controller: "pdf-viewer") do %>
+      <%= render "documents/pdf_canvas", interactive: false %>
+    <% end %>
   <% else %>
     <div class="document__paper" id="document_paper">
       <div class="document__content" data-controller="syntax-highlight mermaid">

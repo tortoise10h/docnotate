@@ -5,7 +5,7 @@ class DocumentsController < ApplicationController
 
   def index
     @query = params[:query].presence
-    @file_type = params[:file_type].presence_in(%w[markdown html org])
+    @file_type = params[:file_type].presence_in(%w[markdown html org pdf])
     @pagy, @documents = pagy(
       Document.matching_title(@query)
               .with_file_type(@file_type)
@@ -149,7 +149,7 @@ class DocumentsController < ApplicationController
     @document.touch_last_opened! unless prefetch_request? || @missing_on_disk
     @recent_documents = Document.recently_opened.limit(5)
     @editor_preference = AppSetting.get("editor_application")
-    @root_nodes = @document.root_node_tree
+    @root_nodes = @document.pdf? ? [] : @document.root_node_tree
     set_comment_payload
   end
 

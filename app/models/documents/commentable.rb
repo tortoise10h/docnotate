@@ -12,7 +12,7 @@ module Documents
     # Same permit-shape as CommentsController#comment_params — the anchor fields
     # both the UI's selection and agent tools work with.
     ANCHOR_FIELDS = %i[start_block_id end_block_id start_offset end_offset
-                       selected_text prefix_text postfix_text].freeze
+                       selected_text prefix_text postfix_text anchor_data].freeze
 
     # Fetch all comments for the document once and categorize in Ruby so
     # document views and Turbo Streams don't re-query the comments table per section.
@@ -196,7 +196,7 @@ module Documents
 
     def serialize_highlight_comment(comment)
       comment.slice(:id, :content, :highlight_color, :selected_text, :start_block_id, :end_block_id,
-                    :start_offset, :end_offset, :is_resolved, :created_at)
+                    :start_offset, :end_offset, :prefix_text, :postfix_text, :anchor_data, :is_resolved, :created_at)
              .merge(content_html: comment.rendered_content)
     end
 

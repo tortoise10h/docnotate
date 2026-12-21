@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_14_104800) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_000003) do
   create_table "app_settings", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "key"
@@ -20,6 +20,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_104800) do
   end
 
   create_table "comments", force: :cascade do |t|
+    t.json "anchor_data"
     t.text "content"
     t.datetime "created_at", null: false
     t.integer "document_id", null: false
@@ -71,7 +72,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_104800) do
   end
 
   create_table "documents", force: :cascade do |t|
-    t.text "content", null: false
+    t.text "content"
     t.datetime "created_at", null: false
     t.integer "current_version_id"
     t.string "file_path", null: false
@@ -86,6 +87,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_104800) do
   create_table "html_contents", force: :cascade do |t|
     t.text "annotated_html", null: false
     t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
+  create_table "pdf_contents", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.integer "page_count"
+    t.string "sha256", null: false
     t.datetime "updated_at", null: false
   end
 

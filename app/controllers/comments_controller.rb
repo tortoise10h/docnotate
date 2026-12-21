@@ -49,7 +49,7 @@ class CommentsController < ApplicationController
   end
 
   def comment_params
-    params.permit(
+    permitted = params.permit(
       :content,
       :highlight_color,
       :start_block_id,
@@ -58,7 +58,21 @@ class CommentsController < ApplicationController
       :end_offset,
       :selected_text,
       :prefix_text,
-      :postfix_text
+      :postfix_text,
+      :anchor_data
     )
+
+    if permitted[:anchor_data].is_a?(String)
+      begin
+        parsed = JSON.parse(permitted[:anchor_data])
+        if parsed.is_a?(Hash) && parsed.key?("reanchor_version_id")
+          permitted[:anchor_data] = parsed.except("reanchor_version_id")
+        end
+      rescue JSON::ParserError
+        # Keep raw invalid JSON so Comment validation reports the error.
+      end
+    end
+
+    permitted
   end
 end

@@ -163,6 +163,74 @@ class DocumentTest < ActiveSupport::TestCase
     assert_empty document.table_of_contents
   end
 
+  test "opens a pdf without storing text and creates a PdfContent version" do
+    Dir.mktmpdir do |dir|
+      file_path = File.join(dir, "report.pdf")
+      File.binwrite(file_path, "%PDF-1.4 first version")
+
+      document = Document.open(file_path)
+
+      assert document.pdf?
+      assert_nil document.content
+      assert_equal "v1", document.current_version.version
+      assert_instance_of PdfContent, document.current_version.content
+      assert_equal Digest::SHA256.file(file_path).hexdigest, document.current_version.content.sha256
+      assert_empty document.current_version.document_nodes
+      assert_not document.editable?
+
+      FileUtils.touch(file_path, mtime: Time.now + 5)
+      reopened = Document.open(file_path)
+
+      assert_equal document.current_version_id, reopened.current_version_id
+      assert_equal 1, reopened.document_versions.count
+    end
+  end
+
+  test "carries open pdf comments to a new version and archives general comments" do
+    Dir.mktmpdir do |dir|
+      file_path = File.join(dir, "report.pdf")
+      File.binwrite(file_path, "%PDF-1.4 first version")
+
+      document = Document.open(file_path)
+      old_version = document.current_version
+      anchor = { "kind" => "text", "rects" => [ { "page" => 1, "x" => 0.1, "y" => 0.2, "w" => 0.3, "h" => 0.02 } ] }
+      inline = document.create_comment!(content: "Keep this", start_block_id: "page-1", end_block_id: "page-1", start_offset: 0, end_offset: 4, selected_text: "Keep", anchor_data: anchor)
+      general = document.create_comment!(content: "General note")
+
+      File.binwrite(file_path, "%PDF-1.4 second version with more bytes")
+      File.utime(Time.now + 5, Time.now + 5, file_path)
+      document = Document.open(file_path)
+
+      assert_equal "v2", document.current_version.version
+      assert_equal document.current_version_id, inline.reload.document_version_id
+      assert_equal [], inline.anchor_data["rects"]
+      assert_equal old_version.id, inline.anchor_data["reanchor_version_id"]
+      assert_equal old_version.id, general.reload.document_version_id
+      assert_includes document.archived_comments, general
+    end
+  end
+
+  test "saves and purges a pdf snapshot with the document" do
+    Dir.mktmpdir do |dir|
+      file_path = File.join(dir, "snapshot.pdf")
+      File.binwrite(file_path, "%PDF-1.4 snapshot bytes")
+
+      document = Document.open(file_path)
+      version = document.current_version
+
+      assert document.save_current_version!
+      assert version.reload.saved?
+      assert version.content.snapshot?
+      snapshot_path = version.content.snapshot_path
+      assert_equal "%PDF-1.4 snapshot bytes", File.binread(snapshot_path)
+
+      pdf_content_id = version.content_id
+      assert document.destroy!
+      assert_not PdfContent.exists?(pdf_content_id)
+      assert_not snapshot_path.exist?
+    end
+  end
+
   test "recently_opened orders opened documents by last_opened_at and excludes never-opened documents" do
     oldest = Document.create!(file_path: "/tmp/old.md", content: "old", file_type: "markdown", last_opened_at: 1.hour.ago)
     newest = Document.create!(file_path: "/tmp/new.md", content: "new", file_type: "markdown", last_opened_at: Time.current)

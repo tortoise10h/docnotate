@@ -3,7 +3,7 @@
 class GetDocumentContentTool < MCP::Tool
   tool_name "get_document_content"
   title "Get Document Content"
-  description "Returns the raw stored content of a document by id (the exact text of its latest parsed version: markdown, html, or org source). Use this before editing content later; read_document is preferred for reading structure."
+  description "Returns the raw stored content of a document by id (the exact text of its latest parsed version: markdown, html, or org source). For PDF files, returns metadata instead of text because the bytes stay on disk. Use read_document for structure."
 
   input_schema(
     properties: {
@@ -33,6 +33,10 @@ class GetDocumentContentTool < MCP::Tool
         version: document.current_version&.version,
         content: document.content,
       }
+      if document.pdf?
+        payload[:page_count] = document.current_version&.content&.page_count
+        payload[:note] = "PDF bytes stay on disk and are streamed to the browser reader. Full text is not extracted in this version."
+      end
 
       MCP::Tool::Response.new(
         [ { type: "text", text: JSON.pretty_generate(payload) } ],

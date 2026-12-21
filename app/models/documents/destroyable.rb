@@ -4,6 +4,7 @@ module Documents
 
     included do
       before_destroy :purge_associated_records
+      after_commit :purge_pdf_snapshots, on: :destroy
     end
 
     private
@@ -19,6 +20,9 @@ module Documents
       html_content_ids = version_rows.filter_map do |_, content_type, content_id|
         content_id if content_type == "HtmlContent" && content_id.present?
       end
+      pdf_content_ids = version_rows.filter_map do |_, content_type, content_id|
+        content_id if content_type == "PdfContent" && content_id.present?
+      end
 
       Comment.where(document_id: id).delete_all
       pinned_file_ids = PinnedFile.where(document_id: id).pluck(:id)
@@ -31,6 +35,11 @@ module Documents
         DocumentVersion.where(id: version_ids).delete_all
       end
       HtmlContent.where(id: html_content_ids).delete_all if html_content_ids.any?
+      PdfContent.where(id: pdf_content_ids).delete_all if pdf_content_ids.any?
+    end
+
+    def purge_pdf_snapshots
+      PdfContent.purge_snapshots_for(id)
     end
   end
 end

@@ -4,11 +4,11 @@ class Document < ApplicationRecord
           Documents::ContentOutline,
           Documents::TableOfContents, Documents::Assets,
           Documents::Filterable, Documents::Destroyable,
-          Documents::Versionable
+          Documents::Versionable, Documents::PdfReanchorable
 
   validates :file_path, presence: true
   validates :file_type, presence: true
-  validates :content, presence: true
+  validates :content, presence: true, unless: :pdf?
 
   belongs_to :current_version, class_name: "DocumentVersion", optional: true
   has_many :document_versions

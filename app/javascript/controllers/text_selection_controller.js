@@ -15,7 +15,7 @@ const DEFAULT_HIGHLIGHT_COLOR = "green"
 const HIGHLIGHT_COLORS = ["green", "yellow", "blue", "red", "violet"]
 
 export default class extends Controller {
-    static targets = ["button", "content", "form", "startBlockId", "endBlockId", "startOffset", "endOffset", "selectedText", "prefixText", "postfixText", "highlightColor", "colorOption", "commentInput", "commentText", "copyButton", "addNoteButton"]
+    static targets = ["button", "content", "form", "startBlockId", "endBlockId", "startOffset", "endOffset", "selectedText", "prefixText", "postfixText", "anchorData", "highlightColor", "colorOption", "commentInput", "commentText", "copyButton", "addNoteButton"]
 
     connect() {
         this.activeMarks = []
@@ -80,7 +80,7 @@ export default class extends Controller {
 
     // The HTML viewer's bridge computes the anchor position in this container's coordinates
     showFromFrame({ detail }) {
-        this.showButton(detail.left, detail.top, detail.blockIds, detail.selectedText, detail.prefixText, detail.postfixText, detail.startOffset, detail.endOffset)
+        this.showButton(detail.left, detail.top, detail.blockIds, detail.selectedText, detail.prefixText, detail.postfixText, detail.startOffset, detail.endOffset, detail.anchorData)
     }
 
     moveFromFrame({ detail }) {
@@ -97,7 +97,7 @@ export default class extends Controller {
         this.activeMarks = []
     }
 
-    showButton(left, top, blockIds, text, prefixText, postfixText, startOffset, endOffset) {
+    showButton(left, top, blockIds, text, prefixText, postfixText, startOffset, endOffset, anchorData = "") {
         this.buttonTarget.style.left = `${left}px`
         this.buttonTarget.style.top = `${top}px`
         this.buttonTarget.style.display = "inline-flex"
@@ -116,6 +116,7 @@ export default class extends Controller {
         this.selectedTextTarget.value = text
         this.prefixTextTarget.value = prefixText
         this.postfixTextTarget.value = postfixText
+        if (this.hasAnchorDataTarget) this.anchorDataTarget.value = anchorData || ""
         this.setColor(DEFAULT_HIGHLIGHT_COLOR)
 
         this.keepWithinViewport(this.buttonTarget)
@@ -219,6 +220,7 @@ export default class extends Controller {
         this.selectedTextTarget.value = ""
         this.prefixTextTarget.value = ""
         this.postfixTextTarget.value = ""
+        if (this.hasAnchorDataTarget) this.anchorDataTarget.value = ""
         this.copyButtonTarget.dataset.selectionCopyTextValue = ""
         this.setColor(DEFAULT_HIGHLIGHT_COLOR)
 

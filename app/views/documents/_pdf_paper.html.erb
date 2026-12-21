@@ -1,0 +1,64 @@
+<%= tag.div class: "document__paper document__paper--pdf",
+            id: "document_paper",
+            data: pdf_viewer_data_attributes(
+              url: document_content_path(@document),
+              document_id: @document.id,
+              metadata_url: document_pdf_metadata_path(@document)
+            ).merge(
+              controller: "text-selection pdf-viewer comment-highlight comment-copy comment-popover general-comments document-view",
+              document_id: @document.id,
+              comment_highlight_remote_value: true,
+              comment_copy_remote_value: true,
+              comment_popover_remote_value: true,
+              action: [
+                "comment-create:reset->text-selection#hideButton",
+                "general-comment-create:reset->general-comments#resetCreateForm",
+                "comment-highlight:reload->comment-highlight#reloadFromSource",
+                "comment-highlight:reload->comment-copy#loadComments",
+                "comment-highlight:reload->comment-popover#reload",
+                "comment-highlight:reload->general-comments#reloadFromSource",
+                "comment-highlight:reload->pdf-viewer#reloadFromSource",
+                "comment-highlight:show->comment-popover#show",
+                "comment-highlight:scrollTo->pdf-viewer#scrollToComment",
+                "comment-highlight:showArchived->document-view#showArchived",
+                "comment-highlight:showArchived->general-comments#close",
+                "document-view:show-document->document-view#showDocument",
+                "comment-popover:hide->comment-popover#hide",
+                "comment-popover:colorPreview->pdf-viewer#previewCommentColor",
+                "comment-popover:closed->pdf-viewer#unfocusComment",
+                "comment-popover:closed->comment-highlight#clearActiveMarks",
+                "pdf-viewer:selection->text-selection#showFromFrame",
+                "pdf-viewer:selectionMoved->text-selection#moveFromFrame",
+                "pdf-viewer:pointerdown->text-selection#hideButton",
+                "pdf-viewer:marksApplied->comment-highlight#receiveMarks",
+                "pdf-viewer:marksApplied->comment-copy#receiveAnchors",
+                "pdf-viewer:markClick->comment-highlight#openFromFrame",
+                "pdf-viewer:markRect->comment-popover#reposition",
+                "table-of-contents:navigate@window->pdf-viewer#scrollToPage",
+                "table-of-contents:navigate@window->document-view#showDocument",
+                "text-selection:colorChanged->pdf-viewer#setSelectionColor",
+                "text-selection:hidden->pdf-viewer#clearSelection"
+              ].join(" ")
+            ) do %>
+  <div data-text-selection-target="content" hidden></div>
+
+  <%= render "documents/selection_form", document: @document %>
+
+  <%= render "comments/popover", document: @document %>
+
+  <%= render "comments/general_panel", document: @document, general_comments: @general_comments %>
+
+  <%= render "documents/comment_nav",
+             archived_comments_by_version: @archived_comments_by_version,
+             unresolved_archived_count: @unresolved_archived_count,
+             general_comments_count: @general_comments.size,
+             show_inbox: true %>
+
+  <%= render "comments/payload_source", comment_payload: @comment_payload %>
+
+  <%= render "documents/pdf_canvas", interactive: true %>
+
+  <div class="document__archived-panel pdf-archived-panel" data-document-view-target="panel" data-view="archived" hidden>
+    <%= render "comments/archived", document: @document, archived_comments_by_version: @archived_comments_by_version %>
+  </div>
+<% end %>
